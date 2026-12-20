@@ -1,0 +1,52 @@
+# API and demo-site findings (verified so far)
+
+Collected 2026-12-20 23:00–23:20 UTC (run 1) and re-checked from the thread record on 2026-12-21.
+"Verified" means a live call or the official docs page said so. Anything marked **to verify** is not proven yet.
+
+## What a Forge app can and cannot see
+| Object | Can Forge see who owns it? | Source / how verified |
+|---|---|---|
+| Automation rules (actor, owner) | **No.** The Automation REST API says "Forge and OAuth2 apps cannot access this REST resource." | https://developer.atlassian.com/cloud/automation/rest/api-group-rule-management/ (read 2026-12-20). Do not fake this: list it as a check the admin must do, with a deep link. |
+| Filters (owner, shares, subscriptions, board use) | Yes. `GET /rest/api/3/filter/search?expand=owner,sharePermissions,subscriptions,jql&overrideSharePermissions=true` (admin), boards via `GET /rest/agile/1.0/board/filter/{id}` | Live on demo site (basic auth as admin). Forge `asApp()` behaviour **to verify** in the spike. |
+| Dashboards (owner, shares) | Yes. `GET /rest/api/3/dashboard/search?expand=owner,sharePermissions` (note: `expand=popularity,isFavourite` gave HTTP 400) | Live on demo site |
+| Project lead + default assignee | Yes. `GET /rest/api/3/project/{key}?expand=lead` → `lead`, `assigneeType` | Live |
+| Component lead + default assignee | Yes. `GET /rest/api/3/project/{key}/components` → `lead`, `assigneeType`, `isAssigneeTypeValid` | Live |
+| Open issues assigned | Yes. JQL; `POST /rest/api/3/search/approximate-count`; `POST /rest/api/3/search/jql` | Live |
+| Inactive owners site-wide | Yes. JQL `assignee in inactiveUsers()` works on Cloud | Live: 5 open issues on the demo site are assigned to deleted accounts (ITO-9626..9629, EO-7) |
+| Confluence spaces, page owner | Yes. `GET /wiki/api/v2/spaces`, `/wiki/api/v2/spaces/{id}/pages` (`ownerId`, `authorId`), `/wiki/api/v2/spaces/{id}/permissions` | Live. Page owner change endpoint **to verify**. |
+| JSM approvals pending | JQL `approval = pending()` works (0 on demo data) | Live |
+| Assets (people, laptops) | Yes. Workspace via `GET /rest/servicedeskapi/assets/workspace`; AQL via `POST https://api.atlassian.com/jsm/assets/workspace/{ws}/v1/object/aql` | Live (basic auth). Forge access path and scopes **to verify**. |
+| User deactivation events | Forge Jira events list includes user events (`avi:jira:updated:user`, `avi:jira:deleted:user` per run-1 reading of https://developer.atlassian.com/platform/forge/events-reference/jira/) | Exact payload (does it carry `active:false`?) **to verify**. A daily `scheduledTrigger` sweep does not depend on it. |
+| Rovo agent assignment to work items | Documented only for `rovo:agentConnector` (remote agents). `rovo:agent` has no assignment property. | https://community.developer.atlassian.com/t/103995 and module docs. Agents can be added to workflow transitions / Automation. |
+| Agents run from Automation | Can only run **GET** actions | rovo-action docs in the pack |
+| Workflow gate | `jira:workflowValidator` (preview) with a Jira expression can read an issue entity property, so the app keeps a counter property on the ticket and the validator checks it | https://developer.atlassian.com/platform/forge/manifest-reference/modules/jira-workflow-validator/ . Validators work in company-managed projects; LVG is a JSM project, **to verify** that the validator can be attached there. |
+| Teamwork Graph | Curated queries or persisted Cypher only (raw Cypher unavailable to new apps). A missing scope returns empty, not an error. Candidate curated queries: user's teams → members (successors), page owner/contributors, goals/Home projects a user owns | pack: `atlassian-forge/docs/platform/teamwork-graph/*.md`. Which queries return data on the demo site **to verify**. |
+
+## Demo site facts (shared site; read-only except our LVG project)
+- **Our project:** `LVG` "People Ops (LVG)", id 10213, JSM, template `com.atlassian.servicedesk:simplified-hr-service-desk`, lead = our account, created 2026-12-20. Service desk id **23**.
+  - Request type **407 "Offboard an employee"** (issue type 10015 "Employee offboarding"). Fields: `summary` Employee's name; `customfield_10059` Last working day (date, required); `customfield_10060` Resignation date; `customfield_10055` Employee's location; `customfield_10056` Employment type (select); `customfield_10057` Employee's job title; `customfield_10058` Employee's manager (multi-user picker); `description` "What software or hardware does the employee have?" (free text the requester types by hand); `attachment` Resignation letter.
+  - Request type 406 "Conduct an exit interview".
+  - Offboarding statuses: Waiting for approval, Declined, In Progress, Canceled, In Review, To Do, Done.
+- **Existing demo HR project (do not touch):** service desk 4, request type 40 "Employee offboarding" with `customfield_10137` "Leaving Employee" (Assets object) and `customfield_10059` last working day. HR default assignee = project lead (Alana Grant). Existing requests HR-80, HR-79, HR-50... have the Assets field empty.
+- **Assets workspace** `841170ed-139b-4453-bace-a2c81964e261`. Schemas include A_PEOP a_people (538 objects), PPL People (134), IEA IT Employee Assets (Laptops 34), APM Application Portfolio. People records carry manager, team, department; laptops reference the person (e.g. Emma Paris reports to Alana Grant and has LAP-04-APP-6444).
+- **Ownership census** (`research/raw/census.json`, from `scripts/census.py`): Alana Grant owns 17 filters, 6 of 9 dashboards, leads 12 projects and 62 components, 2,447 open assigned issues. Ada Isadora: 3 filters, 2 dashboards, 1 project, 3 components, owns many ITS how-to pages. Mitch Davis: 6 filters, 4 projects (PLAT, MOBL default assignee = project lead), 1,300 open issues.
+- All seven Codegeist apps use the **same Atlassian account** ("Saurabh Gupta"), so that account also owns other apps' filters and projects. Never scan-and-fix that account.
+- Confluence: 13 spaces; space admins are several users plus groups (no sole-admin case found).
+- Service desks with offboarding-adjacent request types: HR (Employee offboarding), HAM (Return hardware), ITS/INV (Decommission laptop), FAC (Pick up Equipment).
+
+## Real-world measurement (anonymous, public Jira sites)
+Script: `research/scripts/public_jira_probe.py` (read-only, anonymous GET, ≥1.1 s/host, robots.txt honoured, 1,500-request cap, no personal data stored: accounts are salted hashes). 82 requests used so far. Raw in `research/raw/public-jira/` (gitignored).
+
+| Instance | Projects | Lead account inactive | Issues assigned to inactive users (all statuses) |
+|---|---|---|---|
+| jira.atlassian.com | 56 | **22** | `inactiveUsers()` not available (Data Center) |
+| jira.mongodb.org | 35 | 4 | 60,834 |
+| jira.reactos.org | 7 | 1 | n/a |
+| jira.mariadb.org | 11 | 0 | 7,707 |
+| jira.whamcloud.com | 2 | 0 | 4,781 |
+| jira.xwiki.org | 372 | 0 | 0 |
+| issues.jenkins.io | 2 | 0 | n/a |
+Snapshot 2026-12-20 23:15–23:20 UTC. Still to do: open-only issue counts (`AND resolution is EMPTY`), component leads (`isAssigneeTypeValid`), remaining instances, then `summarize`. Blocked or bot-walled hosts are in `_blocked.json` (do not retry them).
+
+## Competing entries (names only so far)
+From `codegeist-context/research/round3/_shared/entries.tsv`: **Baton** (knowledge-risk ranking before last day), **Context Passport** (handover passports for at-risk tickets, Rovo + MCP), **Handover Sentinel** (locks handover until every issue/page has an owner or a waiver), **Loose Ends** (closest: find what breaks, move it, keep the offboarding ticket open). Detailed comparison not done yet.
