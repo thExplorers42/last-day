@@ -1,31 +1,61 @@
 # STATUS: leaver-ghosts ("Last Day")
 
-**Phase:** 1 of 8 (user research). Paused at a clean point on 2026-12-21 for the account move; resume on Claude-vik after 05:05 UTC.
-**Blockers:** none.
+**Phase:** 1–2 done (user research, real data). Phase 3 (technical spike) is mostly done. Next: finish the spike, then JUDGING-PLAN.md and SPEC.md, then build.
+**Blockers:** none. Paused at a clean point on 2026-12-21 ~05:50 UTC for an account move (vik is being retired).
 
-## Where I am exactly
-- Context fully rebuilt after the run-1 usage-limit stop. Verified API facts, demo-site facts and the partial real-world measurement are written down in `research/API-FINDINGS.md`. Read that first; no need to re-read the old thread.
-- On the demo site I created only one thing: Jira project **LVG** "People Ops (LVG)" (JSM HR template, service desk 23, request type 407 "Offboard an employee"). Nothing else exists yet: no Forge app registered, no issues, no Confluence space.
-- Repo: local git, first commit = research scaffolding. No app code yet.
+## Resume here (exact next steps)
+1. **Buddy watch:** check CRA per `../WATCH.md`. It had DONE.md at 05:06 UTC. Check again at the end of each phase.
+2. **Finish the spike** (all through `scripts/harness.sh`; the dev app is installed on the demo site in Jira and Confluence):
+   a. **Dashboard owner change as the impersonated admin.** Earlier it failed with "Only admin or owner" because `manage:jira-configuration` lacked `allowImpersonation`. The flag was added and deployed at ~05:45 UTC; flags take about 10 minutes to start working. Command:
+      `scripts/harness.sh req '{"as":"@ME","method":"PUT","path":"/rest/api/3/dashboard/bulk/edit","body":{"action":"changeOwner","entityIds":[<id from .secrets/spike-dashboard-id>],"changeOwnerDetails":{"newOwner":"60ad2eb506bf0c006a432a17","autofixName":true}}}'`
+      Success means `entityErrors` is `{}`. If it still fails, dashboards become an item that needs an admin's click in the panel (`asUser()` in a resolver).
+   b. Add a `jira:workflowValidator` (expression on issue property `lastday.handover`, `evaluationContext: app`). Add it to LVG "Employee offboarding" transition 161 "Mark as done" via `POST /rest/api/3/workflows/update` (rule key `forge:expression-validator`; key format is in API-FINDINGS). Prove that it blocks and then allows the transition.
+   c. Create a board from a filter (`POST /rest/agile/1.0/board`) and check board access as the successor.
+   d. Teamwork Graph `confluencePageContributors` / `confluencePageOwners` on a page in our LVG space.
+3. **Clean up spike objects** (all ours, named `[Last Day spike]`):
+   - filter (`.secrets/spike-filter-id`, now owned by Mitch);
+   - dashboard (`.secrets/spike-dashboard-id`, owned by Ryan);
+   - page (`.secrets/spike-page-id`);
+   - request LVG-1 (promotion approval test, approver now Mitch).
+   Keep LVG2 and the LVG Confluence space: they are the demo base.
+4. Write **JUDGING-PLAN.md** (category: Apps for Business Teams; bonuses: Agents, MCP, Teamwork Graph) and **SPEC.md** from DECISIONS 6–9 and the spike table. Then build (phase 5).
+
+## What exists on the demo site (all ours)
+- **Jira LVG** "People Ops (LVG)": JSM, HR template, service desk 23, project id 10213.
+  - "Offboard an employee" is request type 407: summary = employee name, `customfield_10059` last working day, `customfield_10058` manager.
+  - Workflow "LVG: Employee offboarding"; "Mark as done" is transition 161.
+  - LVG-1 is a spike promotion request in "Waiting for approval".
+- **Jira LVG2** "Payments Platform (LVG2)": company-managed Scrum, id 10236.
+  - Lead Ryan Lee; default assignee = project lead.
+  - Administrators role (10002) = Ryan only.
+  - Components: "Card payments" (10217, lead Ryan, COMPONENT_LEAD) and "Refunds" (10218, lead Cassi).
+- **Confluence space LVG** "Payments runbooks (LVG)": id 4358147, homepage 4358390. Ryan was given the space Admin role (role id 6820786b-…). Our account is also an admin; remove it when seeding the "only space admin" case.
+- **Forge app "Last Day"**, id `318cbe77-0726-4a08-bb1a-9c1f1d3f95e8`, development environment.
+  - Installation `661357b1-…` covers Jira (required) and Confluence.
+  - Harness key and URL are in `.secrets/` (git-ignored). The encrypted variable `LD_HARNESS_KEY` is set in development.
+- **Demo personas** (`.secrets/personas.tsv`): leaver Ryan Lee `60ad37a4ad76ea0070d7fdf8`, manager Mitch Davis `60ad2eb506bf0c006a432a17`, teammate Cassi Owens `60ad32ec411c2200684cd355`.
 
 ## What works
-- `scripts/site.sh` (REST helper; redacts host and email; gitignored) and `scripts/census.py` (read-only ownership census → `research/raw/census.json`).
-- `research/scripts/public_jira_probe.py` (polite anonymous measurement of ghost ownership on public Jira sites; 82 of 1,500 requests used; partial results in API-FINDINGS.md).
+- Research: `research/VOICES.md` + `voices.csv`, `research/COMPETITION.md`, `research/GHOST-OWNERSHIP.md`, `research/API-FINDINGS.md` (spike table at the end). Synthesis in `USER.md`.
+- Scripts:
+  - `scripts/forge.sh`: Forge CLI with masked output; `@SITE` stands for the site.
+  - `scripts/harness.sh`: calls the development harness. Ops: `ping`, `req`, `batch`, `twg`, `events`.
+  - `scripts/site.sh`: REST as the admin, with masking.
+  - `scripts/census.py`.
+  - `research/scripts/public_jira_probe.py` and `run_round2.sh`.
 
-## Next, in order
-0. Read `apps/WATCH.md` (coordinator: I also look after one buddy thread).
-1. Restart the two research tracks that died in run 1 (nothing of theirs is on disk), as background delegates, each writing its file as it goes:
-   - **Voices** → `research/VOICES.md`: practitioner quotes with URLs on what breaks when an Atlassian Cloud user is deactivated (automation actor, filters/board filters, dashboards, project/component lead and default assignee, Confluence page/space ownership, JSM approvals, API tokens/integrations), Atlassian's documented deactivation behaviour, JAC suggestion ids with vote counts, how Jira admins offboard today (job ads, runbooks). Tip from round 3: Reddit search CLIs return junk; use the Arctic Shift archive, community.atlassian.com pages, the JAC REST API, a browser, HN.
-   - **Competition** → `research/COMPETITION.md`: Devpost pages of Baton, Context Passport, Handover Sentinel, Loose Ends (what they detect, whether they fix, whether they gate the ticket, Rovo/MCP use), plus Marketplace apps that transfer filter/dashboard ownership or clean up after leavers.
-2. Finish the public-Jira measurement myself (cheap, rate-limited): open-only counts (`assignee in inactiveUsers() AND resolution is EMPTY`), component leads with `isAssigneeTypeValid=false`, then `summarize` → `research/GHOST-OWNERSHIP.md`.
-3. Technical spike (the main risk): register a minimal Forge app "Last Day", install on the demo site, and verify with `asApp()` from a function: filter search + owner change (on our own LVG filters only), dashboard owner change, project lead / component lead change, Confluence page owner change, Assets AQL from Forge, which Teamwork Graph curated queries return data (teams/members, page contributors, owned goals), `avi:jira:*:user` event payload, and whether a `jira:workflowValidator` can be attached to the LVG (JSM) workflow.
-4. Write USER.md (from VOICES.md), DATA.md, JUDGING-PLAN.md, SPEC.md, then build.
+## Product direction (decided, see DECISIONS 6–9)
+"The last day runs itself":
+1. The HR "Offboard an employee" request triggers an instant scan and plan.
+2. Successors are suggested from evidence: manager from the request or Assets, teammates via Teamwork Graph, page co-editors.
+3. The manager confirms only weak-evidence items.
+4. The leaver gets a short list of what only they can do (filter subscriptions, their pending approvals).
+5. One admin click schedules the run. It happens at the end of the last working day in the leaver's time zone, follows HR date changes, re-scans first, **acts as the approving admin** (never more than they could do), and checks every change as the new owner.
+6. A validator blocks Done until nothing is left.
+7. Unannounced deactivations are detected and get a request opened automatically.
+8. A Rovo agent and MCP tools ("Is it safe to switch Ryan off?") serve admins and IT/IdP agents.
 
-## Product direction so far (to be confirmed in USER.md / SPEC.md)
-- **Persona:** the Jira/Atlassian admin (often in IT ops) who works the HR offboarding ticket and today hunts through admin screens for what the leaver owns, or waits for complaints after switch-off.
-- **Shift (who does the work, and when):** the app prepares the handover the moment the offboarding request arrives (from the request's employee and last-working-day fields), suggests successors from evidence (manager in Assets, other recent contributors on the same object, team members via Teamwork Graph), and **runs the handover on the last day**, re-scanning first so anything created during the notice period is included. A daily sweep catches leavers nobody announced (deactivated owners still holding shared things). The ticket cannot close while items remain (workflow validator on an issue property). Things Forge cannot see (automation rules, API tokens) are listed honestly as admin checks with links.
-- **Rovo agent + MCP tools:** "Is it safe to switch Priya off?" / "What breaks if Priya leaves?" for admins in Rovo chat and for an IdP or IT agent before it deprovisions.
-- **Category:** Apps for Business Teams (HR + IT offboarding in JSM), tentative. Bonus targets to decide in JUDGING-PLAN.md (Agents, MCP, Teamwork Graph all plausible).
-- **Name:** "Last Day" (unused among ~1,390 entries). In-product wording stays plain: "Ownership handover".
+## Git
+Local repo. Commits so far: research scaffolding, round-2 measurement, spike + USER.md (`dcaaf4e`). The leak scan of all committed files is clean.
 
-_Last updated: 2026-12-21 (run 3, before account move)_
+_Last updated: 2026-12-21 ~05:50 UTC (before account move off vik)_
