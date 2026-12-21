@@ -195,17 +195,21 @@ Note: an app that has a licence in its manifest, or that was submitted to the Ma
 
 ## 6. Video
 
-**VIDEO: none yet.** There is no `submission/film/`. The script and shot list are ready in `submission/DEMO-SCRIPT.md` (about 3 minutes). Filming the run needs the development build installed for the shoot and production put back afterwards (BLOCKERS.md §3). Videos stay out of the public repo and off YouTube for now (coordinator, 21 Dec).
+**VIDEO: none yet.** The user records it from [SHOOT-SCRIPT.md](SHOOT-SCRIPT.md).
 
 For when it exists (Unlisted, not Private):
 - **TITLE:** `Last Day · their last day ended at 5:30, nothing else did`
 - **DESCRIPTION:**
   ```
-  Last Day hands over everything a leaver owns in Jira, Jira Service Management and Confluence, by itself, at 5:30 pm on their actual last working day. Project leads, filters, dashboards, pages, space admins and approvals each get a new owner, chosen with evidence from the Teamwork Graph and Assets. Every change is verified from the new owner's side, and the offboarding request can't close until nothing is left. A Rovo agent and MCP tools answer "is it safe to switch this person off?". Built on Atlassian Forge for Codegeist 2026, and eligible for Runs on Atlassian.
+  When someone leaves, the project leads, filters, dashboards, pages and approvals they own stay behind, and teams find out one broken thing at a time. Last Day reads the offboarding request HR already files, shows everything the person owns on a handover map, and picks a new owner for each thing, with a reason. A Jira admin confirms once. At 5:30 pm on the actual last working day, it hands everything over and checks each change from the new owner's side. If HR moves the date, the handover moves too. The request can't close until nothing is left. A Rovo agent and MCP tools answer "is it safe to switch this person off?"
+
+  Built on Atlassian Forge for Codegeist 2026. Eligible for Runs on Atlassian.
 
   Code and install guide: https://github.com/thexplorers42/last-day
 
-  Demo data: Atlassian's demo personas (Ryan Lee, Mitch Davis, Cassi Owens, Kevin Campbell, Alana Grant) on a shared Codegeist demo site. The project LVG2, its filters, dashboards and board, and the Confluence space LVG are synthetic demo data that our setup script created. The run is shown on the development build, because on the shared site a production run would also change another team's request. The admin account's name is blurred. The public-Jira numbers come from our own read-only measurement on 21 Dec 2026 (method in research/GHOST-OWNERSHIP.md).
+  About this video: the opening scenes (chat, spreadsheet, email, sticky notes) are re-enactments with invented names. The app is the real production build on a shared Codegeist demo site, limited to our own demo projects while filming. The people are Atlassian's demo personas, and the Payments project, its filters, dashboards and pages are sample data we made. The handover was started with "Run now" instead of waiting until 5:30 pm; the scheduled run does the same thing. Waiting time is cut or sped up.
+
+  Quote: r/jira, 2026: https://www.reddit.com/r/jira/comments/1uio1u3/how_do_you_handle_jira_cleanup_when_someone/
   ```
 - **CREDITS** (fill in from the real edit):
   ```
@@ -255,23 +259,23 @@ For when it exists (Unlisted, not Private):
 
 ## 8. Images (`submission/devpost/`)
 
-All images are built from real screenshots: crops placed on a plain background, with no edits to the UI. They were checked at full size and at 320 px wide.
+Colours, type and layout follow [THEME.md](THEME.md); `python3 submission/theme/render.py` rebuilds everything here. The gallery images are crops of real screenshots, with no edits to the UI. The thumbnails draw the handover map with its real counts.
 
 | File | Size | Use | What it shows |
 |---|---|---|---|
-| `devpost-thumbnail.png` | 1500×1000 | Devpost thumbnail | "Last Day" plus the pick pitch, with the real panel and its handover map (production 2.10.0) |
-| `youtube-thumbnail.jpg` | 1280×720, 0.12 MB | YouTube, later | The same design |
-| `gallery-1-request.png` | 1400×1340 | Gallery 1, story | The panel with the progress steps, the handover map and Schedule handover (production 2.10.0, LVG-23) |
-| `gallery-2-why.png` | 1400×1400 | Gallery 2, story | New owners and reasons, two scroll positions of the same table joined (production 2.10.0, LVG-23) |
-| `gallery-3-done-check.png` | 1400×1019 | Gallery 3, story | Jira's "Transition failed" flag with Last Day's message (production, LVG-18) |
-| `gallery-4-receipt.png` | 1400×864 | Gallery 4, story | The receipt: 12 things handed over and checked (development build, labelled as such) |
-| `gallery-5-agent.png` | 1400×1087 | Gallery 5, story | Rovo: "Is it safe to deactivate Mitch Davis?" "Not yet", 115 things (production) |
-| `diagram-user-flow.png` | 1074×2042 | Story | The README's user-flow diagram (already readable at Devpost's width) |
-| `diagram-architecture.png` | 1568×1810 | Story | A top-to-bottom version of the README's architecture, with larger text. The README's left-to-right version is 1568×564 and too small at Devpost's width. |
+| `devpost-thumbnail.png` | 1500×1000 | Devpost thumbnail | "Last Day", the pick pitch and the handover map |
+| `youtube-thumbnail.jpg` | 1280×720 | YouTube, later | The same design |
+| `gallery-1-request.png` | 1400×900 | Gallery 1, story | The panel with the progress steps, the handover map and Schedule handover (production 2.10.0, LVG-23) |
+| `gallery-2-why.png` | 1400×780 | Gallery 2, story | New owners and reasons, two scroll positions of the same table joined (production 2.10.0, LVG-23) |
+| `gallery-3-done-check.png` | 1400×810 | Gallery 3, story | Jira's "Transition failed" flag with Last Day's message (production, LVG-18) |
+| `gallery-4-receipt.png` | 1400×810 | Gallery 4, story | The receipt: 12 things handed over and checked (development build, labelled as such) |
+| `gallery-5-agent.png` | 1400×1080 | Gallery 5, story | Rovo: "Is it safe to deactivate Mitch Davis?" "Not yet", 115 things (production) |
+| `diagram-user-flow.png` | 1096×2204 | Story | The README's user-flow diagram (already readable at Devpost's width) |
+| `diagram-architecture.png` | 1844×1854 | Story | A top-to-bottom version of the README's architecture, with larger text. The README's left-to-right version is 1568×564 and too small at Devpost's width. |
 
 The `.mmd` sources are next to the diagrams. Gallery order: 1 to 5, then optionally the two diagrams.
 
-**Why these crops:** `05-handed-over.png` still shows the present-tense "New work items in LVG2 are assigned to Ryan by default" under "Handed over". Build 2.6.0 hides that text after a run (DECISIONS 39), so only that screen's top lines are used, in the thumbnail. `04-done-refused.png` is cropped below the sidebar's "Roadmaps" item. The screens of the run (gallery 4) come from the development build, because a production run on the shared site would also change another team's request (ITO-9618). Their captions say so.
+**Why these crops:** `04-done-refused.png` shows only Jira's message, because the panel behind it is the old design. The receipt (gallery 4) comes from the development build, and its caption says so.
 
 ---
 

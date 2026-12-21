@@ -5,6 +5,7 @@
 When someone leaves, the things other people depend on quietly break once their account is switched off: the filter behind the team's board, the project's default assignee, the runbook pages, the approval nobody else can give. Last Day finds them as soon as HR raises the offboarding request. It hands them over at 5:30 pm on the last working day, in the person's own time zone, and moves with the request when HR changes the date. It checks each change from the new owner's side and keeps the request open until nothing is left.
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Atlassian Sans, Segoe UI, Helvetica Neue, Arial", "background": "#FFFFFF", "primaryColor": "#FFFFFF", "primaryTextColor": "#292A2E", "primaryBorderColor": "#1868DB", "secondaryColor": "#E9F2FE", "tertiaryColor": "#FFFFFF", "lineColor": "#292A2E", "textColor": "#292A2E", "edgeLabelBackground": "#FFFFFF", "clusterBkg": "#FFFFFF", "clusterBorder": "#DDDEE1", "titleColor": "#505258", "actorBkg": "#E9F2FE", "actorBorder": "#1868DB", "actorTextColor": "#292A2E", "actorLineColor": "#DDDEE1", "signalColor": "#292A2E", "signalTextColor": "#292A2E", "labelBoxBkgColor": "#E9F2FE", "labelBoxBorderColor": "#1868DB", "labelTextColor": "#292A2E", "loopTextColor": "#505258", "noteBkgColor": "#BAF3DB", "noteBorderColor": "#1F845A", "noteTextColor": "#292A2E", "sequenceNumberColor": "#FFFFFF", "transitionLabelColor": "#292A2E", "stateLabelColor": "#292A2E"}}}%%
 flowchart TD
     A["HR raises an <b>Offboard an employee</b> request"] --> B["Last Day finds what the person owns<br/>and picks a new owner for each thing"]
     B --> C["A Jira admin checks the <b>Ownership handover</b> panel<br/>and clicks <b>Schedule handover</b>"]
@@ -13,9 +14,9 @@ flowchart TD
     D --> F["Last Day checks again, hands everything over<br/>and verifies each change for the new owner"]
     F --> G["A receipt on the request;<br/>the admin ticks the checks for a person"]
     G --> H["The Done check lets the request close"]
-    classDef person fill:#E9F2FF,stroke:#0C66E4,color:#172B4D
-    classDef app fill:#F8F8F8,stroke:#8590A2,color:#172B4D
-    classDef done fill:#DCFFF1,stroke:#22A06B,color:#172B4D
+    classDef person fill:#E9F2FE,stroke:#1868DB,color:#292A2E
+    classDef app fill:#FFFFFF,stroke:#1868DB,color:#292A2E
+    classDef done fill:#BAF3DB,stroke:#1F845A,color:#292A2E
     class A,C,E person
     class B,D,F,G app
     class H done
@@ -95,6 +96,7 @@ Screens 0–3 and 8 show production 2.10.0 (21 Dec 2026, request LVG-23). Screen
 ## How it works
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Atlassian Sans, Segoe UI, Helvetica Neue, Arial", "background": "#FFFFFF", "primaryColor": "#FFFFFF", "primaryTextColor": "#292A2E", "primaryBorderColor": "#1868DB", "secondaryColor": "#E9F2FE", "tertiaryColor": "#FFFFFF", "lineColor": "#292A2E", "textColor": "#292A2E", "edgeLabelBackground": "#FFFFFF", "clusterBkg": "#FFFFFF", "clusterBorder": "#DDDEE1", "titleColor": "#505258", "actorBkg": "#E9F2FE", "actorBorder": "#1868DB", "actorTextColor": "#292A2E", "actorLineColor": "#DDDEE1", "signalColor": "#292A2E", "signalTextColor": "#292A2E", "labelBoxBkgColor": "#E9F2FE", "labelBoxBorderColor": "#1868DB", "labelTextColor": "#292A2E", "loopTextColor": "#505258", "noteBkgColor": "#BAF3DB", "noteBorderColor": "#1F845A", "noteTextColor": "#292A2E", "sequenceNumberColor": "#FFFFFF", "transitionLabelColor": "#292A2E", "stateLabelColor": "#292A2E"}}}%%
 flowchart LR
     subgraph people["People"]
         agent(["IT agent or identity job<br/>outside Atlassian"])
@@ -130,20 +132,20 @@ flowchart LR
     jobs -->|"hands over, reads back,<br/>checks as the new owner"| jira & conf
     jobs -->|reads| assets & twg
 
-    classDef person fill:#E9F2FF,stroke:#0C66E4,color:#172B4D
-    classDef approve fill:#E9F2FF,stroke:#0C66E4,stroke-width:3px,color:#172B4D
-    classDef surface fill:#FFFFFF,stroke:#8590A2,color:#172B4D
-    classDef forge fill:#F3F0FF,stroke:#6E5DC6,color:#172B4D
-    classDef source fill:#F8F8F8,stroke:#8590A2,color:#172B4D
+    classDef person fill:#E9F2FE,stroke:#1868DB,color:#292A2E
+    classDef approve fill:#E9F2FE,stroke:#1868DB,stroke-width:3px,color:#292A2E
+    classDef surface fill:#FFFFFF,stroke:#44546F,color:#292A2E
+    classDef forge fill:#CFE1FD,stroke:#1868DB,color:#292A2E
+    classDef source fill:#FFFFFF,stroke:#DDDEE1,stroke-width:2px,color:#292A2E
     class hr,agent person
     class admin approve
     class req,panel,chat surface
     class jobs,acts forge
     class jira,conf,assets,twg source
-    style people fill:#FFFFFF,stroke:#DCDFE4
-    style see fill:#FFFFFF,stroke:#DCDFE4
-    style app fill:#FBFAFF,stroke:#B8ACF6
-    style data fill:#FFFFFF,stroke:#DCDFE4
+    style people fill:#FFFFFF,stroke:#DDDEE1,color:#505258
+    style see fill:#FFFFFF,stroke:#DDDEE1,color:#505258
+    style app fill:#FFFFFF,stroke:#DDDEE1,color:#505258
+    style data fill:#FFFFFF,stroke:#DDDEE1,color:#505258
 ```
 
 | Part | Forge module | What it does |
@@ -177,6 +179,7 @@ A choice made by a person always wins. Private filters and dashboards that nobod
 ### The panel's states
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Atlassian Sans, Segoe UI, Helvetica Neue, Arial", "background": "#FFFFFF", "primaryColor": "#FFFFFF", "primaryTextColor": "#292A2E", "primaryBorderColor": "#1868DB", "secondaryColor": "#E9F2FE", "tertiaryColor": "#FFFFFF", "lineColor": "#292A2E", "textColor": "#292A2E", "edgeLabelBackground": "#FFFFFF", "clusterBkg": "#FFFFFF", "clusterBorder": "#DDDEE1", "titleColor": "#505258", "actorBkg": "#E9F2FE", "actorBorder": "#1868DB", "actorTextColor": "#292A2E", "actorLineColor": "#DDDEE1", "signalColor": "#292A2E", "signalTextColor": "#292A2E", "labelBoxBkgColor": "#E9F2FE", "labelBoxBorderColor": "#1868DB", "labelTextColor": "#292A2E", "loopTextColor": "#505258", "noteBkgColor": "#BAF3DB", "noteBorderColor": "#1F845A", "noteTextColor": "#292A2E", "sequenceNumberColor": "#FFFFFF", "transitionLabelColor": "#292A2E", "stateLabelColor": "#292A2E"}}}%%
 stateDiagram-v2
     direction LR
     [*] --> Preparing: request raised
@@ -205,6 +208,7 @@ stateDiagram-v2
 ### The run
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Atlassian Sans, Segoe UI, Helvetica Neue, Arial", "background": "#FFFFFF", "primaryColor": "#FFFFFF", "primaryTextColor": "#292A2E", "primaryBorderColor": "#1868DB", "secondaryColor": "#E9F2FE", "tertiaryColor": "#FFFFFF", "lineColor": "#292A2E", "textColor": "#292A2E", "edgeLabelBackground": "#FFFFFF", "clusterBkg": "#FFFFFF", "clusterBorder": "#DDDEE1", "titleColor": "#505258", "actorBkg": "#E9F2FE", "actorBorder": "#1868DB", "actorTextColor": "#292A2E", "actorLineColor": "#DDDEE1", "signalColor": "#292A2E", "signalTextColor": "#292A2E", "labelBoxBkgColor": "#E9F2FE", "labelBoxBorderColor": "#1868DB", "labelTextColor": "#292A2E", "loopTextColor": "#505258", "noteBkgColor": "#BAF3DB", "noteBorderColor": "#1F845A", "noteTextColor": "#292A2E", "sequenceNumberColor": "#FFFFFF", "transitionLabelColor": "#292A2E", "stateLabelColor": "#292A2E"}}}%%
 sequenceDiagram
     autonumber
     participant S as Scheduler (every 5 min)

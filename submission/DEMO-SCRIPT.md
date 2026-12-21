@@ -1,5 +1,7 @@
 # Demo film: Last Day (story brief, beats and shot list)
 
+> **Replaced by [SHOOT-SCRIPT.md](SHOOT-SCRIPT.md)** (new interface, filmed on production). Kept for reference.
+
 The film is a real screen recording of the live app on the Codegeist demo site, with narration. Production follows the `hackathon-demo-video` skill. Target length: 2:50, under 3:00.
 
 **Last Day in one line (checked against the code):**

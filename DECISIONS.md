@@ -159,3 +159,7 @@ Each entry: the decision, then why. Newest last.
 46. **2026-12-21 — The first-run tour is an inline card, not a modal, and counts as seen when it first opens.** A modal would cover the request someone came to read. Counting it on first view means nobody is shown it twice; "Take the tour" replays it.
 
 47. **2026-12-21 — "Remove the Done check before uninstalling Last Day" stays on the admin page.** It is the one line of advice left there, because skipping it leaves a workflow that refuses "Mark as done".
+
+48. **2026-12-21 — The user films on production, in a short "film mode".** `scripts/film_mode.sh on` sets `LD_DEMO_SCOPE` (LVG, LVG2, LVG space) on production and deploys; `off` removes it, deploys and resets the demo data. Why: the film should show the build judges install, and without the limit a run here would change another team's request (ITO-9618). This replaces filming on the development build. The limit reaches every production install, so it is on only while filming. The "Q1 payments review" beat was dropped: creating something as Ryan needs the development harness.
+
+49. **2026-12-21 — Every picture uses the app's own tokens (submission/THEME.md), and one script applies them.** `submission/theme/render.py` themes the Mermaid blocks and renders the diagrams, gallery, thumbnails and film cards, so they can't drift apart. The navy thumbnail went, because the app has no dark background. The Done check picture now shows only Jira's message, because the rest of that screen was the old panel.

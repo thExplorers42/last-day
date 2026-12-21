@@ -1,4 +1,4 @@
-%%{init: {"themeVariables": {"fontSize": "22px"}, "flowchart": {"wrappingWidth": 360, "rankSpacing": 40, "nodeSpacing": 30, "padding": 14}}}%%
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Atlassian Sans, Segoe UI, Helvetica Neue, Arial", "background": "#FFFFFF", "primaryColor": "#FFFFFF", "primaryTextColor": "#292A2E", "primaryBorderColor": "#1868DB", "secondaryColor": "#E9F2FE", "tertiaryColor": "#FFFFFF", "lineColor": "#292A2E", "textColor": "#292A2E", "edgeLabelBackground": "#FFFFFF", "clusterBkg": "#FFFFFF", "clusterBorder": "#DDDEE1", "titleColor": "#505258", "actorBkg": "#E9F2FE", "actorBorder": "#1868DB", "actorTextColor": "#292A2E", "actorLineColor": "#DDDEE1", "signalColor": "#292A2E", "signalTextColor": "#292A2E", "labelBoxBkgColor": "#E9F2FE", "labelBoxBorderColor": "#1868DB", "labelTextColor": "#292A2E", "loopTextColor": "#505258", "noteBkgColor": "#BAF3DB", "noteBorderColor": "#1F845A", "noteTextColor": "#292A2E", "sequenceNumberColor": "#FFFFFF", "transitionLabelColor": "#292A2E", "stateLabelColor": "#292A2E", "fontSize": "22px"}, "flowchart": {"wrappingWidth": 360, "rankSpacing": 40, "nodeSpacing": 30, "padding": 14}}}%%
 flowchart TB
     hr(["HR coordinator"])
     admin(["Jira admin<br/><b>approves the handover</b>"])
@@ -24,11 +24,11 @@ flowchart TB
     jobs -->|reads| at
     acts -->|reads| jc
 
-    classDef person fill:#E9F2FF,stroke:#0C66E4,color:#172B4D
-    classDef approve fill:#E9F2FF,stroke:#0C66E4,stroke-width:3px,color:#172B4D
-    classDef surface fill:#FFFFFF,stroke:#8590A2,color:#172B4D
-    classDef forge fill:#F3F0FF,stroke:#6E5DC6,color:#172B4D
-    classDef source fill:#F8F8F8,stroke:#8590A2,color:#172B4D
+    classDef person fill:#E9F2FE,stroke:#1868DB,color:#292A2E
+    classDef approve fill:#E9F2FE,stroke:#1868DB,stroke-width:3px,color:#292A2E
+    classDef surface fill:#FFFFFF,stroke:#44546F,color:#292A2E
+    classDef forge fill:#CFE1FD,stroke:#1868DB,color:#292A2E
+    classDef source fill:#FFFFFF,stroke:#DDDEE1,stroke-width:2px,color:#292A2E
     class hr,agent person
     class admin approve
     class req,panel,chat surface

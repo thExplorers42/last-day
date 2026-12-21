@@ -41,4 +41,5 @@
 - Before uninstalling either build, click **Remove** in the admin page's Done check column.
 - Buddy duty: CRA (`apps/cra-desk`) finished with DONE.md. Nothing to do unless it restarts.
 
-_Last updated: 2026-12-21 ~12:15 UTC_
+
+**21 Dec, 23:35 UTC:** pictures and Mermaid blocks follow `submission/THEME.md`. `submission/SHOOT-SCRIPT.md` is written; shots 9 to 11 still need a rehearsal on production. Film mode (`scripts/film_mode.sh`) is on for that rehearsal and must be turned off afterwards.
