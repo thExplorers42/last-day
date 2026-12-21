@@ -10,16 +10,16 @@ const outlined = xcss({
   borderColor: 'color.border.discovery',
   borderWidth: 'border.width.outline',
   borderStyle: 'solid',
-  borderRadius: 'border.radius.200',
+  borderRadius: '8px',
 });
 const cardStyle = xcss({
   marginBlockStart: 'space.100',
   padding: 'space.200',
   backgroundColor: 'color.background.discovery',
-  borderRadius: 'border.radius.200',
+  borderRadius: '8px',
 });
-const dot = xcss({ width: '8px', height: '8px', borderRadius: 'border.radius.circle', backgroundColor: 'color.background.neutral' });
-const dotOn = xcss({ width: '8px', height: '8px', borderRadius: 'border.radius.circle', backgroundColor: 'color.background.discovery.bold' });
+const dot = xcss({ width: '8px', height: '8px', borderRadius: '4px', backgroundColor: 'color.background.neutral' });
+const dotOn = xcss({ width: '8px', height: '8px', borderRadius: '4px', backgroundColor: 'color.background.discovery.bold' });
 
 /** Opens by itself the first time a person sees this screen; the backend remembers that per account. */
 export function useTour(which, steps, ready) {

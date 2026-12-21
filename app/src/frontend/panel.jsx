@@ -4,7 +4,7 @@ import ForgeReconcilerModule, {
   Box, Button, ButtonGroup, Checkbox, DynamicTable, EmptyState, Frame, Inline, Link, LoadingButton, Lozenge, Modal, ModalBody, ModalFooter, ModalHeader, ModalTitle,
   ModalTransition, ProgressBar, ProgressTracker, SectionMessage, Spinner, Stack, Strong, Tab, TabList, TabPanel, Tabs, Text, User, UserPicker, xcss,
 } from '@forge/react';
-import { call, Loading, ErrorBox, Muted, Person, row } from './common.jsx';
+import { call, Loading, ErrorBox, Muted, Person, panelTop, row } from './common.jsx';
 import { Spot, useTour } from './tour.jsx';
 import { MANUAL, NEEDS, OTHERS, canRunNow, firstName, headline, mapData, mapHeight, plural, primaryAction, stepsFor, tableItems } from './model.js';
 
@@ -196,6 +196,7 @@ function Activity({ v }) {
           <Fact label="Leaving">
             <User accountId={v.leaver.accountId} />
             {v.leaverHow ? <Muted>{v.leaverHow}</Muted> : null}
+            {v.record ? <Muted>{`Assets: ${v.record.objectKey}`}</Muted> : null}
           </Fact>
           <Fact label="Last working day">
             <Text>{v.request.lastDayText ? `${v.request.lastDayText}${v.leaver.zone ? ` (${v.leaver.zone})` : ''}` : 'Not set'}</Text>
@@ -204,11 +205,6 @@ function Activity({ v }) {
             <Text>{v.manager ? v.manager.name : 'Not found'}</Text>
             {v.manager ? <Muted>{v.manager.source === 'assets' ? 'From Assets' : 'From the request'}</Muted> : null}
           </Fact>
-          {v.record ? (
-            <Fact label="Assets record">
-              <Text>{v.record.objectKey}</Text>
-            </Fact>
-          ) : null}
         </Inline>
         <Box xcss={wide}>
           {(v.history || []).map((h, n) => (
@@ -436,13 +432,19 @@ function AdminView({ v, act, tour, setChanging, setConfirming }) {
             <Tab>Activity</Tab>
           </TabList>
           <TabPanel>
-            <HandoverTable v={v} owner={owner} clearOwner={() => setOwner(null)} onChange={setChanging} />
+            <Box xcss={panelTop}>
+              <HandoverTable v={v} owner={owner} clearOwner={() => setOwner(null)} onChange={setChanging} />
+            </Box>
           </TabPanel>
           <TabPanel>
-            <Manual v={v} act={act} />
+            <Box xcss={panelTop}>
+              <Manual v={v} act={act} />
+            </Box>
           </TabPanel>
           <TabPanel>
-            <Activity v={v} />
+            <Box xcss={panelTop}>
+              <Activity v={v} />
+            </Box>
           </TabPanel>
         </Tabs>
       </Spot>
@@ -512,6 +514,7 @@ function App() {
   if (!v && !error) return <Loading text="Loading the handover…" />;
   if (v && v.untracked) return <Muted>A Jira admin can turn on handovers for this request type in Jira settings &gt; Apps &gt; Last Day.</Muted>;
   const steps = v ? stepsFor(v) : null;
+  const blocked = Boolean(v && v.state === 'ready' && v.counts.needsOwner);
   return (
     <Stack space="space.200">
       <ErrorBox error={error} />
@@ -519,8 +522,8 @@ function App() {
         <>
           <Inline space="space.100" alignBlock="center" spread="space-between">
             <Inline space="space.100" alignBlock="center" shouldWrap>
-              <Lozenge appearance={v.appearance} isBold>
-                {v.stateLabel}
+              <Lozenge appearance={blocked ? 'moved' : v.appearance} isBold>
+                {blocked ? 'Needs a new owner' : v.stateLabel}
               </Lozenge>
               {BUSY.has(v.state) ? <Spinner size="small" label="Working" /> : null}
               <Text>{headline(v)}</Text>

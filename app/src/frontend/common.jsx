@@ -16,10 +16,13 @@ export async function call(name, payload) {
 
 export const row = xcss({
   paddingBlock: 'space.100',
-  borderBlockEndColor: 'color.border',
-  borderBlockEndWidth: 'border.width',
-  borderBlockEndStyle: 'solid',
+  borderBottomColor: 'color.border',
+  borderBottomWidth: '1px',
+  borderBottomStyle: 'solid',
 });
+
+/** Space between a tab strip and what the tab shows. */
+export const panelTop = xcss({ width: '100%', paddingBlockStart: 'space.150' });
 
 export const Loading = ({ text = 'Loading…' }) => (
   <Inline space="space.100" alignBlock="center">

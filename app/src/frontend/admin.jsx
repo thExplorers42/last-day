@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import ForgeReconcilerModule, {
   Box, Button, DynamicTable, EmptyState, Heading, Inline, Link, LoadingButton, Lozenge, Stack, Tab, TabList, TabPanel, Tabs, Text, Textfield, Toggle, User, xcss,
 } from '@forge/react';
-import { call, Loading, ErrorBox, Muted } from './common.jsx';
+import { call, Loading, ErrorBox, Muted, panelTop } from './common.jsx';
 import { Spot, useTour } from './tour.jsx';
 
 const ForgeReconciler = ForgeReconcilerModule.default ?? ForgeReconcilerModule;
@@ -25,7 +25,7 @@ const DONE_CHECK = {
   unknown: { label: 'Unknown', appearance: 'default' },
 };
 
-const stat = xcss({ padding: 'space.200', width: '180px', borderColor: 'color.border', borderWidth: 'border.width', borderStyle: 'solid', borderRadius: 'border.radius.200' });
+const stat = xcss({ padding: 'space.200', width: '180px', borderColor: 'color.border', borderWidth: 'border.width', borderStyle: 'solid', borderRadius: '8px' });
 const Stat = ({ n, label }) => (
   <Box xcss={stat}>
     <Stack space="space.050">
@@ -223,11 +223,14 @@ function App() {
           <Tab>Settings</Tab>
         </TabList>
         <TabPanel>
-          <Spot tour={tour} ids={['list']}>
-            <Handovers s={s} watching={watching} openSettings={() => setPicked(SETTINGS)} />
-          </Spot>
+          <Box xcss={panelTop}>
+            <Spot tour={tour} ids={['list']}>
+              <Handovers s={s} watching={watching} openSettings={() => setPicked(SETTINGS)} />
+            </Spot>
+          </Box>
         </TabPanel>
         <TabPanel>
+          <Box xcss={panelTop}>
           <Stack space="space.400">
             <Spot tour={tour} ids={['watch', 'check']}>
               <RequestTypes s={s} act={act} busy={busy} />
@@ -236,6 +239,7 @@ function App() {
               <RunTime s={s} act={act} busy={busy} />
             </Spot>
           </Stack>
+          </Box>
         </TabPanel>
       </Tabs>
     </Stack>
