@@ -90,7 +90,7 @@ A reusable `rovo:skill`, **offboarding-readiness**, lets any agent run the same 
 
 ![Rovo chat with the Last Day agent](screens/09-rovo-ryan.png)
 
-In the real Rovo chat ([transcript](proof/rovo-chat.md)), Alana Grant's answer was "Not yet: Alana Grant owns at least 195 things other people depend on", led by 12 projects whose new work would still go to her.
+In the real Rovo chat ([transcript](proof/rovo-chat.md)), the answer for Alana Grant began "Not yet: Alana Grant owns at least 195 things other people depend on". First on the list were the 12 projects she leads, 4 of which assign new work items to her by default.
 
 ### MCP
 The same three tools are served with `rovo:mcp`, so an agent outside Atlassian can ask one question before deactivating an account: "Is it safe?". That could be an identity provider's deprovisioning job, or an IT assistant. We called them through Atlassian's MCP endpoint from a real MCP client, and the `forge logs` lines are in our proof.
