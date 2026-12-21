@@ -1,0 +1,14 @@
+flowchart TD
+    A["HR raises an <b>Offboard an employee</b> request"] --> B["Last Day finds what the person owns<br/>and picks a new owner for each thing"]
+    B --> C["A Jira admin checks the <b>Ownership handover</b> panel<br/>and clicks <b>Schedule handover</b>"]
+    C --> D["Last working day, 5:30 pm<br/>in the person's own time zone"]
+    E["HR moves the last day"] -.->|the schedule follows| D
+    D --> F["Last Day checks again, hands everything over<br/>and verifies each change for the new owner"]
+    F --> G["A receipt on the request;<br/>the admin ticks the checks for a person"]
+    G --> H["The Done check lets the request close"]
+    classDef person fill:#E9F2FF,stroke:#0C66E4,color:#172B4D
+    classDef app fill:#F8F8F8,stroke:#8590A2,color:#172B4D
+    classDef done fill:#DCFFF1,stroke:#22A06B,color:#172B4D
+    class A,C,E person
+    class B,D,F,G app
+    class H done

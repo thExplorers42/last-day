@@ -238,7 +238,7 @@ sequenceDiagram
 
 ## Develop
 
-Requirements: Node 24 (`mise install` uses [mise.toml](mise.toml)), the Forge CLI 12 or later, and an Atlassian Cloud site with Jira Service Management, Confluence and Assets.
+Requirements: Node 24 (`mise install` uses [mise.toml](mise.toml)), the Forge CLI 12 or later (`npm install -g @forge/cli`, then `forge login`), and an Atlassian Cloud site with Jira Service Management, Confluence and Assets.
 
 ```bash
 cd app
@@ -263,6 +263,8 @@ Development-only settings (`forge variables set -e development ...`):
 **Production:** `scripts/deploy_prod.sh` builds a manifest without the development harness web trigger and the test-only user-event recorder, lints it, deploys it and runs `forge eligibility` (Runs on Atlassian: eligible). The scopes keep `allowImpersonation` because scans read the Teamwork Graph as the Jira admin who set Last Day up (the graph answers for a user, not for an app). Every change is made as the app.
 
 ### Scripts (development environment, demo site)
+
+The scripts call your site with an Atlassian API token. Put `FORGE_EMAIL`, `FORGE_API_TOKEN` and `FORGE_TEST_SITE` (the site's host name) in an env file outside the repo, and set `LAST_DAY_ENV` to its path. They also read `.secrets/` (git-ignored): `personas.tsv` (each demo persona's name and account id, tab-separated), and for the development harness `harness.key` (the value of `LD_HARNESS_KEY`) and `url-dev-harness` (from `forge webtrigger create`). `scripts/harness.sh` fills in `me-account-id`.
 
 | Script | What it does |
 |---|---|
@@ -310,6 +312,10 @@ USER.md, DATA.md, JUDGING-PLAN.md, SPEC.md, DECISIONS.md   how the product was d
 ## Data
 
 Last Day works only on the customer's own Atlassian data. The evidence behind it (practitioner quotes with links, our measurement of public trackers) and the synthetic demo objects are described, with their licences and terms, in [DATA.md](DATA.md).
+
+## AI assistance
+
+We built Last Day with AI coding agents (Claude Code) that the entrant directed and reviewed: the research scripts, the code, the tests, the documents and the diagrams. The app itself calls no AI model; the Rovo agent runs on Atlassian's own models. No pre-existing project code was used. The libraries are the Forge SDKs and React. Development started on 21 Dec 2026 (see the commit history).
 
 ## License
 

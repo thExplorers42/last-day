@@ -4,7 +4,8 @@ Run: python3 -I scripts/census.py > research/raw/census.json   (no credentials a
 import base64, json, os, sys, time, urllib.request, urllib.parse
 from collections import defaultdict
 
-def load_env(p='/Users/saurabh/Documents/a/code.noindex/hackathons/codegeist/codegeist-context/.env'):
+def load_env(p=os.environ.get('LAST_DAY_ENV') or os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'codegeist-context', '.env')):
     env = {}
     for line in open(p):
         line = line.strip()

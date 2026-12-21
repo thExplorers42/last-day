@@ -1,0 +1,36 @@
+%%{init: {"themeVariables": {"fontSize": "22px"}, "flowchart": {"wrappingWidth": 360, "rankSpacing": 40, "nodeSpacing": 30, "padding": 14}}}%%
+flowchart TB
+    hr(["HR coordinator"])
+    admin(["Jira admin<br/><b>approves the handover</b>"])
+    agent(["Identity job or IT agent<br/>outside Atlassian"])
+
+    req["<b>Offboard an employee</b><br/>request in JSM:<br/>Done check, receipt,<br/>closing note"]
+    panel["<b>Ownership handover</b><br/>panel on the request,<br/>admin page"]
+    chat["<b>Rovo chat</b>, or an<br/>MCP client through<br/>Atlassian's MCP server"]
+
+    jobs["<b>Last Day on Forge:<br/>scan and run jobs</b><br/>triggers, a queue,<br/>a scheduler every 5 min,<br/>plans in Forge storage"]
+    acts["<b>Last Day on Forge:<br/>3 read-only tools</b><br/>check-person,<br/>list-handovers,<br/>get-handover"]
+
+    jc["<b>Jira and Confluence</b><br/>leads, admins, filters,<br/>dashboards, approvals,<br/>pages, space admins"]
+    at["<b>Assets and<br/>Teamwork Graph</b><br/>manager, laptops,<br/>teams, page co-editors"]
+
+    hr -->|raises| req
+    admin -->|one click| panel
+    agent -->|"is it safe to<br/>switch them off?"| chat
+    req -->|"created, date<br/>moved, canceled"| jobs
+    panel --> jobs
+    chat --> acts
+    jobs -->|"hands over,<br/>then verifies"| jc
+    jobs -->|reads| at
+    acts -->|reads| jc
+
+    classDef person fill:#E9F2FF,stroke:#0C66E4,color:#172B4D
+    classDef approve fill:#E9F2FF,stroke:#0C66E4,stroke-width:3px,color:#172B4D
+    classDef surface fill:#FFFFFF,stroke:#8590A2,color:#172B4D
+    classDef forge fill:#F3F0FF,stroke:#6E5DC6,color:#172B4D
+    classDef source fill:#F8F8F8,stroke:#8590A2,color:#172B4D
+    class hr,agent person
+    class admin approve
+    class req,panel,chat surface
+    class jobs,acts forge
+    class jc,at source
