@@ -24,7 +24,7 @@ When someone leaves a company, their account is switched off, but their name sta
 
 ![The receipt: 12 things handed over and checked](devpost/gallery-4-receipt.png)
 
-- Ask "Is it safe to deactivate Mitch Davis?" in Rovo, Atlassian's AI chat, and it tells you what is still his.
+- Ask "Is it safe to deactivate Mitch Davis?" in Rovo, Atlassian's AI chat, and it tells you what they still own.
 
 ![Rovo answers: not yet, 115 things still belong to him](devpost/gallery-5-agent.png)
 
