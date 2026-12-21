@@ -80,6 +80,40 @@ test('a person\'s choice survives a re-scan; new things are added; vanished thin
   assert.match(m.history.at(-1).text, /1 new thing found \(Q1 refunds\)/);
 });
 
+test('once approved, a re-check never changes an owner the admin saw; new things follow the kept owners', () => {
+  const p = { ...plan0(), state: STATE.scheduled };
+  // The last check finds stronger evidence for Cassi on the space, and a new page in it.
+  const freshSpace = { ...space, candidates: [{ ...CASSI, source: 'other-admin', reason: 'Also an admin of this space' }] };
+  const page3 = { id: 'page:3', kind: 'page', title: 'Chargeback playbook', container: space.container, candidates: [] };
+  const m = mergeScan(p, [filter, page2, project, component, freshSpace, page, automation, page3], { scannedAt: '2026-12-23T22:30:00Z' });
+  const by = Object.fromEntries(m.items.map((i) => [i.id, i]));
+  assert.equal(by['space-admin:4358147'].successor.accountId, 'kevin');
+  assert.equal(by['page:2'].successor.accountId, 'kevin');
+  assert.equal(by['page:3'].successor.accountId, 'kevin');
+  assert.equal(by['page:3'].successor.reason, 'Takes over the Payments runbooks space');
+  assert.ok(!m.history.some((h) => /different new owner/.test(h.text)));
+});
+
+test('before approval, a re-check may suggest a better owner, and the history says which changed', () => {
+  const freshSpace = { ...space, candidates: [{ ...CASSI, source: 'other-admin', reason: 'Also an admin of this space' }] };
+  const m = mergeScan(plan0(), [filter, page2, project, component, freshSpace, page, automation], { scannedAt: '2026-12-22T09:00:00Z' });
+  const by = Object.fromEntries(m.items.map((i) => [i.id, i]));
+  assert.equal(by['space-admin:4358147'].successor.accountId, 'cassi');
+  assert.equal(by['page:2'].successor.accountId, 'cassi');
+  assert.match(m.history.at(-1).text, /admin of the Payments runbooks space now goes to Cassi Owens, not Kevin Campbell/);
+});
+
+test('in an approved plan, an owner who can no longer take something leaves it for a person to choose', () => {
+  const p = { ...plan0(), state: STATE.scheduled };
+  const blocked = { ...filter, facts: { ...filter.facts, excludeIds: ['mitch'] } };
+  const m = mergeScan(p, [blocked, page2, project, component, space, page, automation], { scannedAt: '2026-12-23T22:30:00Z' });
+  const f = m.items.find((i) => i.id === 'filter:10300');
+  assert.equal(f.successor, null);
+  assert.equal(f.status, STATUS.needsOwner);
+  assert.equal(counts(m).needsOwner, 1);
+  assert.match(m.history.at(-1).text, /Choose a new owner for filter Payments triage \(Mitch Davis can no longer take it\)/);
+});
+
 test('a failed change is retried, not dropped, when the scan no longer sees it', () => {
   const p = plan0();
   p.items = p.items.map((i) => (i.id === 'filter:10300' ? { ...i, status: STATUS.failed, result: { ok: false, text: 'stale' } } : i));

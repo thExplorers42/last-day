@@ -196,7 +196,7 @@ sequenceDiagram
 
 ### Bonus prizes
 
-- **Teamwork Graph.** New owners come from the graph where it has evidence: `confluencePageContributors` (who co-edited a page) and the teams linked to a space or project, with their members (`atlassianTeamsBySpace`, `atlassianTeamMembers`, `atlassianUserInTeams`). Each row says which source it used, for example "Edited this page 2 times (Teamwork Graph contributor)". When the graph has nothing, it falls back to Jira activity and then the manager, and says so.
+- **Teamwork Graph.** New owners come from the graph where it has evidence: `confluencePageContributors` (who co-edited a page), and the teams linked to a project or space with their members (`atlassianTeamsBySpace`, `atlassianTeamMembers`). `atlassianUserInTeams` shows which teams the person leaving is in. Each row says which source it used, for example "Edited this page 2 times (Teamwork Graph contributor)". When the graph has nothing, it falls back to Jira activity and then the manager, and says so.
 - **Agents.** The Rovo agent **Last Day** uses three actions to answer "Is it safe to switch off this person?", "What would break if this person left today?" and "Which handovers are due this week?". The skill `offboarding-readiness` ([SKILL.md](app/skills/offboarding-readiness/SKILL.md)) lets any agent check a person before switching an account off.
 - **MCP.** The same three tools are served from `https://mcp.atlassian.com/forge/318cbe77-0726-4a08-bb1a-9c1f1d3f95e8` (tool names end in `_development` on the development build), for an outside agent such as an identity provider's deprovisioning job. Real calls and their `forge logs` lines: [submission/proof/mcp-tools.md](submission/proof/mcp-tools.md).
 

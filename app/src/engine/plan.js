@@ -46,11 +46,14 @@ const PRIMARY = new Set(['project-lead', 'space-admin']);
  * Pick the new owner for one item.
  * Order: a person's earlier choice; the strongest evidence; the owner of the related thing; the manager.
  */
-export function chooseSuccessor(item, { leaver, manager, byId }) {
+export function chooseSuccessor(item, { leaver, manager, byId, fixed }) {
   // Some things cannot go to certain people (an approval excludes the person who raised the request).
   const excluded = new Set((item.facts && item.facts.excludeIds) || []);
   const ok = (p) => usable(p, leaver.accountId) && !excluded.has(p.accountId);
   const keep = item.successor;
+  // In an approved plan the owner shown is the owner used. If that person can no longer take it,
+  // a person chooses again: Last Day never picks someone new for something already approved.
+  if (fixed && fixed.has(item.id)) return keep && ok(keep) ? keep : null;
   if (keep && keep.source === 'person' && ok(keep)) return keep;
   if (isManual(item)) return null;
   const seen = new Set();
@@ -95,6 +98,9 @@ export function assignSuccessors(items, ctx) {
   return sortItems(items.map((i) => out.get(i.id)));
 }
 
+/** States in which a Jira admin has approved the plan (or it is running): its owners no longer change by rule. */
+const APPROVED = new Set([STATE.scheduled, STATE.running, STATE.attention, STATE.handedOver, STATE.done]);
+
 /** A new plan from a first scan. */
 export function buildPlan({ request, leaver, manager, items, scannedAt, notes = [] }) {
   const ctx = { leaver, manager };
@@ -113,7 +119,9 @@ export function buildPlan({ request, leaver, manager, items, scannedAt, notes = 
 
 /**
  * Merge a fresh scan into an existing plan, keeping people's choices and finished work.
- * - Same thing: keep its new owner (it was approved), refresh its facts.
+ * - Same thing: refresh its facts. A person's choice always stays. Once the plan is approved (scheduled,
+ *   running, or run before), every owner stays as shown; before that, owners chosen by rule may follow
+ *   newer evidence, and the history says which changed.
  * - New thing: add it, mark it new, choose a new owner by the same rules.
  * - Missing thing that was not done yet: mark it gone (someone else changed it, or it was deleted).
  */
@@ -156,7 +164,9 @@ export function mergeScan(plan, freshItems, { scannedAt }) {
       if (o.status !== STATUS.gone) goneIds.push(o.id);
     }
   }
-  const items = assignSuccessors(merged, { leaver: plan.leaver, manager: plan.manager });
+  const addedIds = new Set(added.map((a) => a.id));
+  const fixed = APPROVED.has(plan.state) ? new Set(merged.filter((i) => !addedIds.has(i.id)).map((i) => i.id)) : null;
+  const items = assignSuccessors(merged, { leaver: plan.leaver, manager: plan.manager, fixed });
   const history = [...(plan.history || [])];
   history.push({
     at: scannedAt,
@@ -165,6 +175,20 @@ export function mergeScan(plan, freshItems, { scannedAt }) {
       ? `Checked again: ${plural(added.length, 'new thing')} found (${added.map((a) => a.title).slice(0, 3).join(', ')})`
       : 'Checked again: nothing new',
   });
+  // Say when a check changed who takes something over, so nobody is surprised by it.
+  const was = new Map(plan.items.map((i) => [i.id, i.successor]));
+  const moved = items.filter((i) => isAuto(i) && i.status !== STATUS.gone && was.get(i.id) && i.successor && i.successor.accountId !== was.get(i.id).accountId);
+  const lost = items.filter((i) => isAuto(i) && i.status === STATUS.needsOwner && was.get(i.id));
+  if (moved.length) {
+    const list = moved.slice(0, 3).map((i) => `${itemPhrase(i)} now goes to ${i.successor.name}, not ${was.get(i.id).name}`);
+    if (moved.length > 3) list.push(`${moved.length - 3} more`);
+    history.push({ at: scannedAt, what: 'rechecked', text: `Suggested a different new owner after checking again: ${list.join('; ')}` });
+  }
+  if (lost.length) {
+    const list = lost.slice(0, 3).map((i) => `${itemPhrase(i)} (${was.get(i.id).name} can no longer take it)`);
+    if (lost.length > 3) list.push(`${lost.length - 3} more`);
+    history.push({ at: scannedAt, what: 'rechecked', text: `Choose a new owner for ${list.join('; ')}` });
+  }
   return { ...plan, items, scannedAt, history, lastAdded: added.map((a) => a.id), lastGone: goneIds };
 }
 

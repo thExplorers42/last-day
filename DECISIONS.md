@@ -74,3 +74,39 @@ Each entry: the decision, then why. Newest last.
 
 17. **2026-12-21 — Non-admin viewers of the request see a summary, not the item list.**
     Why: HR agents can see the offboarding request but not necessarily the leaver's filters, dashboards or pages, whose titles can be sensitive. Jira admins (who could see all of it anyway) get the full plan; everyone else sees the state, the date and the counts.
+
+18. **2026-12-21 — Jira projects are called "projects", even where the site now says "space".**
+    Why: the demo site is halfway through Atlassian's rename (LVG2's settings say "Space lead" next to "Default Assignee: Project Lead"). One handover plan lists both Jira projects and Confluence spaces, so in Last Day "space" always means a Confluence space.
+
+19. **2026-12-21 — Automation is one row, "Automation flows", with a link to Global automation.**
+    Why: Jira's automation screen now calls rules "flows" (tabs Flows / Audit log / Templates). The API cannot list one person's rules reliably (see 2), and Jira's own ••• → Transfer User moves all of them at once, so the row tells the admin to use it and links there.
+
+20. **2026-12-21 — Once a handover is approved, the owners shown are the owners used.**
+    Found in the UI pass: a confirm dialog said Cassi Owens takes over a space, but the run gave it to Kevin Campbell, because the last check before the run found a page the first check had missed (Confluence search lags) and re-ranked the owners. Now a re-check keeps every owner in a scheduled, running or already-run plan. If one of those people can no longer take something, it waits for a person to choose. New things found at the last check still get owners by the same rules (they follow the kept owner of their project or space) and are marked new in the receipt. Before anyone approves, a re-check may still suggest a better owner, and the history says which owners changed. Unit tests cover all three cases.
+
+21. **2026-12-21 — Things created during the notice period join the plan at the last check, by the same rules.**
+    Why: the run re-scans the leaver first. A dashboard made the day before leaving is exactly the kind of thing that gets missed. Leaving it out would recreate the problem; asking someone to approve it at the moment of leaving would stall the run. It is marked "new" and listed in the receipt.
+
+22. **2026-12-21 — A change that failed is tried again on the next run, never silently dropped.**
+    Why: a failed change may have half worked (a role added but the read-back stale). Each step re-reads the thing first, so the retry either verifies it, finishes it, or finds it already belongs to someone else.
+
+23. **2026-12-21 — The last tick posts a short closing note on the request.**
+    Why: the receipt is written when the run ends, while some checks for a person are still open ("Not ticked yet"). When the last one is ticked, an internal note says who ticked each and that the request can be closed, so the request never ends on an out-of-date receipt.
+
+24. **2026-12-21 — "Only admin" means the only person named in the project's Administrators role, with no group named.**
+    Why: if a group holds the role, someone in it can still administer the project after the leaver goes. Last Day does not guess group membership; it reports only the cases where nobody else is named.
+
+25. **2026-12-21 — Lists stop at fixed limits and say so ("100 or more").**
+    Why: some people own a lot (Alana Grant leads 62 components on the demo site). A Forge function has a time limit, and a plan of hundreds of rows is not readable anyway. The limits are in `scan.js` (`LIMITS`).
+
+26. **2026-12-21 — A Confluence page owner change adds a page version, with a message that names Last Day.**
+    Why: the public API changes the owner through a page update (CONFCLOUD-79857). The version message ("Owner changed from Ryan Lee to Kevin Campbell (Last Day handover)") makes the change visible in the page history.
+
+27. **2026-12-21 — Demo requests are raised on behalf of demo personas.**
+    Why: the shared admin account must not appear as the person raising requests, and Jira's approval step must not be approved by its own requester. The setup and journey scripts use JSM's `raiseOnBehalfOf`.
+
+28. **2026-12-21 — `list-handovers` takes a plain filter: "upcoming", "needs attention", "done", "canceled", a person's name or a request key.**
+    Why: people ask an agent for "upcoming" or "stuck" handovers, or about one person. One free-text input is easier for an agent to fill than several typed fields, and an empty one lists all recent handovers.
+
+29. **2026-12-21 — Reinstalling the app turns its MCP switch off.**
+    Seen in the fresh-install test: after uninstall and install, the MCP endpoint refused the tools until a site admin enabled "Expose tools to MCP-compatible apps" again. JUDGE-INSTALL.md lists that step. Uninstalling also leaves the Done check in the workflow, so a reinstall shows it as already on.
