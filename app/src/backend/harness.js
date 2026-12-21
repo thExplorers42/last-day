@@ -8,6 +8,15 @@
 import { timingSafeEqual } from 'node:crypto';
 import api, { assumeTrustedRoute } from '@forge/api';
 import { kvs } from '@forge/kvs';
+import * as store from './store.js';
+import * as flow from './flow.js';
+import * as panel from './panel.js';
+import * as admin from './admin.js';
+import * as events from './events.js';
+import * as actions from './actions.js';
+import { pushJob } from './jobs.js';
+import { readRequest, identify, getUser } from './people.js';
+import { scanPerson } from './scan.js';
 
 const header = (req, name) => {
   const k = Object.keys(req.headers || {}).find((h) => h.toLowerCase() === name);
@@ -66,6 +75,32 @@ const OPS = {
   },
   twg: (b) => twg(b),
   events: async () => (await kvs.get('dev:user-events')) || [],
+  // App functions, so flows can be tested without a browser.
+  config: () => store.getConfig(),
+  setConfig: async (b) => store.updateConfig(b.patch || {}),
+  plan: (b) => store.getPlan(b.issueId),
+  deletePlan: (b) => store.deletePlan(b.issueId),
+  recent: () => store.recentPlans(),
+  due: () => store.allDue(),
+  request: (b) => readRequest(b.issue),
+  identify: async (b) => identify(await readRequest(b.issue)),
+  start: (b) => flow.startPlan(b.issue, { reason: b.reason || 'Started from the development harness' }),
+  job: async (b) => {
+    await pushJob(b.job);
+    return { queued: b.job };
+  },
+  tick: () => events.onTick(),
+  scan: async (b) => {
+    const cfg = await store.getConfig();
+    const leaver = await getUser(b.accountId);
+    return scanPerson({ leaver, record: null, cloudId: cfg.cloudId, graphAs: cfg.actingAdmin && cfg.actingAdmin.accountId, quick: Boolean(b.quick), scoped: b.scoped !== false });
+  },
+  invoke: async (b) => {
+    const mods = { panel, admin, flow, actions };
+    const [mod, fn] = String(b.fn || '').split('.');
+    if (!mods[mod] || typeof mods[mod][fn] !== 'function') throw new Error(`unknown function ${b.fn}`);
+    return mods[mod][fn](...(b.args || []));
+  },
 };
 
 export async function handler(req) {

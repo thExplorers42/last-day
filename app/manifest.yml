@@ -20,6 +20,39 @@ app:
   id: ari:cloud:ecosystem::app/318cbe77-0726-4a08-bb1a-9c1f1d3f95e8
 
 modules:
+  jira:issuePanel:
+    # Shown on requests Last Day is tracking (it sets the "lastday.handover" issue property).
+    - key: ownership-handover
+      title: Ownership handover
+      icon: resource:icons;last-day.svg
+      resource: panel-ui
+      render: native
+      resolver:
+        function: ui-resolver
+      displayConditions:
+        entityPropertyExists:
+          entity: issue
+          propertyKey: lastday.handover
+
+  jira:adminPage:
+    - key: last-day-settings
+      title: Last Day
+      icon: resource:icons;last-day.svg
+      resource: admin-ui
+      render: native
+      resolver:
+        function: ui-resolver
+      useAsConfig: true
+      useAsGetStarted: true
+    # The same page, listed in Jira settings > Apps (a page used as Configure or Get started is not listed there).
+    - key: last-day-admin
+      title: Last Day
+      icon: resource:icons;last-day.svg
+      resource: admin-ui
+      render: native
+      resolver:
+        function: ui-resolver
+
   jira:workflowValidator:
     # Done check: blocks the transition while the handover recorded on the request still has open items.
     # The app keeps the issue property "lastday.handover" current; the expression only reads it.
@@ -32,26 +65,158 @@ modules:
         ? 'Last Day has not checked what this person owns yet. Open the request and check the Ownership handover panel.'
         : (issue.properties['lastday.handover'].open == 0 ? true : issue.properties['lastday.handover'].message)
       errorMessage: The ownership handover on this request is not complete yet.
-  webtrigger:
-    # Development harness (src/dev/harness.js). It answers 404 unless LD_HARNESS_KEY is set,
-    # which is only ever done in the development environment.
-    - key: dev-harness
-      function: harness
-      urlFormat: v2
-      response:
-        type: dynamic
+
   trigger:
+    - key: request-created
+      function: issue-created
+      events:
+        - avi:jira:created:issue
+    - key: request-updated
+      function: issue-updated
+      events:
+        - avi:jira:updated:issue
+      # Only requests Last Day tracks (they carry its issue property).
+      filter:
+        expression: event.runtime.issue.properties['lastday.handover'].v == 1
+        onError: RECEIVE_AND_LOG
+    - key: request-deleted
+      function: issue-deleted
+      events:
+        - avi:jira:deleted:issue
     - key: user-events
       function: user-event
       events:
         - avi:jira:created:user
         - avi:jira:updated:user
         - avi:jira:deleted:user
+
+  scheduledTrigger:
+    - key: handover-clock
+      function: tick
+      interval: fiveMinute
+
+  consumer:
+    - key: lastday-jobs-consumer
+      queue: lastday-jobs
+      function: job-consumer
+
+  rovo:agent:
+    - key: last-day-agent
+      name: Last Day
+      description: Tells IT and Jira admins whether it is safe to switch a leaver's account off, and what they still own that other people depend on.
+      icon: resource:icons;last-day.svg
+      prompt: resource:prompts;agent-prompt.md
+      conversationStarters:
+        - Is it safe to deactivate Ryan Lee?
+        - What would break if Alana Grant left today?
+        - Which handovers are coming up?
+      actions:
+        - check-person
+        - list-handovers
+        - get-handover
+
+  rovo:skill:
+    - key: offboarding-readiness
+      source:
+        dir: skills/offboarding-readiness
+      dependencies:
+        tools:
+          - check-person
+          - list-handovers
+          - get-handover
+
+  rovo:mcp:
+    - key: last-day-mcp
+      name: Last Day
+      tools:
+        - check-person
+        - list-handovers
+        - get-handover
+
+  action:
+    - key: check-person
+      name: Check a person before deactivation
+      function: act-check-person
+      actionVerb: GET
+      description: >-
+        Is it safe to deactivate this person? Lists what they own that others depend on (leads, shared
+        filters and dashboards, pages, space admin, approvals) and their handover status. Read-only.
+      inputs:
+        person:
+          title: Person
+          type: string
+          required: true
+          description: The person's full name as shown in Jira, for example Ryan Lee, or their account id.
+    - key: list-handovers
+      name: List ownership handovers
+      function: act-list-handovers
+      actionVerb: GET
+      description: >-
+        Upcoming and recent ownership handovers: who is leaving, their last working day, when the
+        handover runs and how many things are still open. Read-only.
+      inputs:
+        filter:
+          title: Filter
+          type: string
+          required: false
+          description: Optional. Not used yet; all recent handovers are returned.
+    - key: get-handover
+      name: Get an ownership handover
+      function: act-get-handover
+      actionVerb: GET
+      description: >-
+        One offboarding request's handover: status, when it runs, each thing with its new owner and
+        evidence, what was verified, and what is still open. Read-only.
+      inputs:
+        request:
+          title: Request key
+          type: string
+          required: true
+          description: The offboarding request key, for example LVG-12.
+
+  webtrigger:
+    # Development harness (src/backend/harness.js). It answers 404 unless LD_HARNESS_KEY is set,
+    # which is only ever done in the development environment. Not in production builds.
+    - key: dev-harness
+      function: harness
+      urlFormat: v2
+      response:
+        type: dynamic
+
   function:
+    - key: ui-resolver
+      handler: index.uiResolver
+    - key: issue-created
+      handler: index.issueCreated
+    - key: issue-updated
+      handler: index.issueUpdated
+    - key: issue-deleted
+      handler: index.issueDeleted
+    - key: tick
+      handler: index.tick
+    - key: job-consumer
+      handler: index.jobConsumer
+      timeoutSeconds: 900
+    - key: act-check-person
+      handler: index.actCheckPerson
+    - key: act-list-handovers
+      handler: index.actListHandovers
+    - key: act-get-handover
+      handler: index.actGetHandover
     - key: harness
-      handler: dev/harness.handler
+      handler: index.harness
     - key: user-event
-      handler: dev/harness.onUserEvent
+      handler: index.onUserEvent
+
+resources:
+  - key: panel-ui
+    path: src/frontend/panel.jsx
+  - key: admin-ui
+    path: src/frontend/admin.jsx
+  - key: icons
+    path: static/icons
+  - key: prompts
+    path: prompts
 
 permissions:
   scopes:

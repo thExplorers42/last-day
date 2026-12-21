@@ -17,11 +17,11 @@ flowchart TD
 
 ## Golden journey (what the film and the golden-journey script both do)
 
-1. **Intake.** An "Offboard an employee" request is raised in LVG for Ryan Lee, last working day Tue 23 Dec, manager Mitch Davis.
+1. **Intake.** An "Offboard an employee" request is raised in LVG for Ryan Lee, last working day Wed 23 Dec, manager Mitch Davis.
 2. **Plan in seconds.** The request-created trigger queues a scan. The "Ownership handover" panel shows: Ryan is project lead and default assignee of Payments Platform, lead of the Card payments component and the project's only admin. He owns the "Payments triage" filter (which drives the Card payments board, with a daily e-mail subscription), the "Payments health" dashboard, 3 runbook pages, and is the only admin of the Payments runbooks space. One request waits for his approval, and Assets lists two laptops. Each row shows a new owner and why (for example "co-edited 2 of these pages", Teamwork Graph). Automation rules appear as a check for a person.
-3. **One click.** The IT admin (a Jira admin) checks the plan, changes one new owner and clicks **Schedule handover**. The confirm dialog lists the changes and the time: Tue 23 Dec, 5:30 pm New York time (Ryan's time zone).
+3. **One click.** The IT admin (a Jira admin) checks the plan, changes one new owner and clicks **Schedule handover**. The confirm dialog lists the changes and the time: Wed 23 Dec, 5:30 pm New York time (Ryan's time zone).
 4. **Done is blocked.** Trying "Mark as done" now fails with Last Day's message: "Ryan Lee's handover has not run yet: 11 things still belong to him…".
-5. **The date moves.** HR changes the last working day to Wed 24 Dec. The schedule follows, and the panel says why.
+5. **The date moves.** HR changes the last working day to Thu 24 Dec. The schedule follows, and the panel says why.
 6. **Notice-period changes.** Ryan creates a new shared dashboard.
 7. **The run.** At the scheduled time (or **Run now** in the film), Last Day checks that the approver is still a Jira admin. It re-scans Ryan, finds the new dashboard and gives it a new owner by the same rules. It hands over each item and verifies it (owner read-back, Jira and Confluence permission checks, the component's real assignee, the approval's approvers). Then it posts a receipt as an internal comment.
 8. **Close.** The admin ticks the two manual checks (automation rules transferred, laptops returned). The Done check passes and the request is marked Done.

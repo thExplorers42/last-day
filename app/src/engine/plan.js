@@ -1,0 +1,275 @@
+// The handover plan: who takes over each thing, merged with fresh scans, and what is still open.
+// Pure functions (no Forge APIs), unit-tested in test/plan.test.mjs.
+import { KINDS, STATUS, STATE, SOURCE_RANK, isManual, isAuto, itemId, sortItems, plural } from './model.js';
+import { formatWhenWithZone } from './schedule.js';
+
+export const firstName = (name) => String(name || '').trim().split(/\s+/)[0] || 'They';
+
+const usable = (person, leaverId) =>
+  Boolean(person && person.accountId && person.accountId !== leaverId && person.active !== false);
+
+const rank = (source) => SOURCE_RANK[source] ?? 9;
+
+/** The manager as a candidate, with the reason shown on screen. */
+function managerCandidate(manager, leaver) {
+  if (!usable(manager, leaver.accountId)) return null;
+  const where = manager.source === 'assets' ? 'in Assets' : 'on the request';
+  return {
+    accountId: manager.accountId,
+    name: manager.name,
+    source: 'manager',
+    reason: `${firstName(leaver.name)}'s manager (${where})`,
+  };
+}
+
+/** Items whose new owner follows another item's (a filter follows its project, a page follows its space). */
+function relatedItemId(item) {
+  const f = item.facts || {};
+  switch (item.kind) {
+    case 'filter':
+    case 'dashboard':
+      return (f.projectIds || []).map((p) => itemId('project-lead', p));
+    case 'project-admin':
+    case 'component-lead':
+      return item.container && item.container.id ? [itemId('project-lead', item.container.id)] : [];
+    case 'page':
+      return item.container && item.container.id ? [itemId('space-admin', item.container.id)] : [];
+    default:
+      return [];
+  }
+}
+
+/** Kinds that others follow are decided first. */
+const PRIMARY = new Set(['project-lead', 'space-admin']);
+
+/**
+ * Pick the new owner for one item.
+ * Order: a person's earlier choice; the strongest evidence; the owner of the related thing; the manager.
+ */
+export function chooseSuccessor(item, { leaver, manager, byId }) {
+  // Some things cannot go to certain people (an approval excludes the person who raised the request).
+  const excluded = new Set((item.facts && item.facts.excludeIds) || []);
+  const ok = (p) => usable(p, leaver.accountId) && !excluded.has(p.accountId);
+  const keep = item.successor;
+  if (keep && keep.source === 'person' && ok(keep)) return keep;
+  if (isManual(item)) return null;
+  const seen = new Set();
+  const candidates = (item.candidates || [])
+    .filter(ok)
+    .filter((c) => (seen.has(c.accountId) ? false : seen.add(c.accountId)))
+    .sort((a, b) => rank(a.source) - rank(b.source));
+  const best = candidates[0];
+  if (best && rank(best.source) <= SOURCE_RANK['other-admin']) return pick(best);
+  for (const rid of relatedItemId(item)) {
+    const rel = byId.get(rid);
+    if (rel && rel.successor && ok(rel.successor)) {
+      const what = rel.kind === 'space-admin' ? `the ${rel.container?.name || rel.title} space` : rel.title;
+      return { accountId: rel.successor.accountId, name: rel.successor.name, source: 'related', reason: `Takes over ${what}` };
+    }
+  }
+  if (best) return pick(best);
+  const m = managerCandidate(manager, leaver);
+  return m && ok(m) ? m : null;
+}
+
+const pick = (c) => ({ accountId: c.accountId, name: c.name, source: c.source, reason: c.reason });
+
+/** Assign new owners and statuses to a list of items. */
+export function assignSuccessors(items, ctx) {
+  const byId = new Map(items.map((i) => [i.id, i]));
+  const out = new Map();
+  const ordered = [...items.filter((i) => PRIMARY.has(i.kind)), ...items.filter((i) => !PRIMARY.has(i.kind))];
+  for (const item of ordered) {
+    if (isManual(item)) {
+      out.set(item.id, { ...item, successor: null, status: item.status === STATUS.checked ? STATUS.checked : STATUS.open });
+      continue;
+    }
+    if ([STATUS.done, STATUS.gone].includes(item.status)) {
+      out.set(item.id, item);
+      continue;
+    }
+    const successor = chooseSuccessor(item, { ...ctx, byId: new Map([...byId, ...out]) });
+    const status = successor ? (item.status === STATUS.failed ? STATUS.failed : STATUS.planned) : STATUS.needsOwner;
+    out.set(item.id, { ...item, successor, status });
+  }
+  return sortItems(items.map((i) => out.get(i.id)));
+}
+
+/** A new plan from a first scan. */
+export function buildPlan({ request, leaver, manager, items, scannedAt, notes = [] }) {
+  const ctx = { leaver, manager };
+  return {
+    v: 1,
+    request,
+    leaver,
+    manager: manager || null,
+    state: STATE.ready,
+    items: assignSuccessors(items.map((i) => ({ ...i, status: i.status || null })), ctx),
+    scannedAt,
+    notes,
+    history: [{ at: scannedAt, what: 'checked', text: `Found ${plural(items.length, 'thing')} ${leaver.name} owns` }],
+  };
+}
+
+/**
+ * Merge a fresh scan into an existing plan, keeping people's choices and finished work.
+ * - Same thing: keep its new owner (it was approved), refresh its facts.
+ * - New thing: add it, mark it new, choose a new owner by the same rules.
+ * - Missing thing that was not done yet: mark it gone (someone else changed it, or it was deleted).
+ */
+export function mergeScan(plan, freshItems, { scannedAt }) {
+  const old = new Map(plan.items.map((i) => [i.id, i]));
+  const fresh = new Map(freshItems.map((i) => [i.id, i]));
+  const merged = [];
+  const added = [];
+  for (const f of freshItems) {
+    const o = old.get(f.id);
+    if (!o) {
+      const n = { ...f, isNew: true, foundAt: scannedAt, status: null };
+      merged.push(n);
+      added.push(n);
+      continue;
+    }
+    const keepSuccessor = o.successor && usable(o.successor, plan.leaver.accountId) ? o.successor : null;
+    merged.push({
+      ...f,
+      successor: keepSuccessor,
+      status: o.status === STATUS.gone ? null : o.status,
+      result: o.result,
+      isNew: o.isNew,
+      foundAt: o.foundAt,
+    });
+  }
+  const goneIds = [];
+  for (const o of plan.items) {
+    if (fresh.has(o.id)) continue;
+    if (o.status === STATUS.done || o.status === STATUS.checked) {
+      merged.push(o);
+    } else if (o.status === STATUS.failed && o.successor) {
+      // A change that failed may have half-worked (a role added, a check that was stale). The run tries it
+      // again: each step re-reads the thing, so it is verified or marked gone there, never dropped here.
+      merged.push(o);
+    } else if (isManual(o)) {
+      merged.push(o);
+    } else {
+      merged.push({ ...o, status: STATUS.gone, result: { at: scannedAt, ok: true, text: `No longer ${firstName(plan.leaver.name)}'s when checked again` } });
+      if (o.status !== STATUS.gone) goneIds.push(o.id);
+    }
+  }
+  const items = assignSuccessors(merged, { leaver: plan.leaver, manager: plan.manager });
+  const history = [...(plan.history || [])];
+  history.push({
+    at: scannedAt,
+    what: 'rechecked',
+    text: added.length
+      ? `Checked again: ${plural(added.length, 'new thing')} found (${added.map((a) => a.title).slice(0, 3).join(', ')})`
+      : 'Checked again: nothing new',
+  });
+  return { ...plan, items, scannedAt, history, lastAdded: added.map((a) => a.id), lastGone: goneIds };
+}
+
+/** Counts for the panel, the agent and the Done check. */
+export function counts(plan) {
+  const items = plan.items || [];
+  const auto = items.filter(isAuto).filter((i) => i.status !== STATUS.gone);
+  const manual = items.filter(isManual);
+  const c = {
+    total: auto.length + manual.length,
+    auto: auto.length,
+    manual: manual.length,
+    planned: auto.filter((i) => i.status === STATUS.planned).length,
+    needsOwner: auto.filter((i) => i.status === STATUS.needsOwner).length,
+    failed: auto.filter((i) => i.status === STATUS.failed).length,
+    done: auto.filter((i) => i.status === STATUS.done).length,
+    manualOpen: manual.filter((i) => i.status !== STATUS.checked).length,
+    gone: items.filter((i) => i.status === STATUS.gone).length,
+    isNew: auto.filter((i) => i.isNew).length,
+  };
+  c.open = c.planned + c.needsOwner + c.failed + c.manualOpen;
+  return c;
+}
+
+/** Group handed-over or planned items by their new owner, biggest group first. */
+export function groupBySuccessor(items) {
+  const groups = new Map();
+  for (const i of items) {
+    if (!isAuto(i) || i.status === STATUS.gone || !i.successor) continue;
+    const k = i.successor.accountId;
+    if (!groups.has(k)) groups.set(k, { accountId: k, name: i.successor.name, items: [] });
+    groups.get(k).items.push(i);
+  }
+  return [...groups.values()].sort((a, b) => b.items.length - a.items.length || a.name.localeCompare(b.name));
+}
+
+const itemPhrase = (i) => {
+  switch (i.kind) {
+    case 'project-lead':
+      return `project lead of ${i.title}`;
+    case 'component-lead':
+      return `component ${i.title}`;
+    case 'project-admin':
+      return `admin of ${i.title}`;
+    case 'space-admin':
+      return `admin of the ${i.title} space`;
+    case 'approval':
+      return `approval on ${i.title}`;
+    case 'automation':
+      return 'automation rules';
+    case 'hardware':
+      return `return of ${i.title}`;
+    default:
+      return `${i.kind} ${i.title}`;
+  }
+};
+
+function listPhrases(items, max = 3) {
+  const names = items.slice(0, max).map(itemPhrase);
+  const more = items.length - names.length;
+  if (more > 0) return `${names.join(', ')} and ${more} more`;
+  if (names.length <= 1) return names.join('');
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+/**
+ * The value of the request's "lastday.handover" issue property. The Done check (a Jira expression
+ * validator) reads it: open must be 0, otherwise Jira shows the message.
+ */
+export function doneCheck(plan) {
+  if (!plan) return { v: 1, state: STATE.preparing, open: 1, message: 'Last Day is still checking what this person owns. Try again in a minute.' };
+  const name = plan.leaver?.name || 'This person';
+  const first = firstName(plan.leaver?.name);
+  const c = counts(plan);
+  const base = { v: 1, state: plan.state, open: c.open, total: c.total, done: c.done, checkedAt: plan.scannedAt || null };
+  switch (plan.state) {
+    case STATE.preparing:
+      return { ...base, open: Math.max(1, c.open), message: `Last Day is still checking what ${name} owns. Try again in a minute.` };
+    case STATE.unknownPerson:
+      return { ...base, open: Math.max(1, c.open), message: 'Last Day does not know who is leaving yet. Choose the person in the Ownership handover panel.' };
+    case STATE.canceled:
+      return { ...base, open: 0, message: '' };
+    default:
+      break;
+  }
+  if (c.open === 0) return { ...base, open: 0, message: '' };
+  const pendingAuto = plan.items.filter((i) => isAuto(i) && [STATUS.planned, STATUS.needsOwner].includes(i.status));
+  const failed = plan.items.filter((i) => isAuto(i) && i.status === STATUS.failed);
+  const manual = plan.items.filter((i) => isManual(i) && i.status !== STATUS.checked);
+  const parts = [];
+  if (pendingAuto.length) {
+    const when = plan.state === STATE.scheduled && plan.runAt ? ` It runs ${formatWhenWithZone(plan.runAt, plan.runTimeZone)}.` : ' Schedule it in the Ownership handover panel.';
+    parts.push(`${name}'s handover has not run yet: ${plural(pendingAuto.length, 'thing')} still belong${pendingAuto.length === 1 ? 's' : ''} to ${first} (${listPhrases(pendingAuto)}).${when}`);
+  }
+  if (failed.length) parts.push(`${plural(failed.length, 'thing')} could not be handed over: ${listPhrases(failed)}. See the Ownership handover panel.`);
+  if (manual.length) parts.push(`Still to tick: ${listPhrases(manual)}.`);
+  return { ...base, message: parts.join(' ') };
+}
+
+/** The plan state after a run, from its items. */
+export function stateAfterRun(plan) {
+  const c = counts(plan);
+  if (c.failed > 0 || c.needsOwner > 0) return STATE.attention;
+  if (c.manualOpen > 0) return STATE.handedOver;
+  return STATE.done;
+}
+
+export { itemPhrase, listPhrases, KINDS };

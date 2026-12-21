@@ -1,0 +1,197 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import ForgeReconcilerModule, {
+  Button, DynamicTable, Heading, Inline, Link, LoadingButton, Lozenge, SectionMessage, Stack, Strong, Text, Textfield, Toggle,
+} from '@forge/react';
+import { call, Loading, ErrorBox, Muted, Card } from './common.jsx';
+
+const ForgeReconciler = ForgeReconcilerModule.default ?? ForgeReconcilerModule;
+
+const DONE_CHECK = {
+  on: { label: 'On', appearance: 'success' },
+  missing: { label: 'Not added', appearance: 'moved' },
+  none: { label: 'No done step found', appearance: 'default' },
+  unknown: { label: 'Unknown', appearance: 'default' },
+};
+
+function RequestTypes({ s, act, busy }) {
+  const rows = (s.requestTypes || []).map((t) => {
+    const dc = t.doneCheck ? DONE_CHECK[t.doneCheck.state] || DONE_CHECK.unknown : null;
+    return {
+      key: `${t.projectId}:${t.requestTypeId}`,
+      cells: [
+        { key: 'p', content: <Text>{`${t.projectName} (${t.projectKey})`}</Text> },
+        { key: 't', content: <Text>{t.name}</Text> },
+        {
+          key: 'w',
+          content: (
+            <Toggle
+              label={`Watch ${t.name}`}
+              isChecked={t.watched}
+              isDisabled={busy}
+              onChange={() => act('setWatched', { projectId: t.projectId, requestTypeId: t.requestTypeId, on: !t.watched })}
+            />
+          ),
+        },
+        {
+          key: 'd',
+          content: dc ? (
+            <Inline space="space.100" alignBlock="center">
+              <Lozenge appearance={dc.appearance}>{dc.label}</Lozenge>
+              {t.doneCheck.state === 'missing' ? (
+                <LoadingButton spacing="compact" isLoading={busy} onClick={() => act('addDoneCheck', { projectId: t.projectId, requestTypeId: t.requestTypeId })}>
+                  Add Done check
+                </LoadingButton>
+              ) : null}
+            </Inline>
+          ) : (
+            <Muted>Watch it first</Muted>
+          ),
+        },
+      ],
+    };
+  });
+  return (
+    <Card>
+      <Stack space="space.150">
+        <Heading as="h3" size="small">
+          Offboarding requests
+        </Heading>
+        <Text>
+          When one of these requests is raised, Last Day finds what the person owns and plans a new owner for each thing. Nothing changes until a Jira admin schedules the
+          handover on the request.
+        </Text>
+        <DynamicTable
+          head={{
+            cells: [
+              { key: 'p', content: 'Service space' },
+              { key: 't', content: 'Request type' },
+              { key: 'w', content: 'Watch' },
+              { key: 'd', content: 'Done check' },
+            ],
+          }}
+          rows={rows}
+          emptyView="No offboarding request types found. Add an “Offboard an employee” request type to an HR service space."
+        />
+        <Muted>
+          The Done check stops the request being marked Done while anything the person owned still has no new owner. Last Day adds it to the request type's workflow, on the
+          transitions into Done.
+        </Muted>
+      </Stack>
+    </Card>
+  );
+}
+
+function RunTime({ s, act, busy }) {
+  const [time, setTime] = useState(s.runTime || '17:30');
+  return (
+    <Card>
+      <Stack space="space.150">
+        <Heading as="h3" size="small">
+          When handovers run
+        </Heading>
+        <Text>At this time on the person's last working day, in their own time zone (from their Atlassian profile).</Text>
+        <Inline space="space.100" alignBlock="end">
+          <Textfield label="Time" name="run-time" value={time} onChange={(e) => setTime(e.target.value)} width={120} />
+          <Button isDisabled={busy || time === s.runTime} onClick={() => act('setRunTime', { time })}>
+            Save
+          </Button>
+        </Inline>
+      </Stack>
+    </Card>
+  );
+}
+
+function Recent({ s }) {
+  if (!s.recent || !s.recent.length) return null;
+  return (
+    <Card>
+      <Stack space="space.150">
+        <Heading as="h3" size="small">
+          Recent handovers
+        </Heading>
+        <DynamicTable
+          head={{ cells: [{ key: 'r', content: 'Request' }, { key: 'p', content: 'Person' }, { key: 's', content: 'Status' }, { key: 'd', content: 'Last working day' }] }}
+          rows={s.recent.map((r) => ({
+            key: r.issueId,
+            cells: [
+              { key: 'r', content: <Link href={`/browse/${r.issueKey}`}>{r.issueKey}</Link> },
+              { key: 'p', content: <Text>{r.leaver ? r.leaver.name : 'Not known yet'}</Text> },
+              { key: 's', content: <Lozenge appearance={r.appearance}>{r.stateLabel}</Lozenge> },
+              { key: 'd', content: <Text>{r.lastDay || ''}</Text> },
+            ],
+          }))}
+        />
+      </Stack>
+    </Card>
+  );
+}
+
+function App() {
+  const [s, setS] = useState(null);
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      setS(await call('adminStatus'));
+      setError(null);
+    } catch (e) {
+      setError(e.message);
+    }
+  }, []);
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const act = async (name, payload) => {
+    setBusy(true);
+    try {
+      setS(await call(name, payload));
+      setError(null);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Stack space="space.300">
+      <Stack space="space.100">
+        <Heading as="h2" size="medium">
+          Last Day
+        </Heading>
+        <Text>
+          Hands over what a leaver owns (project and component leads, shared filters and dashboards, Confluence pages and spaces, pending approvals) at the end of their
+          last working day, checks each change, and keeps the offboarding request open until nothing is left.
+        </Text>
+      </Stack>
+      <ErrorBox error={error} />
+      {!s && !error ? <Loading text="Loading settings…" /> : null}
+      {s ? (
+        <>
+          {s.demoScope ? (
+            <SectionMessage appearance="warning" title="Demo scope">
+              <Text>{`This development build only touches ${s.demoScope}.`}</Text>
+            </SectionMessage>
+          ) : null}
+          <RequestTypes s={s} act={act} busy={busy} />
+          <RunTime s={s} act={act} busy={busy} />
+          <Recent s={s} />
+          <SectionMessage appearance="information" title="Showing the panel">
+            <Text>
+              The <Strong>Ownership handover</Strong> panel appears on requests Last Day is tracking. On the first one, open the panel's ••• menu and choose Show for all
+              work items, so everyone sees it without adding it.
+            </Text>
+          </SectionMessage>
+        </>
+      ) : null}
+    </Stack>
+  );
+}
+
+ForgeReconciler.render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>,
+);

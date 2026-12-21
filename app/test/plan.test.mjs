@@ -1,0 +1,132 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { buildPlan, mergeScan, counts, doneCheck, groupBySuccessor, stateAfterRun, chooseSuccessor } from '../src/engine/plan.js';
+import { STATUS, STATE } from '../src/engine/model.js';
+
+const RYAN = { accountId: 'ryan', name: 'Ryan Lee', timeZone: 'America/New_York', active: true };
+const MITCH = { accountId: 'mitch', name: 'Mitch Davis', source: 'request' };
+const CASSI = { accountId: 'cassi', name: 'Cassi Owens' };
+const KEVIN = { accountId: 'kevin', name: 'Kevin Campbell' };
+
+const project = { id: 'project-lead:10236', kind: 'project-lead', title: 'Payments Platform', container: { type: 'project', id: '10236', name: 'Payments Platform' }, candidates: [] };
+const component = { id: 'component-lead:10217', kind: 'component-lead', title: 'Card payments', container: { type: 'project', id: '10236', name: 'Payments Platform' }, candidates: [{ ...CASSI, source: 'activity', reason: 'Resolved 9 of the last 12 Card payments work items' }] };
+const filter = { id: 'filter:10300', kind: 'filter', title: 'Payments triage', facts: { projectIds: ['10236'] }, candidates: [] };
+const space = { id: 'space-admin:4358147', kind: 'space-admin', title: 'Payments runbooks', container: { type: 'space', id: '4358147', name: 'Payments runbooks' }, candidates: [{ ...KEVIN, source: 'linked-team', reason: 'In the Payments team, which is linked to this space' }] };
+const page = { id: 'page:1', kind: 'page', title: 'Card payments runbook', container: { type: 'space', id: '4358147', name: 'Payments runbooks' }, candidates: [{ ...CASSI, source: 'contributor', reason: 'Edited this page 4 times' }] };
+const page2 = { id: 'page:2', kind: 'page', title: 'Refunds escalation', container: { type: 'space', id: '4358147', name: 'Payments runbooks' }, candidates: [] };
+const automation = { id: 'automation:all', kind: 'automation', title: 'Automation rules', candidates: [] };
+
+const plan0 = () =>
+  buildPlan({
+    request: { key: 'LVG-12', lastDay: '2026-12-23' },
+    leaver: RYAN,
+    manager: MITCH,
+    items: [filter, page2, project, component, space, page, automation],
+    scannedAt: '2026-12-21T10:00:00.000Z',
+  });
+
+test('strong evidence wins; related things follow their project or space; the manager is the fallback', () => {
+  const p = plan0();
+  const by = Object.fromEntries(p.items.map((i) => [i.id, i]));
+  assert.equal(by['component-lead:10217'].successor.accountId, 'cassi');
+  assert.equal(by['component-lead:10217'].successor.source, 'activity');
+  assert.equal(by['project-lead:10236'].successor.accountId, 'mitch');
+  assert.match(by['project-lead:10236'].successor.reason, /Ryan's manager \(on the request\)/);
+  assert.equal(by['filter:10300'].successor.accountId, 'mitch');
+  assert.equal(by['filter:10300'].successor.source, 'related');
+  assert.equal(by['filter:10300'].successor.reason, 'Takes over Payments Platform');
+  assert.equal(by['space-admin:4358147'].successor.accountId, 'kevin');
+  assert.equal(by['page:1'].successor.accountId, 'cassi');
+  assert.equal(by['page:2'].successor.accountId, 'kevin');
+  assert.equal(by['page:2'].successor.reason, 'Takes over the Payments runbooks space');
+  assert.equal(by['automation:all'].status, STATUS.open);
+  // What breaks first is listed first.
+  assert.deepEqual(p.items.map((i) => i.kind).slice(0, 3), ['project-lead', 'component-lead', 'filter']);
+});
+
+test('the leaver and inactive people are never chosen', () => {
+  const item = { id: 'filter:1', kind: 'filter', title: 'X', candidates: [{ accountId: 'ryan', name: 'Ryan Lee', source: 'other-admin' }, { accountId: 'gone', name: 'Old', source: 'other-admin', active: false }] };
+  const s = chooseSuccessor(item, { leaver: RYAN, manager: MITCH, byId: new Map() });
+  assert.equal(s.accountId, 'mitch');
+});
+
+test('an approval never goes to the person who raised the request', () => {
+  const item = { id: 'approval:1-2', kind: 'approval', title: 'LVG-9 Laptop', facts: { excludeIds: ['mitch'] }, candidates: [] };
+  assert.equal(chooseSuccessor(item, { leaver: RYAN, manager: MITCH, byId: new Map() }), null);
+  const chosen = { ...item, successor: { accountId: 'mitch', name: 'Mitch Davis', source: 'person' } };
+  assert.equal(chooseSuccessor(chosen, { leaver: RYAN, manager: { accountId: 'kevin', name: 'Kevin Campbell' }, byId: new Map() }).accountId, 'kevin');
+});
+
+test('no manager and no evidence: someone must choose', () => {
+  const p = buildPlan({ request: { key: 'LVG-1' }, leaver: RYAN, manager: null, items: [filter], scannedAt: '2026-12-21T10:00:00Z' });
+  assert.equal(p.items[0].status, STATUS.needsOwner);
+  assert.equal(counts(p).needsOwner, 1);
+});
+
+test('a person\'s choice survives a re-scan; new things are added; vanished things are marked gone', () => {
+  let p = plan0();
+  p = { ...p, items: p.items.map((i) => (i.id === 'filter:10300' ? { ...i, successor: { ...CASSI, source: 'person', reason: 'Chosen by Sam' } } : i)) };
+  const dashboard = { id: 'dashboard:10500', kind: 'dashboard', title: 'Q1 refunds', facts: { projectIds: ['10236'] }, candidates: [] };
+  const fresh = [filter, project, component, space, page, automation, dashboard]; // page2 is gone
+  const m = mergeScan(p, fresh, { scannedAt: '2026-12-23T22:30:00Z' });
+  const by = Object.fromEntries(m.items.map((i) => [i.id, i]));
+  assert.equal(by['filter:10300'].successor.accountId, 'cassi');
+  assert.equal(by['filter:10300'].successor.source, 'person');
+  assert.equal(by['dashboard:10500'].isNew, true);
+  assert.equal(by['dashboard:10500'].successor.accountId, 'mitch');
+  assert.equal(by['page:2'].status, STATUS.gone);
+  assert.deepEqual(m.lastAdded, ['dashboard:10500']);
+  assert.deepEqual(m.lastGone, ['page:2']);
+  assert.match(m.history.at(-1).text, /1 new thing found \(Q1 refunds\)/);
+});
+
+test('a failed change is retried, not dropped, when the scan no longer sees it', () => {
+  const p = plan0();
+  p.items = p.items.map((i) => (i.id === 'filter:10300' ? { ...i, status: STATUS.failed, result: { ok: false, text: 'stale' } } : i));
+  const m = mergeScan(p, p.items.filter((i) => i.id !== 'filter:10300'), { scannedAt: '2026-12-22T10:00:00Z' });
+  const f = m.items.find((i) => i.id === 'filter:10300');
+  assert.equal(f.status, STATUS.failed);
+  assert.equal(f.successor.accountId, 'mitch');
+});
+
+test('done items are kept even if the scan no longer sees them (they now belong to someone else)', () => {
+  let p = plan0();
+  p = { ...p, items: p.items.map((i) => (i.id === 'page:2' ? { ...i, status: STATUS.done, result: { ok: true, text: 'Kevin can edit it.' } } : i)) };
+  const m = mergeScan(p, [filter, project, component, space, page, automation], { scannedAt: '2026-12-23T22:30:00Z' });
+  assert.equal(m.items.find((i) => i.id === 'page:2').status, STATUS.done);
+});
+
+test('the Done check stays closed until everything is handed over and ticked', () => {
+  const p = { ...plan0(), state: STATE.scheduled, runAt: '2026-12-23T22:30:00.000Z', runTimeZone: 'America/New_York' };
+  const d = doneCheck(p);
+  assert.equal(d.open, 7);
+  assert.match(d.message, /^Ryan Lee's handover has not run yet: 6 things still belong to Ryan \(project lead of Payments Platform, component Card payments, filter Payments triage and 3 more\)\. It runs Wed 23 Dec at 5:30 pm New York time\. Still to tick: automation rules\.$/);
+  const after = { ...p, items: p.items.map((i) => (i.kind === 'automation' ? i : { ...i, status: STATUS.done })) };
+  assert.equal(stateAfterRun(after), STATE.handedOver);
+  assert.equal(doneCheck({ ...after, state: STATE.handedOver }).message, 'Still to tick: automation rules.');
+  const ticked = { ...after, items: after.items.map((i) => ({ ...i, status: i.kind === 'automation' ? STATUS.checked : i.status })) };
+  assert.equal(stateAfterRun(ticked), STATE.done);
+  assert.deepEqual([doneCheck({ ...ticked, state: STATE.done }).open, doneCheck({ ...ticked, state: STATE.done }).message], [0, '']);
+});
+
+test('a failed change keeps the request open and says so', () => {
+  const p = plan0();
+  const failed = { ...p, state: STATE.attention, items: p.items.map((i) => ({ ...i, status: i.kind === 'automation' ? STATUS.checked : i.id === 'filter:10300' ? STATUS.failed : STATUS.done })) };
+  const d = doneCheck(failed);
+  assert.equal(d.open, 1);
+  assert.equal(d.message, '1 thing could not be handed over: filter Payments triage. See the Ownership handover panel.');
+  assert.equal(stateAfterRun(failed), STATE.attention);
+});
+
+test('no plan yet, unknown person and canceled requests', () => {
+  assert.equal(doneCheck(null).open, 1);
+  assert.equal(doneCheck({ ...plan0(), state: STATE.unknownPerson, items: [] }).open, 1);
+  assert.equal(doneCheck({ ...plan0(), state: STATE.canceled }).open, 0);
+});
+
+test('groups by new owner, biggest first, then by name', () => {
+  const g = groupBySuccessor(plan0().items);
+  assert.deepEqual(g.map((x) => [x.name, x.items.length]), [['Cassi Owens', 2], ['Kevin Campbell', 2], ['Mitch Davis', 2]]);
+  const more = groupBySuccessor([...plan0().items, { ...plan0().items.find((i) => i.kind === 'filter'), id: 'filter:1', objectId: '1' }]);
+  assert.equal(more[0].name, 'Mitch Davis');
+});
