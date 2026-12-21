@@ -67,3 +67,11 @@ Written on 21 December 2026, before the code. The goal: an admin understands eac
 ## What stays the same
 
 Scopes, egress, the data each role can see, and every action. All numbers come from the stored plan.
+
+## Result
+
+Live in production 2.10.0 on 21 December 2026 at about 23:03 UTC. Pictures: [submission/ui-upgrade](submission/ui-upgrade) (`before-*`, `after-*`).
+
+**Checked on production** (LVG-22 and LVG-23, both deleted afterwards): the tour opens on the first visit and stays closed on the next one, for the panel and the admin page; Take the tour; the map; all tabs; the owner and schedule dialogs; scheduling; the "needs a new owner" state; the admin page.
+
+**Not checked on production:** clicking a ribbon's owner to filter the list, dark mode, the view for people who aren't Jira admins, and the screens during and after a run. Unit tests cover the filter and step logic, and every state was rendered once with stand-in components.

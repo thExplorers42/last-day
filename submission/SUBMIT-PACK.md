@@ -85,9 +85,9 @@ When someone leaves, their account is switched off and things break the next mor
 
 HR raises the usual **Offboard an employee** request. Within seconds, Last Day's panel lists what the person owns that others depend on: leads, sole admin roles, shared filters and dashboards, pages, approvals, laptops. Each gets a new owner, with the evidence. A Jira admin clicks **Schedule handover**. At 5:30 pm on the last working day, in the leaver's time zone, Last Day checks again, hands everything over, verifies each change from the new owner's side, and posts a receipt. If HR moves the date, the schedule follows. Until it's done, the request can't close. Rovo and MCP clients can ask: "Is it safe to switch them off?"
 
-![The offboarding request with the Ownership handover panel: Ryan Lee owns 15 things other people depend on](devpost/gallery-1-request.png)
+![The Ownership handover panel: a map of the 15 things Ryan Lee owns and who takes each over](devpost/gallery-1-request.png)
 
-![New owners with their evidence: Teamwork Graph co-editors and recent work](devpost/gallery-2-why.png)
+![Each thing with its new owner and the reason, including page editors from the Teamwork Graph](devpost/gallery-2-why.png)
 
 ![Jira's Transition failed flag: Mark as done is refused while 12 things still belong to Ryan](devpost/gallery-3-done-check.png)
 
@@ -102,7 +102,7 @@ A Forge app with no outside calls: UI Kit panel and admin page, triggers, a queu
 ## How it meets the Forge requirement
 
 - Last Day is built only on Forge. Its manifest declares these modules:
-  - `jira:issuePanel` (UI Kit), shown only on requests Last Day tracks;
+  - `jira:issuePanel` (UI Kit, with the handover map in a Frame), shown only on requests Last Day tracks;
   - `jira:adminPage`: the settings page;
   - `jira:workflowValidator`: the Done check;
   - `trigger` on work item created, updated and deleted;
@@ -115,7 +115,7 @@ A Forge app with no outside calls: UI Kit panel and admin page, triggers, a queu
   - Confluence: pages, space roles and permission checks;
   - Assets: People records and laptops;
   - the Teamwork Graph and Rovo.
-- Plans live in Forge storage and in an issue property on the request. There is no remote backend and no egress. `forge eligibility` says production 2.6.0 is eligible for Runs on Atlassian.
+- Plans live in Forge storage and in an issue property on the request. There is no remote backend and no egress. `forge eligibility` says production 2.10.0 is eligible for Runs on Atlassian.
 - It was built during the submission period. The first commit is from 20 Dec 2026, 23:35 UTC.
 
 ## Challenges we ran into
@@ -179,7 +179,7 @@ Each one is used in the repo:
 ## 5. Judge install link
 
 **DONE:** the installation link is [Install Last Day (production)](https://developer.atlassian.com/console/install/318cbe77-0726-4a08-bb1a-9c1f1d3f95e8?signature=AYABeEfLZDOw%2FoiY2YXVGYEq4isAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBLGVfiKe%2BFPl5pYgD2An%2BnQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDAdp%2BNc0tlDPRHKV3QIBEIA76PBCNdaUFfTfahwcaifK4%2BY7ZtNBcjQvYxZfKvPHvRZuH%2FW799mv6lH5exzrjER37yDuOnZIa6adPHoAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHTLf5IPpngHz64%2BCDsVVBiAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMe%2BArTHs4nXp7pW4AAgEQgDu94RUbD9MD%2FWm3rht%2Fq969eDa24rhp2MsatQ7%2F5Bh5zZ44pSWE%2F7JxmbTVaCfjcys4K1%2Fo3%2BZlIZWySgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAfxySNZQB7e0ouTspIQWZJ8AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy%2FaesQO6qAMyMx39ACARCAOyTRKCKJ5g858NwSd%2BuK60rxcYq0u%2BdQwqAfiXgDGe4FT8foFZkYhq3tyWFplEYULsrosc7yiieVG2XjAgAAAAAMAAAQAAAAAAAAAAAAAAAAABKm%2FlZl4ugtRenD4mshixP%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLMsNjWEv6LPXad%2BdPfSKDhTte3YgiT8BEb%2BtvSUCMyhymQWDEl70XSo6SEqu8zKsCK1Ej4cw16s8lmLODPuIrNC6U%3D&product=jira&product=confluence), pasted into the story, JUDGE-INSTALL.md and DEVPOST.md. How it was made (the owner of the Forge developer account):
-1. Production 2.6.0 is already deployed and installed on the demo site. Don't redeploy unless the code changes (`scripts/deploy_prod.sh`).
+1. Production 2.10.0 is already deployed and installed on the demo site. Don't redeploy unless the code changes (`scripts/deploy_prod.sh`).
 2. Open developer.atlassian.com › Developer console (`/console/myapps/`) › **Last Day**.
 3. Left menu › **Distribution** › Distribution controls › **Edit**.
 4. Choose **Sharing**, not "Sharing within organization", because judges are outside the org. Fill in the app details (BLOCKERS.md §2: plans are kept in Forge storage and on the request, and nothing leaves Atlassian), then **Save changes**.
@@ -259,10 +259,10 @@ All images are built from real screenshots: crops placed on a plain background, 
 
 | File | Size | Use | What it shows |
 |---|---|---|---|
-| `devpost-thumbnail.png` | 1500×1000 | Devpost thumbnail | "Last Day" plus the pick pitch, with two real panel states: "Ready to schedule … 5:30 pm" (production) and "Handed over and checked" (development) |
+| `devpost-thumbnail.png` | 1500×1000 | Devpost thumbnail | "Last Day" plus the pick pitch, with the real panel and its handover map (production 2.10.0) |
 | `youtube-thumbnail.jpg` | 1280×720, 0.12 MB | YouTube, later | The same design |
-| `gallery-1-request.png` | 1400×1254 | Gallery 1, story | The whole request with the panel open (production, LVG-19): 15 things, 12 automatic, 3 for a person |
-| `gallery-2-why.png` | 1400×1102 | Gallery 2, story | New owners with their evidence: Teamwork Graph co-editors, "Resolved 3 of the 4 Card payments work items" (production) |
+| `gallery-1-request.png` | 1400×1340 | Gallery 1, story | The panel with the progress steps, the handover map and Schedule handover (production 2.10.0, LVG-23) |
+| `gallery-2-why.png` | 1400×1400 | Gallery 2, story | New owners and reasons, two scroll positions of the same table joined (production 2.10.0, LVG-23) |
 | `gallery-3-done-check.png` | 1400×1019 | Gallery 3, story | Jira's "Transition failed" flag with Last Day's message (production, LVG-18) |
 | `gallery-4-receipt.png` | 1400×864 | Gallery 4, story | The receipt: 12 things handed over and checked (development build, labelled as such) |
 | `gallery-5-agent.png` | 1400×1087 | Gallery 5, story | Rovo: "Is it safe to deactivate Mitch Davis?" "Not yet", 115 things (production) |
@@ -280,7 +280,7 @@ The `.mmd` sources are next to the diagrams. Gallery order: 1 to 5, then optiona
 Done (local, 21 Dec 2026):
 - [x] Name, pitch options and the pick
 - [x] Category (Business Teams) and bonus opt-ins (MCP lead, Teamwork Graph, Agents), with three write-ups and the judge line for the MCP switch
-- [x] The story, with the Forge requirement, the testing note (needs Rovo) and the AI disclosure. Numbers were cross-checked against `submission/proof/`, `DONE.md` and `research/GHOST-OWNERSHIP.md`, and the 25 tests were re-run.
+- [x] The story, with the Forge requirement, the testing note (needs Rovo) and the AI disclosure. Numbers were cross-checked against `submission/proof/`, `DONE.md` and `research/GHOST-OWNERSHIP.md`, and the 25 tests of that build were re-run.
 - [x] Built-with tags
 - [x] Thumbnails (1500×1000 and 1280×720), 5 gallery images from real screens, and 2 Devpost-sized diagrams
 - [x] Repo scanned: no secrets, no personal emails and no videos in any history. LICENSE present, README prerequisites, script setup and AI-assistance section added, portable `site.sh` and `census.py`, repo-local identity set. Committed locally.

@@ -4,6 +4,8 @@ This guide follows Last Day the way a real team meets it: install and setup, the
 
 **What was checked where.** Steps marked **(production)** were done on the production build, the one judges install, on the Codegeist demo site on 21 Dec 2026 (times UTC); the `forge logs` lines are in [section 10](#10-production-record) and in [submission/proof/production-judge-path.md](submission/proof/production-judge-path.md). Steps marked **(development build)** were not repeated on production before the deadline: the handover run itself, the receipt, the ticks and the closing note. They were checked on the development build, which runs the same code ([final-journey.md](submission/proof/final-journey.md), [scheduler.md](submission/proof/scheduler.md)).
 
+**The interface changed after that check.** Production 2.10.0 (21 Dec, 23:03) has a new look, a handover map and a first-run tour. The labels and pictures below are from 2.10.0, checked on LVG-22 and LVG-23: the tour, the map, the tabs, the Change and Schedule dialogs, scheduling, and the admin page. In those pictures Ryan's manager is Alana Grant; the text below follows LVG-20, where it was Mitch Davis. Times and quoted plan details are from LVG-20 and 2.7.0.
+
 > **One thing to know about the demo site.** Seven apps share it, and every demo persona except Alana Grant, Mitch Davis and Ada Isadora is also an approver on ITO-9618, a demo request in another project. A run on production would have changed it. So for this check, production carried the same limit the development build always has (`LD_DEMO_SCOPE`: only the projects LVG and LVG2 and the Confluence space LVG). The code was the same. We stopped before the run itself (out of time), removed the limit, and redeployed production without it (2.8.0). On your own site there is no such limit.
 
 ## 1. Who uses it, and what for
@@ -107,13 +109,15 @@ A Jira admin opens the request. Under the title is a row of app buttons; Last Da
 
 ### 3.3 Read the plan (production)
 
-![The Ownership handover panel on production: Ready to schedule, 14 things, Mitch Davis takes over 6, each with the reason](submission/usage/20-ready.png)
+![The Ownership handover panel on production: progress steps, the handover map, Schedule handover and the list of new owners](submission/usage/20-ready.png)
 
-The panel said, on LVG-20:
+From top to bottom, the panel shows the status and time, the step the request is on, the **handover map** (who takes over how many things), one main button, and three tabs. The first visit opens a short tour; **Take the tour** replays it.
 
-> **Ready to schedule.** Not scheduled yet. If you schedule it, it runs Wed 23 Dec at 5:30 pm New York time.
-> **Ryan Lee** owns 14 things other people depend on: 11 hand over automatically, 3 need a person. Last working day: Wed 23 Dec (New York time).
-> The only active person named Ryan Lee. Assets: PPL-273. Ryan's manager: Mitch Davis (on the request).
+The status line says:
+
+> **Ready to schedule.** Runs Wed 23 Dec at 5:30 pm New York time once scheduled.
+
+On LVG-20 the plan was:
 
 | New owner | Kind | Thing | Why it matters | Why this person |
 |---|---|---|---|---|
@@ -131,9 +135,8 @@ The panel said, on LVG-20:
 
 The **Manual checks** tab holds what Last Day cannot do: **Automation flows** ("Apps cannot see automation flows. In Jira admin settings > System > Global automation, filter Owned by Ryan Lee, then choose ••• > Transfer User", with an **Open automation** link) and the two laptops Assets lists for Ryan, each with **Open in Assets**. The **Activity** tab shows who is leaving, their manager, how Last Day found them, and every step with its time.
 
-If a row has no usable new owner it says **Needs a new owner** with a **Choose** button, and the main button is **Choose new owner** until every row has one. That is what production showed before the demo limit, when Ryan's plan also held ITO-9618, another team's request raised by his manager (screen from production, LVG-19, earlier that day):
+If a row has no usable new owner it says **Needs a new owner** with a **Choose** button, and the main button is **Choose new owner** until every row has one. That is what production showed before the demo limit, when Ryan's plan also held ITO-9618, another team's request raised by his manager.
 
-![Production, unscoped: Schedule handover disabled until a new owner is chosen for ITO-9618](submission/screens/00-request.png)
 
 ### 3.4 Change a new owner (production: the dialog; the save was not checked on production)
 
@@ -143,7 +146,7 @@ Click **Change** on a row. The dialog **New owner for (thing)** says why it matt
 
 Click **Schedule handover**. The dialog shows when it runs and how much goes to each new owner:
 
-![The Schedule the handover? dialog on production, listing every change for Mitch Davis, Kevin Campbell and Cassi Owens](submission/usage/22-schedule-dialog.png)
+![The Schedule handover dialog on production: the time, and how many things go to each new owner](submission/usage/22-schedule-dialog.png)
 
 Click **Schedule** in the dialog (16:39:35). The panel says **Scheduled**, "Runs Wed 23 Dec at 5:30 pm New York time, scheduled by you." and Activity gains "Scheduled by you for Wed 23 Dec at 5:30 pm New York time".
 
@@ -168,7 +171,6 @@ After scheduling (16:43:32), the same with "It runs Wed 23 Dec at 5:30 pm New Yo
 
 At 16:44:19 the last working day was changed to 24 Dec. Three seconds later `forge logs` showed `request LVG-20: last working day is now 2026-12-24`, and the panel said "Runs Thu 24 Dec at 5:30 pm New York time":
 
-![History on production: Last working day changed from Wed 23 Dec to Thu 24 Dec by you. The handover moved to Thu 24 Dec at 5:30 pm New York time.](submission/usage/25-history-moved.png)
 
 If the day is removed, the schedule is dropped. If the new day has already passed, the handover runs within 5 minutes.
 

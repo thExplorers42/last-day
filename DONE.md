@@ -2,7 +2,7 @@
 
 Last Day is built, tested on the demo site and ready to submit. The production build, the one judges install, is installed there and was walked by hand the way a judge will meet it. What is left needs a person: the installation link, the film and Devpost. Those steps are in [BLOCKERS.md](BLOCKERS.md) and at the end of this file.
 
-_21 Dec 2026, 12:15 UTC. Production 2.6.0 is installed on the demo site and eligible for Runs on Atlassian. Development 4.24.0 has the same code and is not installed; install it again only to film the run (BLOCKERS.md §3)._
+_Updated 21 Dec 2026, 23:10 UTC. Production 2.10.0 (the redesign) is installed on the demo site and eligible for Runs on Atlassian. Development 4.25.0 has the same code except the last spacing fixes and is not installed; install it again only to film the run (BLOCKERS.md §3)._
 
 ## The definition of done, with proof
 
@@ -18,7 +18,7 @@ _21 Dec 2026, 12:15 UTC. Production 2.6.0 is installed on the demo site and elig
 | The handover runs on its own at the scheduled time | On development, the 5-minute scheduler queued a due handover, and the run handed over 11 things. | [scheduler.md](submission/proof/scheduler.md) |
 | UI pass | We checked every panel state, both dialogs, the Done check's "Transition failed" flag, the receipt, the closing note and the admin page in the real Jira. The README has twelve screens. Six are from production: 00 (the whole request with the panel open), 01, 02, 04, 08 and 11. The other six are from development: the scheduled plan (03), the run and what follows it (05–07), and the Rovo chats (09–10). Production must not run a handover on this shared site, and the README says so. | [submission/screens/](submission/screens/), [README.md#screens](README.md#screens) |
 | Submission kit | The README has the *when* line under the title, a user-flow diagram at the top and an architecture diagram in "How it works". There are judge install steps (with MCP, and with removing the Done check before uninstalling) and Devpost text with MCP as the lead bonus. There is also a 3-minute demo script, architecture notes and the diagrams as `.mmd`, `.svg` and `.png`. The code is under an MIT LICENSE. | [README.md](README.md), [submission/](submission/), [LICENSE](LICENSE) |
-| Production | 2.6.0 is deployed, installed and eligible for Runs on Atlassian. It calls nothing outside Atlassian. | [production.md](submission/proof/production.md) |
+| Production | 2.10.0 is deployed, installed and eligible for Runs on Atlassian. It calls nothing outside Atlassian. | [production.md](submission/proof/production.md) |
 | Unit tests | 25 of 25 pass (`cd app && npm test`) | `app/test/` |
 
 ## Found and fixed in the final round (21 Dec, production 2.3.0–2.6.0)
@@ -42,7 +42,7 @@ Earlier rounds fixed an approved owner changing at the last check (DECISIONS 20)
 
 ## State of the demo site
 
-- **Build:** production 2.6.0 is installed for Jira and Confluence. It watches "Offboard an employee" in People Ops (LVG), the Done check is on in that workflow, and the MCP tools are switched on.
+- **Build:** production 2.10.0 is installed for Jira and Confluence. It watches "Offboard an employee" in People Ops (LVG), the Done check is on in that workflow, and the MCP tools are switched on.
 - **Requests:** the four test requests from the production walk (LVG-16 to LVG-19) were deleted at 12:03 UTC. LVG holds only the demo approval LVG-3.
 - **Ryan Lee:** checked at 12:12 UTC. He still leads LVG2 and the Card payments component, and the notice-period dashboard does not exist. That is the film's starting state.
 - **Scope:** production has no demo limit, so no handover was run with it on this shared site. Before filming, install development again; it refuses anything outside LVG, LVG2 and the LVG space (`LD_DEMO_SCOPE`, DECISIONS 15). The steps are in BLOCKERS.md §3.

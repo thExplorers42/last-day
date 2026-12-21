@@ -1,6 +1,6 @@
 # STATUS: leaver-ghosts ("Last Day")
 
-**DONE** (21 Dec 2026, 16:58 UTC): USAGE-E2E.md written; production is 2.8.0 with no variables; the demo site is in its starting state.
+**DONE** (21 Dec 2026, 23:10 UTC): UI upgrade live in production **2.10.0** (see [UI-UPGRADE.md](UI-UPGRADE.md)). No new scopes, no production variables; the demo site is in its starting state. Earlier today: USAGE-E2E.md.
 
 **Phase:** done. The final review's P0 and P1 items are finished, and DONE.md has the proof.
 **Blockers:** none for building. The human-only steps are in BLOCKERS.md (installation link, film, Devpost).
@@ -9,7 +9,7 @@
 ## Where things stand (21 Dec 2026, 12:15 UTC)
 
 - **Builds:**
-  - Production 2.6.0 is **installed on the demo site**. It replaced development at 11:10 UTC and is eligible for Runs on Atlassian.
+  - Production 2.10.0 is **installed on the demo site**. It replaced development at 11:10 UTC and is eligible for Runs on Atlassian.
   - Development 4.24.0 has the same code but is not installed.
   - Unit tests pass 25 of 25, and `forge lint` is clean.
 - **Production was walked by hand the way a judge will** (`submission/proof/production-judge-path.md`):

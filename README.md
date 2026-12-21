@@ -65,8 +65,8 @@ Finding and transferring what someone owns already exists in many tools. What is
 <td colspan="2"><img src="submission/screens/00-request.png" alt="An Offboard an employee request in Jira Service Management with the Ownership handover panel open"><br><sub><b>0.</b> The offboarding request with Last Day's <b>Ownership handover</b> panel open. Nothing changes until a Jira admin schedules it.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="submission/screens/01-plan.png" alt="The Ownership handover panel: ready to schedule, with one approval that needs a new owner"><br><sub><b>1.</b> The plan. One approval needs a new owner: Mitch raised that request, so Jira won't let him approve it, and scheduling waits until someone is chosen.</sub></td>
-<td width="50%"><img src="submission/screens/02-why.png" alt="New owners grouped by person, each with the reason they were picked"><br><sub><b>2.</b> Each new owner comes with the evidence: Teamwork Graph co-editors, recent work, the manager.</sub></td>
+<td width="50%"><img src="submission/screens/01-plan.png" alt="The Ownership handover panel: progress steps, a map from Ryan Lee to each new owner, and Schedule handover"><br><sub><b>1.</b> The plan at a glance: the step it is on, who takes over how much, and one button.</sub></td>
+<td width="50%"><img src="submission/screens/02-why.png" alt="A table of things, each with its new owner and the reason they were picked"><br><sub><b>2.</b> Each new owner comes with the evidence: the manager, the project's new lead, people who edited the page.</sub></td>
 </tr>
 <tr>
 <td><img src="submission/screens/03-approve.png" alt="The Schedule the handover dialog listing who takes over what"><br><sub><b>3.</b> One approval: who gets what, and when it runs.</sub></td>
@@ -90,7 +90,7 @@ Finding and transferring what someone owns already exists in many tools. What is
 </tr>
 </table>
 
-Screens 0–2, 4, 8 and 11 come from the production build (2.5.0 and 2.6.0) on 21 Dec 2026, on requests LVG-18, LVG-19 and LVG-17. Screens 3, 5–7, 9 and 10 come from the development build earlier that day (request LVG-13), before production replaced it. On the shared demo site a run on production would also change something another team uses (Ryan is an approver on another project's request, screen 1), so the screens of the run were taken on the development build, which is limited to our own projects. Screen 3 needs a schedulable plan, which on production would first mean choosing a new approver for that request. The signed-in admin's name is replaced with "the admin", and other teams' projects are hidden.
+Screens 0–3 and 8 show production 2.10.0 (21 Dec 2026, request LVG-23). Screens 4 and 11 are from production 2.5.0 and 2.6.0 the same day. Screens 5–7, 9 and 10 are from the development build, so screen 5 shows the panel before its redesign: on the shared demo site, a run on production would also change another team's request, on which Ryan is an approver. The signed-in admin's name is replaced with "the admin", and other teams' projects are hidden. Before and after pictures of the redesign are in [submission/ui-upgrade](submission/ui-upgrade).
 
 ## How it works
 
