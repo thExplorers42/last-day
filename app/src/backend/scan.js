@@ -8,6 +8,11 @@ import { firstName } from '../engine/plan.js';
 
 const LIMITS = { projects: 1000, componentProjects: 300, filters: 100, dashboards: 100, pages: 100, pageEvidence: 40, spaces: 300, approvals: 50 };
 
+/** Notes that a list stopped at its limit, so counts read "100 or more" rather than "100". */
+const capped = (ctx, kind) => {
+  ctx.stats.capped = [...new Set([...(ctx.stats.capped || []), kind])];
+};
+
 const human = async (accountId, leaverId) => {
   if (!accountId || accountId === leaverId) return null;
   const u = await getUser(accountId);
@@ -101,7 +106,11 @@ async function allProjects(ctx) {
   for (;;) {
     const page = await jira('GET', route`/rest/api/3/project/search?${qs({ expand: 'lead', maxResults: 50, startAt })}`);
     out.push(...(page.values || []));
-    if (page.isLast || !(page.values || []).length || out.length >= LIMITS.projects) break;
+    if (page.isLast || !(page.values || []).length) break;
+    if (out.length >= LIMITS.projects) {
+      capped(ctx, 'project-lead');
+      break;
+    }
     startAt += page.values.length;
   }
   const scope = ctx.scoped ? demoScope() : null;
@@ -261,7 +270,11 @@ async function collectFilters(ctx) {
       route`/rest/api/3/filter/search?${qs({ accountId: L.accountId, overrideSharePermissions: true, expand: 'owner,sharePermissions,subscriptions,favouritedCount,jql', maxResults: 50, startAt })}`,
     );
     filters.push(...(page.values || []));
-    if (page.isLast || !(page.values || []).length || filters.length >= LIMITS.filters) break;
+    if (page.isLast || !(page.values || []).length) break;
+    if (filters.length >= LIMITS.filters) {
+      capped(ctx, 'filter');
+      break;
+    }
     startAt += page.values.length;
   }
   await mapLimit(filters, 4, async (f) => {
@@ -315,7 +328,11 @@ async function collectDashboards(ctx) {
   for (;;) {
     const page = await jira('GET', route`/rest/api/3/dashboard/search?${qs({ accountId: L.accountId, expand: 'owner,sharePermissions', maxResults: 50, startAt })}`);
     all.push(...(page.values || []));
-    if (page.isLast || !(page.values || []).length || all.length >= LIMITS.dashboards) break;
+    if (page.isLast || !(page.values || []).length) break;
+    if (all.length >= LIMITS.dashboards) {
+      capped(ctx, 'dashboard');
+      break;
+    }
     startAt += page.values.length;
   }
   for (const d of all) {
@@ -356,7 +373,11 @@ async function collectPages(ctx) {
     const cql = `type = page AND owner = "${L.accountId}"${spaceFilter} ORDER BY lastmodified DESC`;
     const r = await confluence('GET', route`/wiki/rest/api/search?${qs({ cql, limit: 50, start, expand: 'content.space,content.version' })}`);
     found.push(...(r.results || []).map((x) => x.content).filter((c) => c && c.id && c.type === 'page'));
-    if (!(r.results || []).length || !(r._links && r._links.next) || found.length >= LIMITS.pages) break;
+    if (!(r.results || []).length || !(r._links && r._links.next)) break;
+    if (found.length >= LIMITS.pages) {
+      capped(ctx, 'page');
+      break;
+    }
     start += r.results.length;
   }
   for (const p of found) {

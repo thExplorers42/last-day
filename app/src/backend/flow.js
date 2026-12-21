@@ -202,7 +202,7 @@ export async function changeOwner(issueId, itemIdValue, accountId, admin) {
   if (u.accountId === plan.leaver.accountId) throw new Error(`${plan.leaver.name} is the person leaving.`);
   if (((item.facts && item.facts.excludeIds) || []).includes(u.accountId)) throw new Error(`${u.name} raised that request, so they cannot approve it.`);
   const before = item.successor ? item.successor.name : 'nobody';
-  item.successor = { accountId: u.accountId, name: u.name, source: 'person', reason: `Chosen by ${admin.name}` };
+  item.successor = { accountId: u.accountId, name: u.name, source: 'person', reason: `Chosen by ${admin.name}`, by: admin.name, byId: admin.accountId };
   if ([STATUS.needsOwner, STATUS.failed].includes(item.status)) item.status = STATUS.planned;
   history(plan, `${admin.name} changed the new owner of ${item.title} from ${before} to ${u.name}`, { by: admin.name, byId: admin.accountId });
   return persist(plan);
@@ -225,7 +225,7 @@ export async function chooseLeaver(issueId, accountId, admin) {
   if (!u || !u.active || u.accountType !== 'atlassian') throw new Error('Choose an active person.');
   const plan = (await getPlan(issueId)) || null;
   if (plan && [STATE.running, STATE.scheduled, STATE.done, STATE.handedOver].includes(plan.state)) throw new Error('The person cannot change now.');
-  const chosen = { accountId: u.accountId, by: admin.name };
+  const chosen = { accountId: u.accountId, by: admin.name, byId: admin.accountId };
   if (plan) {
     plan.leaverChosen = chosen;
     plan.state = STATE.preparing;

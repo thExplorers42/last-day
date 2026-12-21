@@ -89,13 +89,13 @@ def panel(fn, key, payload=None):
     return r
 
 
-def intake(last_day='2026-12-23'):
+def intake(last_day='2026-12-23', summary='Ryan Lee'):
     _, r = site('POST', '/rest/servicedeskapi/request', {
         'serviceDeskId': '23',
         'requestTypeId': '407',
         'raiseOnBehalfOf': ALANA,
         'requestFieldValues': {
-            'summary': 'Ryan Lee',
+            'summary': summary,
             'customfield_10059': last_day,
             'customfield_10060': '2026-12-09',
             'customfield_10055': 'Mountain View office',
@@ -105,7 +105,7 @@ def intake(last_day='2026-12-23'):
             'description': 'Two laptops: LAP-08-APP-8889 and LAP-09-APP-2813.',
         },
     })
-    print(f"raised {r['issueKey']} (Offboard an employee: Ryan Lee, last working day {last_day})")
+    print(f"raised {r['issueKey']} (Offboard an employee: {summary}, last working day {last_day})")
     return r['issueKey']
 
 

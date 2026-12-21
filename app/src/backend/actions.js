@@ -85,11 +85,14 @@ export const checkPerson = action('check-person', async (input) => {
   const cfg = await getConfig();
   const scan = await scanPerson({ leaver: u, record: null, cloudId: cfg.cloudId, graphAs: 'user', quick: true, scoped: false });
   const auto = scan.items.filter(isAuto);
+  const capped = new Set(scan.stats.capped || []);
   const byKind = {};
   for (const i of auto) byKind[KINDS[i.kind].label] = (byKind[KINDS[i.kind].label] || 0) + 1;
+  for (const kind of capped) if (KINDS[kind] && byKind[KINDS[kind].label]) byKind[KINDS[kind].label] = `${byKind[KINDS[kind].label]} or more`;
+  const atLeast = capped.size ? 'at least ' : '';
   return {
     answer: auto.length
-      ? `Not yet: ${u.name} owns ${plural(auto.length, 'thing')} other people depend on. Switching the account off now would leave them without an owner.`
+      ? `Not yet: ${u.name} owns ${atLeast}${plural(auto.length, 'thing')} other people depend on. Switching the account off now would leave them without an owner.`
       : `${u.name} owns nothing Last Day can see that other people depend on. Automation rules still need a check by a person.`,
     person: u.name,
     safeToDeactivate: false,

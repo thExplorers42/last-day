@@ -11,6 +11,9 @@ import { STATE, STATE_LABEL, STATE_APPEARANCE, STATUS, KINDS, isAuto, isManual }
 
 const abs = (base, url) => (!url ? null : /^https?:/.test(url) ? url : `${base}${url}`);
 
+/** "Chosen by Alex Admin" reads "Chosen by you" for Alex. */
+const mine = (text, who, accountId) => (text && who && who.byId && who.byId === accountId && who.by ? text.split(who.by).join('you') : text);
+
 /** "Ticked by Alex Admin" reads "Ticked by you" for Alex. */
 function resultFor(r, accountId) {
   if (!r || !r.byId || r.byId !== accountId || !r.by) return r || null;
@@ -29,7 +32,7 @@ function row(i, base, accountId) {
     status: i.status,
     result: resultFor(i.result, accountId),
     isNew: Boolean(i.isNew),
-    successor: i.successor ? { accountId: i.successor.accountId, name: i.successor.name, reason: i.successor.reason, source: i.successor.source } : null,
+    successor: i.successor ? { accountId: i.successor.accountId, name: i.successor.name, reason: mine(i.successor.reason, i.successor, accountId), source: i.successor.source } : null,
     candidates: (i.candidates || []).slice(0, 3).map((c) => ({ accountId: c.accountId, name: c.name, reason: c.reason })),
   };
 }
@@ -53,7 +56,7 @@ export async function view(plan, { admin, accountId = null }) {
     appearance: STATE_APPEARANCE[plan.state] || 'default',
     request: { key: plan.request.key, lastDay: plan.request.lastDay, lastDayText: plan.request.lastDay ? formatDay(plan.request.lastDay) : null },
     leaver: plan.leaver ? { name: plan.leaver.name, accountId: plan.leaver.accountId, zone: plan.leaver.timeZone ? zoneLabel(plan.leaver.timeZone) : null } : null,
-    leaverHow: plan.leaverHow || null,
+    leaverHow: mine(plan.leaverHow, plan.leaverChosen, accountId) || null,
     manager: plan.manager ? { name: plan.manager.name, source: plan.manager.source } : null,
     record: plan.record || null,
     runAt: plan.runAt || null,
