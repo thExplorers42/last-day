@@ -50,3 +50,27 @@ Each entry: the decision, then why. Newest last.
 
 9. **2026-12-21 — The development harness web trigger is stripped from production builds.**
    Why: `forge eligibility` says a web trigger makes the app ineligible for Runs on Atlassian. The production deploy script removes the harness module, and the write-impersonation flags used only for seeding demo data.
+
+10. **2026-12-21 — Things without stronger evidence go to the leaver's manager by default; there is no separate manager decision step.** This replaces "the manager confirms weak-evidence items" in 6. Each row shows why that person was picked, and anyone working the request can change it before the handover runs.
+    Why: it removes a step instead of adding one. Practitioners "confirm a recipient with the affected team" (`research/VOICES.md` §D), and the manager stands for the team; a new owner can still pass a single item on later with Atlassian's own "change owner". A blocking "manager must decide" step would stall handovers whenever a manager is slow, and the demo personas' e-mail addresses are hidden, so we could not verify that notifying them reaches no real person. The template's own JSM approval step stays as it is.
+
+11. **2026-12-21 — The leaver is never asked to do anything.** This replaces "give the leaver the few things only they can do" in 6.
+    Why: offboarding requests include terminations, where alerting the person is wrong. What only the leaver could do turned out to be small: filter e-mail subscriptions have no API, so the new owner re-subscribes (shown on the filter's row), and automation rules go to the admin's Transfer user screen.
+
+12. **2026-12-21 — Handover changes run as the app, not by impersonating the approving admin.**
+    Why: the spike showed every change in scope works as the app (dashboards with `extendAdminPermissions: true`). Safety comes from four checks instead: only Jira admins can schedule or run a handover (checked server-side); the approver's admin permission is checked again when the run starts; the leaver is re-scanned first; and every change is read back and verified. Offline impersonation stays only where the platform needs a user: Teamwork Graph reads in background jobs (as the admin who turned Last Day on) and seeding demo data in development.
+
+13. **2026-12-21 — Demo objects keep natural names; the synthetic label sits on their containers and in DATA.md.** This replaces the `[Last Day demo]` name prefix in 8.
+    Why: prefixes on every filter and page make the product screens look fake in the film and to judges. The LVG2 project, its components and the LVG space say in their descriptions that they hold synthetic demo data, and DATA.md lists everything the setup script creates.
+
+14. **2026-12-21 — Last Day acts only on request types an admin turns on, on its admin page. Nothing is on by default.**
+    Why: an app should not start acting on HR requests the moment it is installed. On the shared site it must stay inside LVG. The admin page lists the offboarding request types it found (for example the HR template's "Offboard an employee" and the demo data's "Employee offboarding") so turning one on is one click.
+
+15. **2026-12-21 — Development-only guard: the run refuses anything outside LVG, LVG2 and the LVG space when `LD_DEMO_SCOPE` is set.**
+    Why: on the shared site Ryan Lee has project-admin permission in 11 projects through the demo data. A bug in the "only admin" logic must never change another team's project. The variable is set only in the development environment; production has no such limit.
+
+16. **2026-12-21 — Verification uses the products' own permission checks, not impersonation of the new owner.**
+    Why: Jira's bulk permission check (`POST /rest/api/3/permissions/check`) and Confluence's content permission check answer "can Mitch administer this project / edit this page" for another user, and an owner read-back covers filters and dashboards (an owner can always edit them). There is no need to act as a person who approved nothing.
+
+17. **2026-12-21 — Non-admin viewers of the request see a summary, not the item list.**
+    Why: HR agents can see the offboarding request but not necessarily the leaver's filters, dashboards or pages, whose titles can be sensitive. Jira admins (who could see all of it anyway) get the full plan; everyone else sees the state, the date and the counts.
