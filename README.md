@@ -53,7 +53,7 @@ Finding and transferring what someone owns already exists in many tools. What is
 5. **It follows HR.** If HR moves the last day, the schedule moves with it. If the request is canceled, the schedule is dropped.
 6. **The run.** At the time (or on **Run now** for a sudden departure), Last Day checks that the approver is still a Jira admin. Then it checks the person again: anything made during the notice period joins the plan by the same rules. It hands each thing over and verifies it from the new owner's side (read-back, Jira's and Confluence's own permission checks, the component's real assignee, the approval's approvers). Then it posts a receipt on the request as an internal note.
 7. **Done.** Things an app cannot do are left to a person as ticks: automation flows (Jira's Transfer User screen) and laptops to return. The last tick posts a closing note, and the Done check lets the request close.
-8. **Agents.** In Rovo chat, or from any MCP client, an admin or an IT agent can ask "Is it safe to switch off Ryan Lee?" or "What would break if Alana Grant left today?". The answers come from the same plans and a read-only check.
+8. **Agents.** In Rovo chat, or from any MCP client, a Jira admin can ask "Is it safe to switch off Ryan Lee?" or "What would break if Alana Grant left today?". The answers come from the same plans and a read-only check.
 
 ## Screens
 
