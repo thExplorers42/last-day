@@ -59,9 +59,16 @@ function Summary({ v }) {
   const day = v.request.lastDayText ? ` Last working day: ${v.request.lastDayText}${v.leaver.zone ? ` (${v.leaver.zone} time)` : ''}.` : '';
   return (
     <Stack space="space.050">
-      <Text>
-        <Strong>{v.leaver.name}</Strong> owns {plural(c.total, 'thing')} other people depend on: {c.auto} hand over automatically, {c.manual} need{c.manual === 1 ? 's' : ''} a person.{day}
-      </Text>
+      {v.lastRun ? (
+        <Text>
+          <Strong>{v.leaver.name}</Strong>
+          {` owned ${plural(c.total, 'thing')} other people depend on: ${c.done} handed over and checked${c.failed ? `, ${c.failed} not changed` : ''}${c.planned ? `, ${c.planned} still to do` : ''}, ${c.manual} for a person (${c.manual - c.manualOpen} ticked).${day}`}
+        </Text>
+      ) : (
+        <Text>
+          <Strong>{v.leaver.name}</Strong> owns {plural(c.total, 'thing')} other people depend on: {c.auto} hand over automatically, {c.manual} need{c.manual === 1 ? 's' : ''} a person.{day}
+        </Text>
+      )}
       <Muted>
         {v.leaverHow ? `${v.leaverHow}.` : ''}
         {v.record ? ` Assets: ${v.record.objectKey}${v.record.manager ? `, manager ${v.record.manager}` : ''}.` : ''}

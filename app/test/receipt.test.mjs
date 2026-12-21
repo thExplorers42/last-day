@@ -40,3 +40,17 @@ test('the receipt names each new owner, links the things and keeps what failed v
   assert.deepEqual(links, ['"href":"https://example.atlassian.net/jira/software/projects/LVG2"', '"href":"https://example.atlassian.net/issues/?filter=10300"']);
   assert.equal(receiptLine(ran()), '2 handed over, 1 need attention');
 });
+
+test('the closing note lists each check for a person and who ticked it', async () => {
+  const { doneNoteDoc } = await import('../src/engine/receipt.js');
+  const p = ran();
+  p.items = p.items.map((i) =>
+    i.kind === 'automation' ? { ...i, status: STATUS.checked, result: { ok: true, by: 'Alex Admin', text: 'Ticked by Alex Admin' } } : i.kind === 'dashboard' ? { ...i, status: STATUS.done } : i,
+  );
+  const out = flat(doneNoteDoc(p, { baseUrl: 'https://example.atlassian.net' }));
+  assert.match(out, /Ownership handover for Ryan Lee is complete\./);
+  assert.match(out, /3 things were handed over and checked/);
+  assert.match(out, /The check for a person is now ticked:/);
+  assert.match(out, /Automation flows\. Ticked by Alex Admin\./);
+  assert.match(out, /Everything Last Day found for Ryan now has a new owner/);
+});

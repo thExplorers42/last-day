@@ -8,7 +8,7 @@ import { isProtected } from './guard.js';
 import { jira, route, baseUrl } from './api.js';
 import { buildPlan, mergeScan, doneCheck, stateAfterRun, counts, firstName } from '../engine/plan.js';
 import { runAtFor, formatWhenWithZone, formatDay, isValidTimeZone } from '../engine/schedule.js';
-import { receiptDoc, receiptLine } from '../engine/receipt.js';
+import { receiptDoc, receiptLine, doneNoteDoc } from '../engine/receipt.js';
 import { STATE, STATUS, isAuto, isManual, plural } from '../engine/model.js';
 
 export const PROPERTY = 'lastday.handover';
@@ -217,7 +217,17 @@ export async function tick(issueId, itemIdValue, checked, admin) {
   item.status = checked ? STATUS.checked : STATUS.open;
   item.result = checked ? { ok: true, by: admin.name, byId: admin.accountId, at: now(), text: `Ticked by ${admin.name}` } : null;
   history(plan, `${admin.name} ${checked ? 'ticked' : 'unticked'} ${item.title}`, { by: admin.name, byId: admin.accountId });
+  const before = plan.state;
   if ([STATE.handedOver, STATE.done].includes(plan.state)) plan.state = stateAfterRun(plan);
+  // The last tick completes the handover: say so once on the request, next to the receipt.
+  if (before === STATE.handedOver && plan.state === STATE.done && plan.lastRun && !plan.lastRun.doneNoteId) {
+    try {
+      plan.lastRun.doneNoteId = await postNote(plan.request.issueId, doneNoteDoc(plan, { baseUrl: await baseUrl().catch(() => null) }));
+      history(plan, 'Everything has a new owner. Last Day posted a closing note on the request.');
+    } catch (e) {
+      console.error('done note', e);
+    }
+  }
   return persist(plan);
 }
 
@@ -238,13 +248,17 @@ export async function chooseLeaver(issueId, accountId, admin) {
 
 /* -------------------------------------------------------------------- run -- */
 
-async function postReceipt(plan, run) {
-  const doc = receiptDoc(plan, { ...run, baseUrl: await baseUrl().catch(() => null), timeZone: plan.runTimeZone });
-  const c = await jira('POST', route`/rest/api/3/issue/${plan.request.issueId}/comment`, {
+/** Post an internal comment (agents only) on the request; returns its id. */
+async function postNote(issueId, doc) {
+  const c = await jira('POST', route`/rest/api/3/issue/${issueId}/comment`, {
     body: doc,
     properties: [{ key: 'sd.public.comment', value: { internal: true } }],
   });
   return c && c.id;
+}
+
+async function postReceipt(plan, run) {
+  return postNote(plan.request.issueId, receiptDoc(plan, { ...run, baseUrl: await baseUrl().catch(() => null), timeZone: plan.runTimeZone }));
 }
 
 /**

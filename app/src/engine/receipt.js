@@ -103,6 +103,27 @@ export function receiptDoc(plan, run) {
   return { version: 1, type: 'doc', content };
 }
 
+/**
+ * The closing note, posted once when the last check for a person is ticked.
+ * The receipt stays as it was at run time; this note completes the record.
+ */
+export function doneNoteDoc(plan, { baseUrl } = {}) {
+  const first = firstName(plan.leaver.name);
+  const manual = plan.items.filter((i) => isManual(i));
+  const n = plan.items.filter((i) => isAuto(i) && i.status === STATUS.done).length;
+  const content = [para(text(`Ownership handover for ${plan.leaver.name} is complete.`, strong))];
+  content.push(
+    para(
+      text(
+        `${plural(n, 'thing')} ${n === 1 ? 'was' : 'were'} handed over and checked in the run (see the handover receipt). The ${manual.length === 1 ? 'check' : `${manual.length} checks`} for a person ${manual.length === 1 ? 'is' : 'are'} now ticked:`,
+      ),
+    ),
+  );
+  content.push(bullets(manual.map((i) => [...thing(i, baseUrl), text(`. Ticked by ${(i.result && i.result.by) || 'a person'}.`)])));
+  content.push(para(text(`Everything Last Day found for ${first} now has a new owner, so this request can be closed.`)));
+  return { version: 1, type: 'doc', content };
+}
+
 /** A short plain-text line for logs and the agent. */
 export function receiptLine(plan) {
   const done = plan.items.filter((i) => isAuto(i) && i.status === STATUS.done).length;
