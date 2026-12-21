@@ -315,7 +315,7 @@ Last Day works only on the customer's own Atlassian data. The evidence behind it
 
 ## AI assistance
 
-We built Last Day with AI coding agents (Claude Code) that the entrant directed and reviewed: the research scripts, the code, the tests, the documents and the diagrams. The app itself calls no AI model; the Rovo agent runs on Atlassian's own models. No pre-existing project code was used. The libraries are the Forge SDKs and React. Development started on 21 Dec 2026 (see the commit history).
+We built Last Day with AI coding agents (Claude Code) that the entrant directed and reviewed: the research scripts, the code, the tests, the documents and the diagrams. The app itself calls no AI model; the Rovo agent runs on Atlassian's own models. No pre-existing project code was used. The libraries are the Forge SDKs and React. Development started on 20 Dec 2026, 23:35 UTC (see the commit history).
 
 ## License
 

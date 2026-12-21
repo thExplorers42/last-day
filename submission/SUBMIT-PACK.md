@@ -116,7 +116,7 @@ A Forge app with no outside calls: UI Kit panel and admin page, triggers, a queu
   - Assets: People records and laptops;
   - the Teamwork Graph and Rovo.
 - Plans live in Forge storage and in an issue property on the request. There is no remote backend and no egress. `forge eligibility` says production 2.6.0 is eligible for Runs on Atlassian.
-- It was built during the submission period. The first commit is from 21 Dec 2026.
+- It was built during the submission period. The first commit is from 20 Dec 2026, 23:35 UTC.
 
 ## Challenges we ran into
 
@@ -221,7 +221,7 @@ For when it exists (Unlisted, not Private):
 **Proposed name:** `last-day`. It matches the product name and is free in the org (checked 21 Dec).
 
 **What the scan covered:**
-- Every blob ever committed on `main` (18 commits) and on all local refs (148 commits, including T3 Code checkpoints), plus commit messages and author/committer fields.
+- Every blob ever committed on `main` (18 commits before this pack, 20 with it) and on all local refs (148 commits, including T3 Code checkpoints), plus commit messages and author/committer fields.
 - Known values, checked without printing them: the Forge API token, the Forge account email and the demo-site host from the context pack's `.env`, plus this app's `.secrets/` values (the development harness key and web-trigger URL, the admin's account id and the site's cloud id).
 - Patterns: API keys, JWTs, private keys, web-trigger URLs, real-looking emails, sensitive file names and files over 20 MB.
 
@@ -230,7 +230,7 @@ For when it exists (Unlisted, not Private):
 | Forge API token, Forge account email, demo-site host, harness key, web-trigger URL, admin account id, cloud id | Not found anywhere in history |
 | `.env`, `.secrets/`, `.dev/` (screenshots), `research/raw/`, `node_modules` | Never committed; all ignored by `.gitignore` |
 | Real-looking emails in files | None on `main` |
-| Commit metadata | All 18 commits on `main` are by `Codegeist build <noreply@example.invalid>`. **No rewrite needed.** |
+| Commit metadata | Every commit on `main`, including this pack's, is by `Codegeist build <noreply@example.invalid>`. **No rewrite needed.** |
 | Files over 20 MB, videos | None. The biggest file is `submission/screens/00-request.png` (0.38 MB). |
 | Other `*.atlassian.net` hosts | Five public trackers in the blocklist of `research/scripts/public_jira_probe.py` (sakaiproject, ecosystem, hibernate, sonarsource, perconadev). `research/GHOST-OWNERSHIP.md` names them too. Public, and fine. |
 | Display names | Screens and proof write "the admin" in place of the shared account's name. Personas are Atlassian's demo personas. |
