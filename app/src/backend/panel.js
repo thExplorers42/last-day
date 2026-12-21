@@ -11,7 +11,13 @@ import { STATE, STATE_LABEL, STATE_APPEARANCE, STATUS, KINDS, isAuto, isManual }
 
 const abs = (base, url) => (!url ? null : /^https?:/.test(url) ? url : `${base}${url}`);
 
-function row(i, base) {
+/** "Ticked by Alex Admin" reads "Ticked by you" for Alex. */
+function resultFor(r, accountId) {
+  if (!r || !r.byId || r.byId !== accountId || !r.by) return r || null;
+  return { ...r, text: r.text.split(r.by).join('you') };
+}
+
+function row(i, base, accountId) {
   return {
     id: i.id,
     kind: i.kind,
@@ -21,7 +27,7 @@ function row(i, base) {
     container: i.container ? { name: i.container.name, key: i.container.key, type: i.container.type } : null,
     why: i.why || '',
     status: i.status,
-    result: i.result || null,
+    result: resultFor(i.result, accountId),
     isNew: Boolean(i.isNew),
     successor: i.successor ? { accountId: i.successor.accountId, name: i.successor.name, reason: i.successor.reason, source: i.successor.source } : null,
     candidates: (i.candidates || []).slice(0, 3).map((c) => ({ accountId: c.accountId, name: c.name, reason: c.reason })),
@@ -64,10 +70,10 @@ export async function view(plan, { admin, accountId = null }) {
   if (!admin) return v;
   const items = plan.items || [];
   const auto = items.filter((i) => isAuto(i) && i.status !== STATUS.gone);
-  v.groups = groupBySuccessor(auto).map((g) => ({ accountId: g.accountId, name: g.name, items: g.items.map((i) => row(i, base)) }));
-  v.needsOwner = auto.filter((i) => !i.successor).map((i) => row(i, base));
-  v.manual = items.filter(isManual).map((i) => row(i, base));
-  v.gone = items.filter((i) => i.status === STATUS.gone).map((i) => row(i, base));
+  v.groups = groupBySuccessor(auto).map((g) => ({ accountId: g.accountId, name: g.name, items: g.items.map((i) => row(i, base, accountId)) }));
+  v.needsOwner = auto.filter((i) => !i.successor).map((i) => row(i, base, accountId));
+  v.manual = items.filter(isManual).map((i) => row(i, base, accountId));
+  v.gone = items.filter((i) => i.status === STATUS.gone).map((i) => row(i, base, accountId));
   v.notes = plan.notes || [];
   v.teams = plan.teams || [];
   v.stats = plan.stats || null;

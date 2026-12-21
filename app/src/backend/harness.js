@@ -79,7 +79,10 @@ const OPS = {
   config: () => store.getConfig(),
   setConfig: async (b) => store.updateConfig(b.patch || {}),
   plan: (b) => store.getPlan(b.issueId),
-  deletePlan: (b) => store.deletePlan(b.issueId),
+  deletePlan: async (b) => {
+    await events.onIssueDeleted({ issue: { id: String(b.issueId) } });
+    return { deleted: String(b.issueId) };
+  },
   recent: () => store.recentPlans(),
   due: () => store.allDue(),
   request: (b) => readRequest(b.issue),

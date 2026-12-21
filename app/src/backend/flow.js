@@ -214,7 +214,7 @@ export async function tick(issueId, itemIdValue, checked, admin) {
   const item = plan.items.find((i) => i.id === itemIdValue);
   if (!item || !isManual(item)) throw new Error('That item is not a manual check.');
   item.status = checked ? STATUS.checked : STATUS.open;
-  item.result = checked ? { ok: true, by: admin.name, at: now(), text: `Ticked by ${admin.name}` } : null;
+  item.result = checked ? { ok: true, by: admin.name, byId: admin.accountId, at: now(), text: `Ticked by ${admin.name}` } : null;
   history(plan, `${admin.name} ${checked ? 'ticked' : 'unticked'} ${item.title}`, { by: admin.name, byId: admin.accountId });
   if ([STATE.handedOver, STATE.done].includes(plan.state)) plan.state = stateAfterRun(plan);
   return persist(plan);

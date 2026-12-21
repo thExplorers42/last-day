@@ -12,6 +12,8 @@
   scripts/golden_journey.py walk KEY              move the request along its workflow up to In Progress
   scripts/golden_journey.py all                   everything above in order, waiting where needed
 
+To run it again, put the demo back first: scripts/demo_reset.py
+
 Requests are raised and edited as the site admin (what HR does in the portal and the agent view);
 panel actions run as the site admin, who is a Jira admin. Nothing leaves LVG, LVG2 or the LVG space.
 """
@@ -154,7 +156,9 @@ def move_day(key, day):
 def notice():
     body = {'name': 'Q1 payments review', 'description': 'Numbers for the January review.', 'sharePermissions': [{'type': 'project', 'project': {'id': LVG2_ID}}], 'editPermissions': []}
     r = harness('req', {'method': 'POST', 'path': '/rest/api/3/dashboard', 'body': body, 'as': RYAN})
-    print(f"Ryan shared a new dashboard: {r.get('status')} {r.get('body', {}).get('name')} ({r.get('body', {}).get('id')})")
+    if r.get('status') not in (200, 201):
+        sys.exit(f"creating the dashboard failed: {r.get('status')} {json.dumps(r.get('body'))[:300]}")
+    print(f"Ryan shared a new dashboard: {r['body'].get('name')} ({r['body'].get('id')})")
 
 
 def tick(key):

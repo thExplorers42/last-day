@@ -90,26 +90,45 @@ def filters():
     board_filter = req('GET', '/rest/api/3/filter/10237?expand=owner&overrideSharePermissions=true')
     if board_filter['owner']['accountId'] != RYAN:
         req('PUT', '/rest/api/3/filter/10237/owner', {'accountId': RYAN})
-    found = req('GET', f'/rest/api/3/filter/search?filterName=Payments%20triage&accountId={RYAN}&overrideSharePermissions=true&expand=owner')
-    if not [f for f in found.get('values', []) if f['name'] == 'Payments triage']:
+    found = req('GET', '/rest/api/3/filter/search?filterName=Payments%20triage&overrideSharePermissions=true&expand=owner')
+    mine = [f for f in found.get('values', []) if f['name'] == 'Payments triage']
+    if not mine:
         req('POST', '/rest/api/3/filter', {
             'name': 'Payments triage',
             'description': 'Open Card payments work, highest priority first.',
             'jql': 'project = LVG2 AND component = "Card payments" AND statusCategory != Done ORDER BY priority DESC, created ASC',
             'sharePermissions': [{'type': 'project', 'project': {'id': LVG2_ID}}],
         }, as_=RYAN)
+    elif mine[0]['owner']['accountId'] != RYAN:
+        req('PUT', f"/rest/api/3/filter/{mine[0]['id']}/owner", {'accountId': RYAN})
     step('Filters owned by Ryan: the LVG2 board filter and "Payments triage" (shared with LVG2)')
 
 
+def dashboards_named(name):
+    found = req('GET', f"/rest/api/3/dashboard/search?dashboardName={name.replace(' ', '%20')}&expand=owner")
+    return [d for d in found.get('values', []) if d['name'] == name]
+
+
+def give_dashboard(dash_id, account_id):
+    r = req('PUT', '/rest/api/3/dashboard/bulk/edit', {
+        'action': 'changeOwner', 'entityIds': [int(dash_id)], 'extendAdminPermissions': True,
+        'changeOwnerDetails': {'newOwner': account_id, 'autofixName': True},
+    })
+    if r and r.get('entityErrors'):
+        raise RuntimeError(f'dashboard {dash_id} owner change: {json.dumps(r["entityErrors"])[:300]}')
+
+
 def dashboard():
-    found = req('GET', f'/rest/api/3/dashboard/search?dashboardName=Payments%20health&accountId={RYAN}&expand=owner')
-    if not [d for d in found.get('values', []) if d['name'] == 'Payments health']:
+    found = dashboards_named('Payments health')
+    if not found:
         req('POST', '/rest/api/3/dashboard', {
             'name': 'Payments health',
             'description': 'Card payments and refunds at a glance.',
             'sharePermissions': [{'type': 'project', 'project': {'id': LVG2_ID}}],
             'editPermissions': [],
         }, as_=RYAN)
+    elif (found[0].get('owner') or {}).get('accountId') != RYAN:
+        give_dashboard(found[0]['id'], RYAN)
     step('Dashboard owned by Ryan: "Payments health" (shared with LVG2)')
 
 
@@ -165,6 +184,9 @@ def approval():
             },
         })
         key = r['issueKey']
+    approvers = req('GET', f'/rest/api/3/issue/{key}?fields=customfield_10003')['fields'].get('customfield_10003') or []
+    if [u['accountId'] for u in approvers] != [RYAN]:
+        req('PUT', f'/rest/api/3/issue/{key}', {'fields': {'customfield_10003': [{'accountId': RYAN}]}})
     status = req('GET', f'/rest/api/3/issue/{key}?fields=status')['fields']['status']['name']
     if status.lower() != 'waiting for approval':
         trans = req('GET', f'/rest/api/3/issue/{key}/transitions')['transitions']
@@ -218,8 +240,11 @@ def pages():
                 'body': {'representation': 'storage', 'value': BODY.format(title=title)},
             }, product='confluence', as_=RYAN)
         if page.get('ownerId') not in (None, RYAN):
+            # The v2 API changes an owner only through a page update, so the body goes back unchanged.
+            cur = req('GET', f"/wiki/api/v2/pages/{page['id']}?body-format=storage", product='confluence')
             req('PUT', f"/wiki/api/v2/pages/{page['id']}", {'id': page['id'], 'status': 'current', 'title': title, 'ownerId': RYAN,
-                'body': {'representation': 'storage', 'value': BODY.format(title=title)}, 'version': {'number': page['version']['number'] + 1, 'message': 'Demo reset'}}, product='confluence')
+                'body': {'representation': 'storage', 'value': cur['body']['storage']['value']},
+                'version': {'number': cur['version']['number'] + 1, 'message': 'Demo reset: owner back to Ryan Lee'}}, product='confluence')
         if editor:
             versions = req('GET', f"/wiki/api/v2/pages/{page['id']}/versions?limit=50", product='confluence')['results']
             done = len([v for v in versions if v.get('authorId') == editor])
