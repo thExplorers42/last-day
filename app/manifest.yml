@@ -159,7 +159,9 @@ modules:
           title: Filter
           type: string
           required: false
-          description: Optional. Not used yet; all recent handovers are returned.
+          description: >-
+            Optional. "upcoming", "needs attention", "done", "canceled", a person's name or a request
+            key. Leave it empty for all recent handovers.
     - key: get-handover
       name: Get an ownership handover
       function: act-get-handover

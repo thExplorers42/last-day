@@ -1,0 +1,274 @@
+# Last Day
+
+**When someone leaves, the things other people depend on quietly break once their account is switched off: the filter behind the team's board, the project's default assignee, the runbook pages, the approval nobody else can give. Last Day hands them over at the end of the person's last working day, checks each change from the new owner's side, and keeps the offboarding request open until nothing is left.**
+
+```mermaid
+flowchart TD
+    A["HR raises an <b>Offboard an employee</b> request"] --> B["Last Day finds what the person owns<br/>and picks a new owner for each thing"]
+    B --> C["A Jira admin checks the <b>Ownership handover</b> panel<br/>and clicks <b>Schedule handover</b>"]
+    C --> D["Last working day, 5:30 pm<br/>in the person's own time zone"]
+    E["HR moves the last day"] -.->|the schedule follows| D
+    D --> F["Last Day checks again, hands everything over<br/>and verifies each change for the new owner"]
+    F --> G["A receipt on the request;<br/>the admin ticks the checks for a person"]
+    G --> H["The Done check lets the request close"]
+    classDef person fill:#E9F2FF,stroke:#0C66E4,color:#172B4D
+    classDef app fill:#F8F8F8,stroke:#8590A2,color:#172B4D
+    classDef done fill:#DCFFF1,stroke:#22A06B,color:#172B4D
+    class A,C,E person
+    class B,D,F,G app
+    class H done
+```
+
+A Forge app for Jira Service Management, Jira and Confluence. Built for Codegeist 2026: Apps for Business Teams. It is also entered for three bonus prizes: Teamwork Graph, Agents (Rovo) and MCP. The production build is eligible for Runs on Atlassian: it calls nothing outside Atlassian.
+
+- **Judges:** install and try it with [submission/JUDGE-INSTALL.md](submission/JUDGE-INSTALL.md) (about 10 minutes).
+- **Proof:** [submission/proof/](submission/proof/) has real MCP calls, a scheduled run and the fresh-install test, each with `forge logs` lines.
+
+## Why
+
+Offboarding requests in Jira Service Management cover accounts and laptops. Nobody owns the question "what does this person own that other people depend on?" So the damage shows up after the switch-off, one ticket at a time:
+
+> "something breaks, team raises a request, we fix that one." ([r/jira, 2026](https://www.reddit.com/r/jira/comments/1uio1u3/how_do_you_handle_jira_cleanup_when_someone/))
+
+> "Our project manager has left the company and the filter he created are not editable anymore." ([Atlassian Community, 2021](https://community.atlassian.com/forums/discussion/1844504/access-filter-and-boards-from-deleted-user))
+
+When a project's default assignee has left, Jira stops creating work items: *"We couldn't create the work item. The default assignee does NOT have ASSIGNABLE permission"* ([Atlassian KB](https://support.atlassian.com/jira/kb/user-is-not-able-to-create-jira-issue-in-a-project-even-with-the-required-permission-to-create-ticket/)). On Atlassian's own public Jira, **22 of 56 projects** (Jira Cloud and Confluence Cloud among them) still name a deactivated account as project lead. On MongoDB's, **472 open work items** sit with deactivated accounts. We measured both on 21 Dec 2026 ([method](research/GHOST-OWNERSHIP.md)).
+
+Finding and transferring what someone owns already exists in many tools. What is missing is **who does the work, and when**. Today an admin finds out after something breaks. With Last Day, the work starts when HR files the request, runs at the end of the actual last day, follows date changes, and proves the result ([USER.md](USER.md), [research/COMPETITION.md](research/COMPETITION.md)).
+
+## What it does
+
+1. **HR raises the standard "Offboard an employee" request** (Atlassian's HR template), naming the person and their last working day. Nobody does anything new.
+2. **A plan in seconds.** The **Ownership handover** panel on the request lists what the person owns that others depend on:
+   - project and component leads, which also make them the default assignee;
+   - the only admin of a project or a Confluence space;
+   - shared filters (and the boards built on them) and shared dashboards;
+   - Confluence pages they own;
+   - requests waiting for their approval;
+   - their laptops in Assets.
+
+   Each thing gets a new owner, with the evidence shown: "Edited this page 2 times (Teamwork Graph contributor)", "Resolved 3 of the 4 Card payments work items", "Ryan's manager (on the request)".
+3. **One click.** A Jira admin reviews the plan, changes any new owner, and clicks **Schedule handover**. It runs at 5:30 pm on the last working day, in the leaver's own time zone.
+4. **The request can't close early.** Last Day adds a Done check to the workflow. "Mark as done" fails with a message naming what still belongs to the person.
+5. **It follows HR.** If HR moves the last day, the schedule moves with it. If the request is canceled, the schedule is dropped.
+6. **The run.** At the time (or on **Run now** for a sudden departure), Last Day checks that the approver is still a Jira admin. Then it checks the person again: anything made during the notice period joins the plan by the same rules. It hands each thing over and verifies it from the new owner's side (read-back, Jira's and Confluence's own permission checks, the component's real assignee, the approval's approvers). Then it posts a receipt on the request as an internal note.
+7. **Done.** Things an app cannot do are left to a person as ticks: automation flows (Jira's Transfer User screen) and laptops to return. The last tick posts a closing note, and the Done check lets the request close.
+8. **Agents.** In Rovo chat, or from any MCP client, an admin or an IT agent can ask "Is it safe to switch off Ryan Lee?" or "What would break if Alana Grant left today?". The answers come from the same plans and a read-only check.
+
+## How it works
+
+```mermaid
+flowchart LR
+    subgraph people["People"]
+        agent(["IT agent or identity job<br/>outside Atlassian"])
+        admin(["Jira admin<br/><b>approves the handover</b>"])
+        hr(["HR coordinator"])
+    end
+
+    subgraph see["Where they work: Jira Service Management, Rovo"]
+        chat["Rovo chat, and the MCP endpoint<br/><i>rovo:agent, rovo:skill, rovo:mcp</i>"]
+        panel["<b>Ownership handover</b> panel<br/><i>jira:issuePanel</i><br/>settings <i>jira:adminPage</i>"]
+        req["<b>Offboard an employee</b> request<br/>receipt and closing note<br/>Done check<br/><i>jira:workflowValidator</i>"]
+    end
+
+    subgraph app["Last Day on Forge: Runs on Atlassian, no outside calls"]
+        jobs["<b>Scan and run jobs</b><br/>triggers and a queue,<br/>a scheduler every 5 minutes,<br/>plans in Forge storage"]
+        acts["<b>3 read actions</b><br/>check a person,<br/>list handovers, get one"]
+    end
+
+    subgraph data["Atlassian data it reads and changes"]
+        jira["<b>Jira</b><br/>project and component leads, admins,<br/>filters, dashboards, boards, approvals"]
+        conf["<b>Confluence</b><br/>page owners, space admins"]
+        assets["<b>Assets</b><br/>People record, manager, laptops"]
+        twg["<b>Teamwork Graph</b><br/>teams, members, page contributors"]
+    end
+
+    agent -->|"is it safe to switch<br/>this person off?"| chat
+    admin -->|"Schedule handover,<br/>Run now, change an owner,<br/>tick checks"| panel
+    hr -->|raises| req
+    chat --> acts
+    panel --> jobs
+    req -->|"created, last day moved,<br/>canceled"| jobs
+    acts -->|reads| jira
+    jobs -->|"hands over, reads back,<br/>checks as the new owner"| jira & conf
+    jobs -->|reads| assets & twg
+
+    classDef person fill:#E9F2FF,stroke:#0C66E4,color:#172B4D
+    classDef approve fill:#E9F2FF,stroke:#0C66E4,stroke-width:3px,color:#172B4D
+    classDef surface fill:#FFFFFF,stroke:#8590A2,color:#172B4D
+    classDef forge fill:#F3F0FF,stroke:#6E5DC6,color:#172B4D
+    classDef source fill:#F8F8F8,stroke:#8590A2,color:#172B4D
+    class hr,agent person
+    class admin approve
+    class req,panel,chat surface
+    class jobs,acts forge
+    class jira,conf,assets,twg source
+    style people fill:#FFFFFF,stroke:#DCDFE4
+    style see fill:#FFFFFF,stroke:#DCDFE4
+    style app fill:#FBFAFF,stroke:#B8ACF6
+    style data fill:#FFFFFF,stroke:#DCDFE4
+```
+
+| Part | Forge module | What it does |
+|---|---|---|
+| Intake | `trigger` on work item created, updated and deleted (the update trigger has a filter expression) | A new request in a request type Last Day watches queues a scan. A changed last day moves the schedule, a canceled request drops it, and a deleted one removes the plan. |
+| Scan and run | `consumer` on a Forge queue | Scans run in the background (up to minutes on large sites). Runs are idempotent: done items are skipped and failed ones retried. |
+| Scheduler | `scheduledTrigger` (every 5 minutes) | Queues every handover whose time has come. Verified to start a run on its own ([proof](submission/proof/scheduler.md)). |
+| Panel | `jira:issuePanel` (UI Kit) with an `entityPropertyExists` display condition | It shows only on requests Last Day tracks. Jira admins get the plan and the actions. Other agents see the state, the date and the counts, not the item titles. |
+| Done check | `jira:workflowValidator` (a Jira expression on the request's issue property) | Blocks "Mark as done" with a message that names what is left. The admin page adds it to the workflow with Jira's workflows API. |
+| Settings | `jira:adminPage` | Choose which offboarding request types to watch, add the Done check, and set the run time. |
+| Agents | `rovo:agent`, `rovo:skill`, 3 `action`s, `rovo:mcp` | Read-only: check a person, list handovers, get a handover. Only Jira admins get answers. |
+| Storage | Forge KVS, plus an issue property on the request | Plans, schedule and history. The issue property drives the panel's display condition and the Done check. |
+
+### What it finds, hands over and verifies
+
+| Thing | Found with | Handed over with | Verified with | Evidence for the new owner, in order |
+|---|---|---|---|---|
+| Project lead (default assignee) | project search with leads | `PUT /project/{key}` lead | read-back, and the assignable permission for the new lead | another admin of the project or a team linked to it (Teamwork Graph), then the manager |
+| Component lead (default assignee) | components of every project | `PUT /component/{id}` | the component's real assignee is the new lead | who resolved most of its work items in the last 90 days, then the project's new lead, then the manager |
+| Only project admin | bulk permission check, then role actors | add to the Administrators role | Jira's permission check for the new admin | the project's new lead, then the manager |
+| Shared filter (and its boards) | filter search by owner, boards by filter | `PUT /filter/{id}/owner` | owner read-back; the board still uses it | the new lead of the project it is shared with, then the manager |
+| Shared dashboard | dashboard search by owner | bulk edit `changeOwner` | owner read-back | the new lead of the project it is shared with, then the manager |
+| Confluence page | CQL `owner = "<accountId>"` | v2 page update `ownerId` | Confluence's content permission check (update) | its most frequent other editor (Teamwork Graph), then the space's new admin, then the manager |
+| Only space admin | space role assignments | space role assignment (Admin) | role read-back | whoever edited their pages in that space, or a team linked to the space (Teamwork Graph), then the manager |
+| Request waiting for their approval | JQL on the Approvers field | edit the Approvers field | the approval now waits for the new approver | the manager (never the person who raised the request) |
+| Automation flows | apps cannot list them | a person: Global automation > Transfer User | ticked by a person | |
+| Laptops | Assets AQL on the person's People record | a person collects them | ticked by a person | |
+
+A choice made by a person always wins. Private filters and dashboards that nobody else uses are left as they are.
+
+### The panel's states
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Preparing: request raised
+    Preparing --> Ready: plan made
+    Preparing --> WhoIsLeaving: no clear match
+    WhoIsLeaving --> Preparing: admin chooses the person
+    Ready --> Scheduled: Schedule handover
+    Scheduled --> Ready: Cancel schedule
+    Scheduled --> Scheduled: HR moves the last day
+    Scheduled --> HandingOver: 5:30 pm on the last day, or Run now
+    HandingOver --> HandedOver: every change verified
+    HandingOver --> NeedsAttention: a change failed
+    NeedsAttention --> HandingOver: Try again now
+    HandedOver --> Done: the last check for a person is ticked
+    Ready --> Canceled: request canceled
+    Scheduled --> Canceled: request canceled
+    Done --> [*]
+    Canceled --> [*]
+    WhoIsLeaving: Who is leaving?
+    Ready: Ready to schedule
+    HandingOver: Handing over
+    HandedOver: Handed over
+    NeedsAttention: Needs attention
+```
+
+### The run
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant S as Scheduler (every 5 min)
+    participant J as Last Day job
+    participant A as Jira, Confluence, Teamwork Graph
+    participant R as The request
+    S->>J: Ryan's handover is due (Wed 23 Dec, 5:30 pm New York)
+    J->>A: Is the approver still a Jira admin?
+    J->>A: Check Ryan again
+    A-->>J: 1 new thing: the dashboard he made yesterday
+    loop each thing in the plan
+        J->>A: Change the owner, lead or admin
+        J->>A: Read it back, check it as the new owner
+    end
+    J->>R: Receipt as an internal note, plan on the request
+    Note over J,R: The Done check passes once the checks for a person are ticked
+```
+
+### Rules it keeps
+
+- Nothing changes until a Jira admin clicks **Schedule handover** or **Run now**. The plan shows every change first, with the reason for each new owner, and any owner can be changed.
+- Only Jira admins can schedule, run, change owners, tick checks, or ask the agent what a person owns. This is checked on the server for every call, and the approver is checked again when the run starts.
+- Changes run as the app, not as a person. Every change is read back and verified. The receipt keeps the previous owner of everything.
+- Things created during the notice period are found by a check just before the run.
+- Nothing leaves Atlassian. The production manifest has no outside egress and no web trigger, so it is eligible for Runs on Atlassian.
+
+### Bonus prizes
+
+- **Teamwork Graph.** New owners come from the graph where it has evidence: `confluencePageContributors` (who co-edited a page) and the teams linked to a space or project, with their members (`atlassianTeamsBySpace`, `atlassianTeamMembers`, `atlassianUserInTeams`). Each row says which source it used, for example "Edited this page 2 times (Teamwork Graph contributor)". When the graph has nothing, it falls back to Jira activity and then the manager, and says so.
+- **Agents.** The Rovo agent **Last Day** uses three actions to answer "Is it safe to switch off this person?", "What would break if this person left today?" and "Which handovers are due this week?". The skill `offboarding-readiness` ([SKILL.md](app/skills/offboarding-readiness/SKILL.md)) lets any agent check a person before switching an account off.
+- **MCP.** The same three tools are served from `https://mcp.atlassian.com/forge/318cbe77-0726-4a08-bb1a-9c1f1d3f95e8` (tool names end in `_development` on the development build), for an outside agent such as an identity provider's deprovisioning job. Real calls and their `forge logs` lines: [submission/proof/mcp-tools.md](submission/proof/mcp-tools.md).
+
+## Develop
+
+Requirements: Node 24 (`mise install` uses [mise.toml](mise.toml)), the Forge CLI 12 or later, and an Atlassian Cloud site with Jira Service Management, Confluence and Assets.
+
+```bash
+cd app
+npm ci
+npm test                      # 20 unit tests for the engine (plan, schedule, receipt)
+forge register                # only if you fork it: gives the app your own id
+forge deploy -e development
+forge install -e development -p jira --site <your-site>.atlassian.net
+forge install -e development -p confluence --site <your-site>.atlassian.net
+```
+
+Then open Jira settings > Apps > **Last Day**, turn on an "Offboard an employee" request type and click **Add Done check** (details: [submission/JUDGE-INSTALL.md](submission/JUDGE-INSTALL.md)).
+
+Development-only settings (`forge variables set -e development ...`):
+
+| Variable | Use |
+|---|---|
+| `LD_DEMO_SCOPE` | Limits what the app may change, for example `jira:LVG,LVG2;confluence:LVG`. On the shared demo site it keeps Last Day inside its own projects and space ([DECISIONS 15](DECISIONS.md)). |
+| `LD_DEMO_PROTECT` | Account ids that must never be planned as leavers (the shared admin account). |
+| `LD_HARNESS_KEY` (encrypted) | The key for the development harness web trigger that the scripts below call. |
+
+**Production:** `scripts/deploy_prod.sh` builds a manifest without the development harness and its write impersonation, lints it, deploys it and runs `forge eligibility` (Runs on Atlassian: eligible).
+
+### Scripts (development environment, demo site)
+
+| Script | What it does |
+|---|---|
+| `scripts/demo_setup.py` | Creates the synthetic demo objects that Ryan Lee owns in LVG2 and the LVG space ([DATA.md](DATA.md) §5). Safe to run again. |
+| `scripts/golden_journey.py all` | The whole journey against the live site: intake, plan, schedule, Done blocked, date moved, a dashboard made during the notice period, run, verify, ticks, Done. |
+| `scripts/edge_cases.py unknown`, `clock` | An unknown person chosen by the admin, then canceled. A handover started by the 5-minute scheduler on its own. |
+| `scripts/demo_reset.py` | Puts the demo back to the moment before the journey. |
+| `scripts/remove_done_check.py` | Takes the Done check off LVG's workflow, for the fresh-install test. |
+| `scripts/deploy_prod.sh` | The production deploy described above. |
+
+## Tested
+
+- **Unit tests:** 20, for the engine (`npm test`).
+- **Fresh install** (21 Dec 2026): uninstalled, reinstalled, set up from the admin page in the browser, then the golden journey. It finished in 2 min 21 s with 12 things handed over and verified, and no errors in `forge logs` ([proof](submission/proof/fresh-install.md)).
+- **Edge cases:** an unknown person, a canceled request, a scheduled run started by the scheduler on its own, and capped counts on a large scan.
+- **Real UI:** every panel state and dialog was checked in the real Jira, including the "Transition failed" flag from the Done check.
+- `forge lint`: no issues. `forge eligibility` (production): eligible for Runs on Atlassian.
+
+## Limits
+
+- **Automation flows** can't be seen by Forge apps (the Automation API refuses them). Last Day says so and links to Jira's Global automation page, where an admin uses Transfer User. A person ticks it off.
+- **Filter e-mail subscriptions** and **board administrators** have no public API. The filter's row tells the new owner to subscribe again.
+- **Open work items** are not reassigned. That is a team decision, not an ownership fix.
+- **Atlassian Home goals and projects** returned nothing from the Teamwork Graph on the demo site, so they are not covered.
+- **Departures nobody announced** are not detected yet. That would need deactivating real accounts on a shared site.
+
+## Repository
+
+```
+app/                 the Forge app
+  manifest.yml       modules and scopes
+  src/engine/        pure logic, unit-tested: plan, evidence ranking, schedule, receipt
+  src/backend/       scanner, executors, triggers, queue, panel and admin resolvers, Rovo actions
+  src/frontend/      UI Kit: the panel and the admin page
+  prompts/, skills/  the Rovo agent's prompt and the offboarding-readiness skill
+  test/              unit tests
+scripts/             demo setup and reset, golden journey, edge cases, production deploy
+research/            evidence: practitioner quotes, our measurement, competition, API findings
+submission/          judge install, Devpost text, demo script, diagrams, proof
+USER.md, DATA.md, JUDGING-PLAN.md, SPEC.md, DECISIONS.md   how the product was decided
+```
+
+## Data
+
+Last Day works only on the customer's own Atlassian data. The evidence behind it (practitioner quotes with links, our measurement of public trackers) and the synthetic demo objects are described, with their licences and terms, in [DATA.md](DATA.md).

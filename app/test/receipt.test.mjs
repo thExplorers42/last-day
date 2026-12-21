@@ -54,3 +54,11 @@ test('the closing note lists each check for a person and who ticked it', async (
   assert.match(out, /Automation flows\. Ticked by Alex Admin\./);
   assert.match(out, /Everything Last Day found for Ryan now has a new owner/);
 });
+
+test('a run with nothing to hand over says so instead of "0 things"', () => {
+  const p = ran();
+  p.items = p.items.filter((i) => i.kind === 'automation');
+  const out = flat(receiptDoc(p, { at: '2026-12-23T22:30:00Z', approvedBy: { name: 'Alex Admin' }, timeZone: 'America/New_York' }));
+  assert.match(out, /Ownership handover for Ryan Lee: nothing needed a new owner\./);
+  assert.equal(receiptLine(p), 'nothing needed a new owner');
+});

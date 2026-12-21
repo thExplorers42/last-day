@@ -1,0 +1,49 @@
+flowchart LR
+    subgraph people["People"]
+        agent(["IT agent or identity job<br/>outside Atlassian"])
+        admin(["Jira admin<br/><b>approves the handover</b>"])
+        hr(["HR coordinator"])
+    end
+
+    subgraph see["Where they work: Jira Service Management, Rovo"]
+        chat["Rovo chat, and the MCP endpoint<br/><i>rovo:agent, rovo:skill, rovo:mcp</i>"]
+        panel["<b>Ownership handover</b> panel<br/><i>jira:issuePanel</i><br/>settings <i>jira:adminPage</i>"]
+        req["<b>Offboard an employee</b> request<br/>receipt and closing note<br/>Done check<br/><i>jira:workflowValidator</i>"]
+    end
+
+    subgraph app["Last Day on Forge: Runs on Atlassian, no outside calls"]
+        jobs["<b>Scan and run jobs</b><br/>triggers and a queue,<br/>a scheduler every 5 minutes,<br/>plans in Forge storage"]
+        acts["<b>3 read actions</b><br/>check a person,<br/>list handovers, get one"]
+    end
+
+    subgraph data["Atlassian data it reads and changes"]
+        jira["<b>Jira</b><br/>project and component leads, admins,<br/>filters, dashboards, boards, approvals"]
+        conf["<b>Confluence</b><br/>page owners, space admins"]
+        assets["<b>Assets</b><br/>People record, manager, laptops"]
+        twg["<b>Teamwork Graph</b><br/>teams, members, page contributors"]
+    end
+
+    agent -->|"is it safe to switch<br/>this person off?"| chat
+    admin -->|"Schedule handover,<br/>Run now, change an owner,<br/>tick checks"| panel
+    hr -->|raises| req
+    chat --> acts
+    panel --> jobs
+    req -->|"created, last day moved,<br/>canceled"| jobs
+    acts -->|reads| jira
+    jobs -->|"hands over, reads back,<br/>checks as the new owner"| jira & conf
+    jobs -->|reads| assets & twg
+
+    classDef person fill:#E9F2FF,stroke:#0C66E4,color:#172B4D
+    classDef approve fill:#E9F2FF,stroke:#0C66E4,stroke-width:3px,color:#172B4D
+    classDef surface fill:#FFFFFF,stroke:#8590A2,color:#172B4D
+    classDef forge fill:#F3F0FF,stroke:#6E5DC6,color:#172B4D
+    classDef source fill:#F8F8F8,stroke:#8590A2,color:#172B4D
+    class hr,agent person
+    class admin approve
+    class req,panel,chat surface
+    class jobs,acts forge
+    class jira,conf,assets,twg source
+    style people fill:#FFFFFF,stroke:#DCDFE4
+    style see fill:#FFFFFF,stroke:#DCDFE4
+    style app fill:#FBFAFF,stroke:#B8ACF6
+    style data fill:#FFFFFF,stroke:#DCDFE4

@@ -104,9 +104,22 @@ export const checkPerson = action('check-person', async (input) => {
   };
 });
 
+/** Which handovers a filter asks for: upcoming, needs attention, done, canceled, or a person's name or a request key. */
+function handoverFilter(text) {
+  const f = String(text || '').trim().toLowerCase();
+  if (!f || f === 'all') return { label: 'all recent', test: () => true };
+  const among = (label, states) => ({ label, test: (r) => states.includes(r.state) });
+  if (/^(upcoming|coming|due|next|scheduled|planned|open)\b/.test(f)) return among('upcoming', [STATE.preparing, STATE.unknownPerson, STATE.ready, STATE.scheduled, STATE.running]);
+  if (/attention|fail|stuck|problem|not done/.test(f)) return among('needing attention', [STATE.attention, STATE.handedOver]);
+  if (/^(done|finished|closed|complete)/.test(f)) return among('done', [STATE.done]);
+  if (/cancel/.test(f)) return among('canceled', [STATE.canceled]);
+  return { label: `matching "${String(text).trim()}"`, test: (r) => (r.issueKey || '').toLowerCase() === f || Boolean(r.leaver && r.leaver.name && r.leaver.name.toLowerCase().includes(f)) };
+}
+
 /** Upcoming and recent handovers. */
-export const listHandovers = action('list-handovers', async () => {
-  const rows = await recentPlans();
+export const listHandovers = action('list-handovers', async (input) => {
+  const which = handoverFilter(input.filter);
+  const rows = (await recentPlans()).filter(which.test);
   const due = await allDue();
   const out = [];
   for (const r of rows.slice(0, 20)) {
@@ -124,7 +137,7 @@ export const listHandovers = action('list-handovers', async () => {
       total: c.total,
     });
   }
-  return { scheduledCount: due.length, handovers: out };
+  return { showing: which.label, scheduledCount: due.length, handovers: out, note: out.length ? undefined : `No ${which.label} handovers.` };
 });
 
 /** One handover in detail, by request key. */

@@ -1,41 +1,25 @@
 # STATUS: leaver-ghosts ("Last Day")
 
-**Phase:** 5 (build) starting. Phases 1–4 are done: USER.md, DATA.md, JUDGING-PLAN.md, SPEC.md.
-**Blockers:** none.
-**Account:** Claude-yog since 2026-12-21 ~05:50 UTC.
+**Phase:** 6 (fresh-install test) and 8 (submission kit). Phases 1–5 and 7 (UI pass) are done.
+**Blockers:** none for building. The human-only steps are in BLOCKERS.md.
+**Account:** Claude-yog.
 
-## What works (verified on the demo site)
-- **Spike complete** (`research/API-FINDINGS.md`, both spike tables). Every handover in scope works as the app:
-  - filters, dashboards (with `extendAdminPermissions: true`), project and component leads, project roles;
-  - Confluence page owners and space admin roles;
-  - replacing a pending approver.
-- **Reads that work as the app:** boards by filter, bulk permission check for another user, CQL `owner = "<id>"`, Assets AQL, and Teamwork Graph teams, members and page contributors.
-- **Done check.** The app added its own validator to LVG's "Mark as done" transition through the workflows API. It blocks with a dynamic message and allows Done when nothing is open (tested on LVG-2).
-- **Spike objects deleted.** LVG2 and the LVG Confluence space are back to the demo base.
+## Done and verified on the demo site
+- **Build (phase 5):** engine, scanner, executors, intake trigger, queue, scheduler, panel, admin page, Done check, Rovo agent, actions, skill and MCP. Unit tests: 20/20 pass. `forge lint`: no issues.
+- **Golden journey** (`scripts/golden_journey.py`): LVG-5 ran clean. 12 things were handed over and verified on the first run. The Done check blocked and then passed, the date move shifted the schedule, and the re-check found the dashboard made during the notice period.
+- **Edge cases** (`scripts/edge_cases.py`):
+  - LVG-6: unknown person, then chosen by the admin, then canceled.
+  - LVG-7: ran on its own from the 5-minute scheduler (`submission/proof/scheduler.md`).
+- **MCP:** real calls through Atlassian's MCP endpoint, with `forge logs` lines (`submission/proof/mcp-tools.md`).
+- **UI pass in the real Jira** (LVG-8, screenshots in `.dev/ui/`): every panel state and dialog, the Jira "Transition failed" flag from the Done check, the receipt, the closing note, and Done.
+  - Fixes: past-tense summary after a run; "Checking again…" no longer sticks; "Ticked by you" and "Chosen by you" for the viewer; automation wording matches Jira's "Global automation" page; button layout.
+  - New: a closing note when the last check for a person is ticked.
+- **Production 2.0.0** is deployed (harness stripped) and eligible for Runs on Atlassian.
 
-## Product direction
-- Set in DECISIONS 6–17.
-- Golden journey, screens and scope: SPEC.md.
-- Category and bonus prizes (Business Teams; Teamwork Graph, Agents, MCP): JUDGING-PLAN.md.
+## Next
+1. The fresh-install test: uninstall and reinstall development, set up from the admin page in the browser, then run the golden journey and edge cases.
+2. The README with diagrams, and the `submission/` kit (judge install, Devpost text, demo script, architecture).
+3. A Rovo chat in the browser for proof.
+4. DONE.md, then reset the demo to the film's starting state.
 
-## Next (phase 5, in order)
-1. Engine (pure, with tests): evidence ranking, plan build and merge, schedule time in the leaver's zone, messages, receipt.
-2. Scanner and executors with the live APIs.
-3. Intake trigger, queue consumer, KVS, issue property.
-4. Panel and admin page (UI Kit).
-5. Scheduler, date changes, cancel.
-6. Rovo, skill, MCP.
-7. Demo setup and reset, golden-journey script.
-
-## Demo site state (all ours)
-- **LVG:** JSM HR template, request type 407, workflow "LVG: Employee offboarding". The Done check is on "Mark as done" (161). No requests yet: LVG-1 and LVG-2 were deleted.
-- **LVG2:** lead Ryan; components "Card payments" (Ryan) and "Refunds" (Cassi); Administrators = Ryan; board 213 on filter 10237 (ours).
-- **Confluence space LVG:** id 4358147, homepage 4358390.
-- **App "Last Day":** development 4.0.0, installed in Jira and Confluence. The harness key and URL are in `.secrets/`.
-
-## Requirement from the user (06:10 UTC)
-- Mermaid user-flow diagram at the top of the README. The SPEC.md diagram is the draft.
-- Architecture diagram in "How it works".
-- Render-check both, and export PNGs for Devpost.
-
-_Last updated: 2026-12-21 ~06:35 UTC_
+_Last updated: 2026-12-21 ~08:55 UTC_

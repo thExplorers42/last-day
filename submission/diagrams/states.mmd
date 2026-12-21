@@ -1,0 +1,23 @@
+stateDiagram-v2
+    direction LR
+    [*] --> Preparing: request raised
+    Preparing --> Ready: plan made
+    Preparing --> WhoIsLeaving: no clear match
+    WhoIsLeaving --> Preparing: admin chooses the person
+    Ready --> Scheduled: Schedule handover
+    Scheduled --> Ready: Cancel schedule
+    Scheduled --> Scheduled: HR moves the last day
+    Scheduled --> HandingOver: 5:30 pm on the last day, or Run now
+    HandingOver --> HandedOver: every change verified
+    HandingOver --> NeedsAttention: a change failed
+    NeedsAttention --> HandingOver: Try again now
+    HandedOver --> Done: the last check for a person is ticked
+    Ready --> Canceled: request canceled
+    Scheduled --> Canceled: request canceled
+    Done --> [*]
+    Canceled --> [*]
+    WhoIsLeaving: Who is leaving?
+    Ready: Ready to schedule
+    HandingOver: Handing over
+    HandedOver: Handed over
+    NeedsAttention: Needs attention

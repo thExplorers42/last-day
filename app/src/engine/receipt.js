@@ -62,17 +62,17 @@ export function receiptDoc(plan, run) {
   const content = [];
   const headline = failed.length
     ? `Ownership handover for ${leaver}: ${plural(done.length, 'thing')} handed over, ${plural(failed.length, 'thing')} still need${failed.length === 1 ? 's' : ''} attention.`
-    : `Ownership handover for ${leaver}: ${plural(done.length, 'thing')} handed over and checked.`;
+    : done.length
+      ? `Ownership handover for ${leaver}: ${plural(done.length, 'thing')} handed over and checked.`
+      : `Ownership handover for ${leaver}: nothing needed a new owner.`;
   content.push(para(text(headline, strong)));
   const verb = run.trigger === 'now' ? 'started' : 'scheduled';
   const by = run.approvedBy && run.approvedBy.name ? `, ${verb} by ${run.approvedBy.name}` : '';
-  content.push(
-    para(
-      text(
-        `Ran ${formatWhenWithZone(run.at, tz)}${by}. Each change was read back, and checked from the new owner's side where Jira or Confluence can check it. ${first} was the previous owner of everything below.`,
-      ),
-    ),
-  );
+  const how =
+    done.length || failed.length
+      ? `Each change was read back, and checked from the new owner's side where Jira or Confluence can check it. ${first} was the previous owner of everything below.`
+      : `${first} owned nothing else that other people depend on.`;
+  content.push(para(text(`Ran ${formatWhenWithZone(run.at, tz)}${by}. ${how}`)));
 
   const doneGroups = groupBySuccessor(done);
   for (const g of doneGroups) {
@@ -128,5 +128,6 @@ export function doneNoteDoc(plan, { baseUrl } = {}) {
 export function receiptLine(plan) {
   const done = plan.items.filter((i) => isAuto(i) && i.status === STATUS.done).length;
   const failed = plan.items.filter((i) => isAuto(i) && [STATUS.failed, STATUS.needsOwner].includes(i.status)).length;
-  return failed ? `${done} handed over, ${failed} need attention` : `${done} handed over and checked`;
+  if (failed) return `${done} handed over, ${failed} need attention`;
+  return done ? `${done} handed over and checked` : 'nothing needed a new owner';
 }

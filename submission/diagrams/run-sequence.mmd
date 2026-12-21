@@ -1,0 +1,16 @@
+sequenceDiagram
+    autonumber
+    participant S as Scheduler (every 5 min)
+    participant J as Last Day job
+    participant A as Jira, Confluence, Teamwork Graph
+    participant R as The request
+    S->>J: Ryan's handover is due (Wed 23 Dec, 5:30 pm New York)
+    J->>A: Is the approver still a Jira admin?
+    J->>A: Check Ryan again
+    A-->>J: 1 new thing: the dashboard he made yesterday
+    loop each thing in the plan
+        J->>A: Change the owner, lead or admin
+        J->>A: Read it back, check it as the new owner
+    end
+    J->>R: Receipt as an internal note, plan on the request
+    Note over J,R: The Done check passes once the checks for a person are ticked
