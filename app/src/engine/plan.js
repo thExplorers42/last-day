@@ -75,7 +75,7 @@ export function chooseSuccessor(item, { leaver, manager, byId, fixed }) {
   return m && ok(m) ? m : null;
 }
 
-const pick = (c) => ({ accountId: c.accountId, name: c.name, source: c.source, reason: c.reason });
+const pick = (c) => ({ accountId: c.accountId, name: c.name, source: c.source, reason: c.reason, ...(c.graph ? { graph: true } : {}) });
 
 /** Assign new owners and statuses to a list of items. */
 export function assignSuccessors(items, ctx) {
@@ -274,7 +274,8 @@ export function doneCheck(plan) {
     default:
       break;
   }
-  if (c.open === 0) return { ...base, open: 0, message: '' };
+  const more = plan.lastRun ? moreLine(plan) : '';
+  if (c.open === 0 && !more) return { ...base, open: 0, message: '' };
   const pendingAuto = plan.items.filter((i) => isAuto(i) && [STATUS.planned, STATUS.needsOwner].includes(i.status));
   const failed = plan.items.filter((i) => isAuto(i) && i.status === STATUS.failed);
   const manual = plan.items.filter((i) => isManual(i) && i.status !== STATUS.checked);
@@ -285,13 +286,36 @@ export function doneCheck(plan) {
   }
   if (failed.length) parts.push(`${plural(failed.length, 'thing')} could not be handed over: ${listPhrases(failed)}. See the Ownership handover panel.`);
   if (manual.length) parts.push(`Still to tick: ${listPhrases(manual)}.`);
-  return { ...base, message: parts.join(' ') };
+  if (more) parts.push(more);
+  return { ...base, open: c.open + (more ? 1 : 0), message: parts.join(' ') };
+}
+
+/** Owned things whose search stopped at its limit. Handing over the first ones lets the next search find the rest. */
+const MORE_WORDS = { filter: 'filters', dashboard: 'dashboards', page: 'pages' };
+
+export const moreWords = (plan) => moreKinds(plan).map((k) => MORE_WORDS[k]).join(' and ');
+
+export function moreKinds(plan) {
+  const capped = (plan && plan.stats && plan.stats.capped) || [];
+  return capped.filter((k) => MORE_WORDS[k]);
+}
+
+/** One sentence about lists that stopped at their limit, before or after a run; '' when nothing was cut short. */
+export function moreLine(plan) {
+  const kinds = moreKinds(plan);
+  if (!kinds.length) return '';
+  const limits = (plan.stats && plan.stats.limits) || {};
+  const first = firstName(plan.leaver && plan.leaver.name);
+  const what = kinds.map((k) => `more than ${limits[k] || 100} ${MORE_WORDS[k]}`).join(' and ');
+  return plan.lastRun
+    ? `${first} owned ${what}, so this run handed over the first ones. Click Run now in the Ownership handover panel to hand over the next ones.`
+    : `${first} owns ${what}. Last Day lists the first ones; each run then finds the next ones, and the request stays open until none are left.`;
 }
 
 /** The plan state after a run, from its items. */
 export function stateAfterRun(plan) {
   const c = counts(plan);
-  if (c.failed > 0 || c.needsOwner > 0) return STATE.attention;
+  if (c.failed > 0 || c.needsOwner > 0 || moreKinds(plan).length) return STATE.attention;
   if (c.manualOpen > 0) return STATE.handedOver;
   return STATE.done;
 }

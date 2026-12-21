@@ -24,6 +24,7 @@ function scopeWords(raw) {
 
 const DONE_CHECK = {
   on: { label: 'On', appearance: 'success' },
+  stale: { label: 'Broken', appearance: 'removed' },
   missing: { label: 'Not added', appearance: 'moved' },
   none: { label: 'No done step found', appearance: 'default' },
   unknown: { label: 'Unknown', appearance: 'default' },
@@ -50,18 +51,24 @@ function RequestTypes({ s, act, busy }) {
         },
         {
           key: 'd',
-          content: dc ? (
-            <Inline space="space.100" alignBlock="center">
-              <Lozenge appearance={dc.appearance}>{dc.label}</Lozenge>
-              {t.doneCheck.state === 'missing' ? (
-                <LoadingButton spacing="compact" isLoading={busy} onClick={() => act('addDoneCheck', { projectId: t.projectId, requestTypeId: t.requestTypeId })}>
-                  Add Done check
-                </LoadingButton>
-              ) : null}
-            </Inline>
-          ) : (
-            <Muted>Watch it first</Muted>
-          ),
+          content:
+            dc && (t.watched || ['on', 'stale'].includes(t.doneCheck.state)) ? (
+              <Inline space="space.100" alignBlock="center">
+                <Lozenge appearance={dc.appearance}>{dc.label}</Lozenge>
+                {t.watched && ['missing', 'stale'].includes(t.doneCheck.state) ? (
+                  <LoadingButton spacing="compact" isLoading={busy} onClick={() => act('addDoneCheck', { projectId: t.projectId, requestTypeId: t.requestTypeId })}>
+                    {t.doneCheck.state === 'stale' ? 'Repair' : 'Add Done check'}
+                  </LoadingButton>
+                ) : null}
+                {['on', 'stale'].includes(t.doneCheck.state) ? (
+                  <LoadingButton spacing="compact" appearance="subtle" isLoading={busy} onClick={() => act('removeDoneCheck', { projectId: t.projectId, requestTypeId: t.requestTypeId })}>
+                    Remove
+                  </LoadingButton>
+                ) : null}
+              </Inline>
+            ) : (
+              <Muted>Watch it first</Muted>
+            ),
         },
       ],
     };
@@ -89,8 +96,10 @@ function RequestTypes({ s, act, busy }) {
           emptyView="No offboarding request types found. Add an “Offboard an employee” request type to an HR service project."
         />
         <Muted>
-          The Done check stops the request being marked Done while anything the person owned still has no new owner. Last Day adds it to the request type's workflow, on the
-          transitions into Done.
+          The Done check stops a request Last Day is tracking from being marked Done while anything the person owned still has no new owner. Other work items in the same
+          workflow close as usual. Last Day adds it to the request type's workflow, on the transitions into Done, and takes it off again when you remove it or stop watching.
+          Remove it before you uninstall Last Day: Jira keeps an app's check in the workflow after the app is gone, and then refuses those transitions. "Broken" means a check
+          left by an earlier install; Repair or Remove fixes it.
         </Muted>
       </Stack>
     </Card>

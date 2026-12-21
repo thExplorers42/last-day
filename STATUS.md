@@ -1,23 +1,42 @@
 # STATUS: leaver-ghosts ("Last Day")
 
-**Phase:** done. All eight phases are finished, and DONE.md has the proof.
-**Blockers:** none for building. The human-only steps are in BLOCKERS.md (MCP switch, installation link, film, Devpost).
+**Phase:** done. The final review's P0 and P1 items are finished, and DONE.md has the proof.
+**Blockers:** none for building. The human-only steps are in BLOCKERS.md (installation link, film, Devpost).
 **Account:** Claude-yog.
 
-## Where things stand (21 Dec 2026, 10:05 UTC)
-- **Builds:** development 4.22.0 is installed on the demo site; production 2.2.0 has the same code and is eligible for Runs on Atlassian. Unit tests pass 24 of 24. `forge lint` is clean.
-- **Tested:**
-  - the fresh install;
-  - the golden journey, again on the final build;
-  - the edge cases and the scheduler;
-  - a real Rovo chat and real MCP calls, with `forge logs` proof in `submission/proof/`.
-- **Last fixes:** approved owners now stay fixed at the last check (DECISIONS 20). The agent says who ticked the checks (30). The admin page says "project" (18). The scan logs its Teamwork Graph use.
-- **Submission kit:** README with diagrams and ten screens, plus JUDGE-INSTALL, DEVPOST, DEMO-SCRIPT and ARCHITECTURE in `submission/`.
-- **Demo site:** reset to the film's starting state at 10:01 UTC. Ryan owns his things again and no request for him is open.
+## Where things stand (21 Dec 2026, 12:15 UTC)
+
+- **Builds:**
+  - Production 2.6.0 is **installed on the demo site**. It replaced development at 11:10 UTC and is eligible for Runs on Atlassian.
+  - Development 4.24.0 has the same code but is not installed.
+  - Unit tests pass 25 of 25, and `forge lint` is clean.
+- **Production was walked by hand the way a judge will** (`submission/proof/production-judge-path.md`):
+  - the admin page repaired a Done check that the development build had left behind;
+  - with the Done check on, an untracked request closed and a tracked one was refused;
+  - a request for Mitch Davis, the judge persona, gave a plan in which every automatic thing has a new owner;
+  - the MCP tools answered under their production names, after `apps/tools/mcp-enable "Last Day"`;
+  - Rovo answered one question.
+- **Found and fixed on production:**
+  - a broken Done check after switching builds (now Repair and Remove);
+  - Confluence page search listing pages twice;
+  - a capped list letting the request close early;
+  - an approval with no new owner not saying why;
+  - an overstated Teamwork Graph count in the log.
+- **Gallery:** screens 00–02, 04, 08 and 11 were re-shot on production. Screens 03, 05–07, 09 and 10 stay from development, and the README says why.
+- **Demo site:**
+  - production watches "Offboard an employee" in LVG, with the Done check on and MCP switched on;
+  - the test requests are deleted;
+  - Ryan Lee still owns his demo things (checked at 12:12 UTC).
 
 ## If you pick this up
-- Before filming, run `python3 scripts/demo_reset.py`. DEMO-SCRIPT.md has the shot list.
-- If the code changes, run `cd app && npm test`, then `scripts/forge.sh deploy -e development`, then `scripts/deploy_prod.sh`. Update the versions in DONE.md and `submission/proof/production.md`.
-- Buddy duty: CRA (`apps/cra-desk`) finished with DONE.md; nothing to do unless it restarts.
 
-_Last updated: 2026-12-21 ~10:05 UTC_
+- **To film the run, install the development build again** (BLOCKERS.md §3). Production must not run Ryan's handover on this shared site, because Ryan is also an approver on another team's request (ITO-9618).
+- If the code changes:
+  1. Run `cd app && npm test`.
+  2. Run `scripts/forge.sh deploy -e development`.
+  3. Run `scripts/deploy_prod.sh`.
+  4. Update the versions in DONE.md and `submission/proof/production.md`.
+- Before uninstalling either build, click **Remove** in the admin page's Done check column.
+- Buddy duty: CRA (`apps/cra-desk`) finished with DONE.md. Nothing to do unless it restarts.
+
+_Last updated: 2026-12-21 ~12:15 UTC_

@@ -109,7 +109,7 @@ Each entry: the decision, then why. Newest last.
     Why: people ask an agent for "upcoming" or "stuck" handovers, or about one person. One free-text input is easier for an agent to fill than several typed fields, and an empty one lists all recent handovers.
 
 29. **2026-12-21 — Reinstalling the app turns its MCP switch off.**
-    Seen in the fresh-install test: after uninstall and install, the MCP endpoint refused the tools until a site admin enabled "Expose tools to MCP-compatible apps" again. JUDGE-INSTALL.md lists that step. Uninstalling also leaves the Done check in the workflow, so a reinstall shows it as already on.
+    Seen in the fresh-install test: after uninstall and install, the MCP endpoint refused the tools until a site admin enabled "Expose tools to MCP-compatible apps" again. JUDGE-INSTALL.md lists that step. Uninstalling also leaves the Done check in the workflow. A reinstall of the same environment shows it as on; a different environment cannot run it, and Jira then refuses those transitions (decision 35).
 
 30. **2026-12-21 — The agent's data says who ticked each check for a person; the person leaving never does them.**
     Found in the real Rovo chat: with only "Automation flows: ticked", the agent wrote "Completed by Ryan Lee". The actions now return `checksForAPerson` lines such as "Return LAP-08-APP-8889 (laptop): ticked in the panel by NAME", and the agent's instructions say these checks are done by a Jira admin or IT. The next chat got it right ([proof](submission/proof/rovo-chat.md)).
@@ -122,3 +122,30 @@ Each entry: the decision, then why. Newest last.
 
 33. **2026-12-21 — A run with nothing to hand over says "nothing needed a new owner", not "0 things handed over".**
     Why: a leaver who owns nothing others depend on is good news, and the receipt should read that way. A unit test covers the wording.
+
+34. **2026-12-21 — The Done check passes every work item Last Day does not track.**
+    Why: a request type often shares its workflow with other request types, and the check must never block someone else's work. The expression returns true when the work item has no `lastday.handover` property. Proof on production: LVG-16, raised before its type was watched, moved to Done with the check on, while Mitch Davis's tracked request LVG-17 was refused ([proof](submission/proof/production-judge-path.md)).
+
+35. **2026-12-21 — The admin page finds a Done check left by another install ("Broken") and offers Repair and Remove. Stopping watching removes it.**
+    Why: after the demo site switched from the development build to production, every "Mark as done" in LVG failed with "couldn't find validator 'handover-done-check'", even on untracked requests, because the workflow still named the uninstalled environment's check. The page compares the check in the workflow with this install's own rule id. The text tells admins to remove the check before uninstalling.
+
+36. **2026-12-21 — Production replaced the development build on the demo site, and the judge path was walked there by hand, stopping before any run.**
+    Why: judges meet production. Production has no `LD_DEMO_SCOPE`, and on the shared site Ryan Lee is also an approver on another team's request (ITO-9618), so a run would change something we did not create. Screens 5–7 (after a run) therefore stay from the development build, and the captions say so. Filming a run needs the development build installed again (BLOCKERS.md).
+
+37. **2026-12-21 — Confluence page search follows the cursor in `_links.next` and drops duplicates.**
+    Why: found only on production, where Mitch Davis's 377 pages were in scope. Confluence's search ignores `start` and returns the first page again, so each of his first 50 pages was listed twice and the rest were never seen. Checked against the live API: `start=50` returned the same 50 ids, the cursor returned 50 new ones.
+
+38. **2026-12-21 — A list that stopped at its limit keeps the request open after a run, and Run now takes the next ones.**
+    Why: lists stop at 100 pages, filters or dashboards per run so large sites stay fast. Without this, the run would hand over 100 of Mitch's 377 pages, then the Done check would pass while 277 were still his. The panel says so before the run ("Mitch owns more than 100 pages…"); after it, the plan needs attention until a run finds no more. The site-wide project list's limit is not something a second run fixes, so it never blocks. A unit test covers both.
+
+39. **2026-12-21 — A handed-over row hides its reason ("Mitch is the project lead people go to").**
+    Why: after the change, the present tense is wrong. The row shows the result and how it was verified instead.
+
+40. **2026-12-21 — The Rovo starter asks about Mitch Davis, and the code is MIT-licensed.**
+    Why: Mitch is on every Atlassian demo site and owns enough to make the answer interesting there; Ryan Lee's interesting things are our own demo objects. MIT matches the skill's licence, so others can reuse the skill and the code.
+
+41. **2026-12-21 — The film keeps the date-change twist in the middle; the written pitch says it first.**
+    Why: the final review asked for the *when* in the first 45 seconds. The film says and shows it at 0:30–0:42 (the panel's "runs Wed 23 Dec at 5:30 pm New York time"), but HR moving the date stays a twist at 1:35, because told at the start it would not surprise. The README's first line and the Devpost pitch, which judges read without the film, say both at once.
+
+42. **2026-12-21 — No evidence-strength floor for space-admin picks yet, and the linked-team path is still unit-tested only.**
+    Why: both were nice-to-have items in the final review. A floor would change who takes over the LVG space in the film's plan after its screens and proof were taken; every row already shows its evidence, and the admin approves each owner before anything runs. Showing linked teams live needs an Atlassian team linked to LVG2 and the LVG space, which was left for after the deadline. DONE.md lists both.

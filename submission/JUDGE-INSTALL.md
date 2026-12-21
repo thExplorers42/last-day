@@ -28,13 +28,14 @@ Nothing on your site changes until you click **Schedule handover** or **Run now*
    - "Employee offboarding" in the demo data's Human Resources space.
 
    If you have none, create a service project (Jira now calls it a space) from the **HR service management** template. It includes "Offboard an employee".
-3. Click **Add Done check**. The column then says **On**. "Mark as done" is now refused while anything the person owned still has no new owner.
+3. Click **Add Done check**. The column then says **On**. "Mark as done" is now refused while anything the person owned still has no new owner. It only applies to requests Last Day tracks: other work items in the same workflow close as usual.
+4. Before you uninstall Last Day, click **Remove** in that column. Jira keeps an app's check in the workflow after the app is gone, and then refuses those transitions.
 
 The time a handover runs is on the same page: 17:30 in the person's own time zone, by default.
 
 ## 3. Raise a request and read the plan (3 minutes)
-1. Raise the offboarding request for a person on your site, with a last working day a few days ahead. Put the person's full name in the summary (or in the request's employee field).
-   - **On Atlassian's demo data, try Mitch Davis.** He leads 4 projects and owns 6 shared filters.
+1. Raise the offboarding request for a person on your site, with a last working day a few days ahead. Put the person's full name in the summary (or in the request's employee field), and their manager in "Employee's manager".
+   - **On Atlassian's demo data, try Mitch Davis, with Alana Grant as his manager** (as in Assets). He leads 4 projects and a component, owns 6 shared filters and 377 Confluence pages, and 4 requests wait for his approval. Every one of them gets a new owner, so the plan is ready to schedule. Last Day lists his first 100 pages and says so; each run takes the next ones.
    - Alana Grant owns hundreds of things. Last Day stops counting at 100 of each kind and says so.
 2. Open the request. Under its title, click the **Ownership handover** button (Last Day's icon). In the panel's **•••** menu, choose **Show for all work items**, so it opens by itself next time.
 3. Within seconds the panel shows:
@@ -46,7 +47,7 @@ The time a handover runs is on the same page: 17:30 in the person's own time zon
 4. Try **Mark as done** on the request. Jira refuses with Last Day's message, which names what is still open.
 
 ## 4. Hand over (optional: this changes owners on your site)
-1. Click **Schedule handover**. The dialog lists every change and the time, for example "Wed 23 Dec at 5:30 pm New York time". It runs then by itself.
+1. Click **Schedule handover**. The dialog lists every change and the time, for example "Fri 9 Jan at 5:30 pm New York time". It runs then by itself. If the last working day has already passed, it runs within 5 minutes.
    - Change the request's last working day: the schedule follows, and the panel says why.
    - Cancel the request: the schedule is dropped.
 2. Or click **Run now**, for a sudden departure. Last Day checks the person again first, so anything new is included. Then it hands each thing over, verifies it from the new owner's side, and posts a receipt on the request as an internal note.
@@ -78,4 +79,6 @@ The agent answers Jira admins only.
 - **No panel on the request:** Last Day only tracks request types turned on in step 2, and only requests raised after that. Raise a new one.
 - **"Who is leaving?"** No single active person matched the request. Choose the person in the panel.
 - **A row with "Needs a new owner":** nobody had evidence and there is no manager. Use **Change**. Scheduling waits until every thing has an owner.
+- **"More than 100 pages":** each run takes up to 100 pages, filters or dashboards of a kind. The request stays open, and **Run now** takes the next ones.
+- **"Broken" in the Done check column:** a check left by an earlier install of Last Day. Click **Repair** (or **Remove**).
 - **"Only Jira admins…":** the actions and the agent need the Jira admin permission.

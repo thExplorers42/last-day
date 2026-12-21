@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildPlan, mergeScan, counts, doneCheck, groupBySuccessor, stateAfterRun, chooseSuccessor } from '../src/engine/plan.js';
+import { buildPlan, mergeScan, counts, doneCheck, groupBySuccessor, stateAfterRun, chooseSuccessor, moreLine } from '../src/engine/plan.js';
 import { STATUS, STATE } from '../src/engine/model.js';
 
 const RYAN = { accountId: 'ryan', name: 'Ryan Lee', timeZone: 'America/New_York', active: true };
@@ -163,4 +163,21 @@ test('groups by new owner, biggest first, then by name', () => {
   assert.deepEqual(g.map((x) => [x.name, x.items.length]), [['Cassi Owens', 2], ['Kevin Campbell', 2], ['Mitch Davis', 2]]);
   const more = groupBySuccessor([...plan0().items, { ...plan0().items.find((i) => i.kind === 'filter'), id: 'filter:1', objectId: '1' }]);
   assert.equal(more[0].name, 'Mitch Davis');
+});
+
+test('a list that stopped at its limit keeps the request open after the run, until a run finds no more', () => {
+  const p = plan0();
+  const capped = { ...p, stats: { capped: ['page', 'project-lead'], limits: { page: 100, 'project-lead': 1000 } } };
+  assert.equal(moreLine(capped), 'Ryan owns more than 100 pages. Last Day lists the first ones; each run then finds the next ones, and the request stays open until none are left.');
+  assert.equal(doneCheck({ ...capped, state: STATE.ready }).open, 7);
+  const ran = { ...capped, lastRun: { at: '2026-12-23T22:30:00Z' }, items: p.items.map((i) => ({ ...i, status: i.kind === 'automation' ? STATUS.checked : STATUS.done })) };
+  assert.equal(stateAfterRun(ran), STATE.attention);
+  const d = doneCheck({ ...ran, state: STATE.attention });
+  assert.equal(d.open, 1);
+  assert.equal(d.message, 'Ryan owned more than 100 pages, so this run handed over the first ones. Click Run now in the Ownership handover panel to hand over the next ones.');
+  const last = { ...ran, stats: { capped: [] } };
+  assert.equal(stateAfterRun(last), STATE.done);
+  assert.deepEqual([doneCheck({ ...last, state: STATE.done }).open, doneCheck({ ...last, state: STATE.done }).message], [0, '']);
+  // The site-wide project list stopping at 1000 is not something a second run would fix, so it never blocks.
+  assert.equal(stateAfterRun({ ...ran, stats: { capped: ['project-lead'] } }), STATE.done);
 });

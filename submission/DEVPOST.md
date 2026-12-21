@@ -2,10 +2,10 @@
 
 **Project name:** Last Day
 
-**Elevator pitch (under 200 characters):** When someone leaves, what they owned quietly breaks. Last Day hands it over on their last day, checks each change, and keeps the offboarding request open until nothing is left.
+**Elevator pitch (under 200 characters):** Others transfer what a leaver owns. Last Day does it by itself at the end of the actual last day, follows HR's date changes, and proves every change.
 
 **Category:** Apps for Business Teams
-**Bonus prizes:** Best Teamwork Graph integration · Best Agents · Best app with Atlassian MCP
+**Bonus prizes:** Best app with Atlassian MCP · Best Teamwork Graph integration · Best Agents
 
 **Try it out:** installation link `INSTALL-LINK` (production, eligible for Runs on Atlassian) · code `REPO-LINK` · install steps: `submission/JUDGE-INSTALL.md`
 
@@ -13,7 +13,7 @@
 
 **Video:** `VIDEO-LINK`
 
-**Images to upload:** gallery, in this order: `screens/01-plan.png` to `screens/08-admin.png`, then `diagrams/user-flow.png` and `diagrams/architecture.png`. The story below also uses `diagrams/states.png`, `diagrams/run-sequence.png` and three of the screens. The screens are cropped: no other teams' projects, and the admin account's name shows as "the admin".
+**Images to upload:** gallery, in this order: `screens/00-request.png` (the request with the panel open), `screens/01-plan.png` to `screens/08-admin.png`, `screens/11-rovo-mitch.png`, then `diagrams/user-flow.png` and `diagrams/architecture.png`. The story below also uses `diagrams/states.png`, `diagrams/run-sequence.png` and four of the screens. Screens 00–02, 04, 08 and 11 are from the production build; 03, 05–07, 09 and 10 from the development build, because a run on production would change another team's request on the shared demo site (README, Screens). The screens are cropped or painted over: no other teams' projects, and the admin account's name shows as "the admin".
 
 ---
 
@@ -25,9 +25,9 @@ HR raises an "Offboard an employee" request. IT collects the laptop and switches
 - an approval is stuck on someone who has gone;
 - Jira refuses to create work items, because the project's default assignee has left: *"We couldn't create the work item. The default assignee does NOT have ASSIGNABLE permission."*
 
-Admins describe the routine plainly: *"something breaks, team raises a request, we fix that one"* (r/jira, 2026). We measured how normal this is. On Atlassian's own public Jira, **22 of 56 projects**, Jira Cloud and Confluence Cloud among them, still name a deactivated account as project lead. On MongoDB's public Jira, **472 open work items** sit with deactivated accounts.
+Admins describe the routine plainly: *"something breaks, team raises a request, we fix that one"* (r/jira, 2026). We measured how normal this is. On Atlassian's own public Jira, **22 of 56 projects**, Jira Cloud and Confluence Cloud among them, still name a deactivated account as project lead. There it is cosmetic; on a project whose default assignee is the lead, Jira stops creating work items. On MongoDB's public Jira, **472 open work items** sit with deactivated accounts.
 
-Tools to list and transfer what someone owns already exist. What they leave to people is the hard part: **remembering to run them, on the right day, and knowing it worked.** The offboarding request already knows the deadline. So we built the handover into the request itself.
+Tools to list and transfer what someone owns already exist. What they leave to people is the hard part: **remembering to run them, on the right day, and knowing it worked.** The offboarding request already knows the deadline, so we built the handover into the request itself. **Others transfer what a leaver owns; Last Day does it by itself at the end of the actual last day, follows HR's date changes, and proves it.**
 
 ## What it does
 
@@ -73,6 +73,11 @@ Last Day is a Forge app: UI Kit, Forge storage, a Forge queue and triggers. The 
 
 ![The run](diagrams/run-sequence.png)
 
+### MCP
+The same three tools are served with `rovo:mcp`, so an agent outside Atlassian can ask the one question that matters before an account is switched off: is it safe? The job they are built for is an identity provider's deprovisioning step. It calls `check-person` with the person's name and gets `safeToDeactivate: false` with what still belongs to them and who takes each thing over, or `true` once the handover has run and every change was verified. `list-handovers` and `get-handover` serve IT assistants and dashboards. The skill **offboarding-readiness** (MIT) tells any agent how to call them and how to phrase the answer.
+
+We installed the production build on the demo site, switched the tools on in admin, and called all three from a real MCP client through Atlassian's MCP endpoint under their production names. `check-person` for Mitch Davis answered from his offboarding request: `safeToDeactivate: false`, 115 things still his, each with its planned new owner. The `forge logs` lines are in our proof.
+
 ### Teamwork Graph
 The Teamwork Graph decides who takes over when there is evidence for it:
 - `confluencePageContributors` finds who co-edited a page;
@@ -83,7 +88,8 @@ Each row says which source it used. When the graph has nothing, Last Day falls b
 
 ### Agents (Rovo)
 The **Last Day** agent has three read-only actions: check a person, list handovers, get a handover. It answers:
-- "Is it safe to deactivate Ryan Lee?" From his handover: what was handed over, what was verified and what is still open.
+- "Is it safe to deactivate Mitch Davis?" Its first starter, asked on production: "Not yet", with the 115 things still his, who takes them over and the checks a person must still tick.
+- "Is it safe to deactivate Ryan Lee?" After his handover: what was handed over, what was verified and what is still open.
 - "What would break if Alana Grant left today?" A read-only check across the site, before anyone raises a request.
 
 A reusable `rovo:skill`, **offboarding-readiness**, lets any agent run the same check before switching an account off. Only Jira admins get answers.
@@ -92,17 +98,16 @@ A reusable `rovo:skill`, **offboarding-readiness**, lets any agent run the same 
 
 In the real Rovo chat ([transcript](proof/rovo-chat.md)), the answer for Alana Grant began "Not yet: Alana Grant owns at least 195 things other people depend on". First on the list were the 12 projects she leads, 4 of which assign new work items to her by default.
 
-### MCP
-The same three tools are served with `rovo:mcp`, so an agent outside Atlassian can ask one question before deactivating an account: "Is it safe?". That could be an identity provider's deprovisioning job, or an IT assistant. We called them through Atlassian's MCP endpoint from a real MCP client, and the `forge logs` lines are in our proof.
-
 ## Challenges we ran into
 - **Automation flows are invisible to apps.** The Automation API refuses Forge apps. Rather than guess, Last Day says so and links to Jira's Global automation page, where an admin uses Transfer User. A person ticks it off.
 - **Proving a change worked for someone else** without acting as them. We used the products' own permission checks for another user: Jira's bulk permission check and Confluence's content permission check. For components, we read the real assignee back.
 - **Time.** The handover runs at 5:30 pm in the leaver's zone, not the admin's. It follows date changes made hours before, and re-checks just before it runs.
 - **Search lag.** Confluence's owner search can lag behind a change by a minute. The pre-run check catches anything the first scan missed.
-- **A shared demo site.** Seven apps share one site, so the development build refuses to change anything outside our own projects and space. The production manifest strips the development harness.
+- **A shared demo site.** Seven apps share one site, so the development build refuses to change anything outside our own projects and space. The production build has no such limit, so on the shared site we tested it as a judge would but stopped before any run: Ryan Lee is also an approver on another team's request.
+- **A bug only production showed.** Without the development limit, a person with 377 Confluence pages exposed that Confluence's search ignores its offset parameter and pages with a cursor. Each page was counted twice. We fixed it, and a list that stops at its limit now keeps the request open until a run finds no more.
 
 ## Accomplishments we're proud of
+- **Tested the way a judge will meet it.** The production build, installed in place of the development one and walked by hand: setup, a request, the plan, the Done check refusing a tracked request while an untracked one closes as usual, the MCP tools and a Rovo question.
 - **A fresh install runs the whole journey without errors.** Uninstall, install, set up from the admin page, then the golden journey: 2 min 21 s, 12 things handed over and verified, and 0 errors in `forge logs`.
 - Every handover is **verified from the new owner's side**, and the receipt keeps the previous owner of everything.
 - It **removes steps**. HR does nothing new, managers don't get another task, and the admin's job is one review and one click.

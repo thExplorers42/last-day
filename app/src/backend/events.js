@@ -71,8 +71,10 @@ export async function onTick(event, context) {
 /** For the logs: how much the plan leaned on the Teamwork Graph (reads made, owners chosen from its evidence). */
 function graphNote(plan) {
   const reads = (plan.stats && plan.stats.graphCalls) || 0;
-  const owners = (plan.items || []).filter((i) => i.successor && ['contributor', 'linked-team'].includes(i.successor.source)).length;
-  return reads ? `${reads} Teamwork Graph read${reads === 1 ? "" : "s"}, ${owners} new owner${owners === 1 ? '' : 's'} from its evidence, ` : '';
+  const errors = (plan.stats && plan.stats.graphErrors) || 0;
+  // Only evidence the graph itself gave counts: page history alone also makes a "contributor".
+  const owners = (plan.items || []).filter((i) => i.successor && i.successor.graph).length;
+  return reads ? `${reads} Teamwork Graph read${reads === 1 ? '' : 's'}${errors ? ` (${errors} with errors)` : ''}, ${owners} new owner${owners === 1 ? '' : 's'} from its evidence, ` : '';
 }
 
 /** Queue consumer for scans and runs. */

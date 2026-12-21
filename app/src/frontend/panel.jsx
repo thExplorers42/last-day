@@ -44,7 +44,9 @@ function headline(v) {
     case 'done':
       return 'Done. Everything has a new owner, and the request can be closed.';
     case 'needs-attention':
-      return `${plural(c.failed + c.needsOwner, 'thing')} need${c.failed + c.needsOwner === 1 ? 's' : ''} attention.`;
+      return c.failed + c.needsOwner > 0
+        ? `${plural(c.failed + c.needsOwner, 'thing')} need${c.failed + c.needsOwner === 1 ? 's' : ''} attention.`
+        : `More to hand over: the next ${v.moreWords || 'things'}.`;
     case 'canceled':
       return 'The request was canceled or declined, so nothing will run.';
     default:
@@ -74,6 +76,7 @@ function Summary({ v }) {
         {v.record ? ` Assets: ${v.record.objectKey}${v.record.manager ? `, manager ${v.record.manager}` : ''}.` : ''}
         {v.manager ? ` ${first}'s manager: ${v.manager.name} (${v.manager.source === 'assets' ? 'from Assets' : 'on the request'}).` : ' No manager found.'}
       </Muted>
+      {v.more ? <Text>{v.more}</Text> : null}
     </Stack>
   );
 }
@@ -107,7 +110,9 @@ function ItemRow({ item, first, canChange, onChange }) {
           </Inline>
         </Inline>
         <Stack space="space.025">
-          {item.why ? <Muted>{item.why}</Muted> : null}
+          {/* After the handover the "Verified" line says what is true now; the scan-time reason would read as stale. */}
+          {item.why && item.status !== 'done' ? <Muted>{item.why}</Muted> : null}
+          {item.noOwner ? <Muted>{item.noOwner}</Muted> : null}
           {item.successor && item.status !== 'done' ? <Muted>{`Why ${firstName(item.successor.name)}: ${item.successor.reason}`}</Muted> : null}
           {item.result && item.result.text ? <Text size="small">{item.result.text}</Text> : null}
         </Stack>
@@ -195,12 +200,15 @@ function ConfirmModal({ v, mode, onClose, onConfirm }) {
               ? `On ${String(when).replace(/^\w+ /, (d) => d)}, Last Day checks again what ${first} owns, then hands over:`
               : `Last Day checks again what ${first} owns, then hands over now:`}
           </Text>
-          {(v.groups || []).map((g) => (
-            <Text key={g.accountId}>
-              <Strong>{g.name}</Strong>
-              {`: ${g.items.filter((i) => i.status !== 'done').map((i) => i.phrase).join(', ')}`}
-            </Text>
-          ))}
+          {(v.groups || [])
+            .filter((g) => g.items.some((i) => i.status !== 'done'))
+            .map((g) => (
+              <Text key={g.accountId}>
+                <Strong>{g.name}</Strong>
+                {`: ${g.items.filter((i) => i.status !== 'done').map((i) => i.phrase).join(', ')}`}
+              </Text>
+            ))}
+          {v.moreWords && v.lastRun ? <Text>{`The next ${v.moreWords} ${first} still owns, with new owners chosen by the same rules.`}</Text> : null}
           {mode === 'schedule' && v.plannedInPast ? (
             <SectionMessage appearance="warning">
               <Text>The last working day has passed, so it runs within 5 minutes.</Text>
@@ -248,10 +256,11 @@ function Actions({ v, act, onConfirm }) {
       </Button>,
     );
   }
-  if (['scheduled', 'needs-attention', 'handed-over'].includes(v.state) && (c.planned > 0 || c.failed > 0)) {
+  const more = v.state === 'needs-attention' && Boolean(v.moreWords);
+  if (['scheduled', 'needs-attention', 'handed-over'].includes(v.state) && (c.planned > 0 || c.failed > 0 || more)) {
     buttons.push(
       <Button key="r" appearance={v.state === 'needs-attention' ? 'primary' : 'default'} isDisabled={blocked} onClick={() => onConfirm('now')}>
-        {v.state === 'needs-attention' ? 'Try again now' : 'Run now'}
+        {v.state === 'needs-attention' && (c.planned > 0 || c.failed > 0) ? 'Try again now' : 'Run now'}
       </Button>,
     );
   }

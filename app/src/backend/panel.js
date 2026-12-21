@@ -5,7 +5,7 @@ import { readRequest, isJiraAdmin, getUser } from './people.js';
 import { baseUrl } from './api.js';
 import { pushJob } from './jobs.js';
 import * as flow from './flow.js';
-import { counts, doneCheck, groupBySuccessor, itemPhrase } from '../engine/plan.js';
+import { counts, doneCheck, groupBySuccessor, itemPhrase, moreLine, moreWords } from '../engine/plan.js';
 import { formatWhenWithZone, formatDay, zoneLabel, runAtFor } from '../engine/schedule.js';
 import { STATE, STATE_LABEL, STATE_APPEARANCE, STATUS, KINDS, isAuto, isManual } from '../engine/model.js';
 
@@ -20,7 +20,7 @@ function resultFor(r, accountId) {
   return { ...r, text: r.text.split(r.by).join('you') };
 }
 
-function row(i, base, accountId) {
+function row(i, base, accountId, manager = null) {
   return {
     id: i.id,
     kind: i.kind,
@@ -35,7 +35,15 @@ function row(i, base, accountId) {
     isNew: Boolean(i.isNew),
     successor: i.successor ? { accountId: i.successor.accountId, name: i.successor.name, reason: mine(i.successor.reason, i.successor, accountId), source: i.successor.source } : null,
     candidates: (i.candidates || []).slice(0, 3).map((c) => ({ accountId: c.accountId, name: c.name, reason: c.reason })),
+    noOwner: i.successor ? '' : noOwnerWhy(i, manager),
   };
+}
+
+/** Why the usual fallback did not apply: Jira Service Management never lets the person who raised a request approve it. */
+function noOwnerWhy(i, manager) {
+  const excluded = (i.facts && i.facts.excludeIds) || [];
+  if (i.kind === 'approval' && manager && excluded.includes(manager.accountId)) return `${manager.name} raised this request, so cannot approve it.`;
+  return '';
 }
 
 /** "Alex Admin changed…" reads "You changed…" for Alex. */
@@ -75,12 +83,14 @@ export async function view(plan, { admin, accountId = null }) {
   const items = plan.items || [];
   const auto = items.filter((i) => isAuto(i) && i.status !== STATUS.gone);
   v.groups = groupBySuccessor(auto).map((g) => ({ accountId: g.accountId, name: g.name, items: g.items.map((i) => row(i, base, accountId)) }));
-  v.needsOwner = auto.filter((i) => !i.successor).map((i) => row(i, base, accountId));
+  v.needsOwner = auto.filter((i) => !i.successor).map((i) => row(i, base, accountId, plan.manager));
   v.manual = items.filter(isManual).map((i) => row(i, base, accountId));
   v.gone = items.filter((i) => i.status === STATUS.gone).map((i) => row(i, base, accountId));
   v.notes = plan.notes || [];
   v.teams = plan.teams || [];
   v.stats = plan.stats || null;
+  v.more = moreLine(plan);
+  v.moreWords = moreWords(plan);
   v.leaverCandidates = (plan.leaverCandidates || []).map((u) => ({ accountId: u.accountId, name: u.name }));
   if (plan.state === STATE.ready && plan.leaver && plan.request.lastDay) {
     const cfg = await getConfig();

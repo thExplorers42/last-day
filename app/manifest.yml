@@ -56,13 +56,15 @@ modules:
   jira:workflowValidator:
     # Done check: blocks the transition while the handover recorded on the request still has open items.
     # The app keeps the issue property "lastday.handover" current; the expression only reads it.
+    # Work items Last Day does not track have no such property and always pass, so other requests in a
+    # shared workflow close as usual.
     - key: handover-done-check
       name: Last Day handover is complete
-      description: Blocks the transition until everything the leaver owns has a new owner (checked by Last Day).
+      description: Blocks the transition until everything the leaver owns has a new owner (checked by Last Day). Work items Last Day does not track are not affected.
       evaluationContext: app
       expression: >-
         issue.properties['lastday.handover'] == null
-        ? 'Last Day has not checked what this person owns yet. Open the request and check the Ownership handover panel.'
+        ? true
         : (issue.properties['lastday.handover'].open == 0 ? true : issue.properties['lastday.handover'].message)
       errorMessage: The ownership handover on this request is not complete yet.
 
@@ -107,7 +109,7 @@ modules:
       icon: resource:icons;last-day.svg
       prompt: resource:prompts;agent-prompt.md
       conversationStarters:
-        - Is it safe to deactivate Ryan Lee?
+        - Is it safe to deactivate Mitch Davis?
         - What would break if Alana Grant left today?
         - Which handovers are coming up?
       actions:

@@ -9,8 +9,16 @@ import { firstName } from '../engine/plan.js';
 const LIMITS = { projects: 1000, componentProjects: 300, filters: 100, dashboards: 100, pages: 100, pageEvidence: 40, spaces: 300, approvals: 50 };
 
 /** Notes that a list stopped at its limit, so counts read "100 or more" rather than "100". */
-const capped = (ctx, kind) => {
+const capped = (ctx, kind, limit) => {
   ctx.stats.capped = [...new Set([...(ctx.stats.capped || []), kind])];
+  ctx.stats.limits = { ...(ctx.stats.limits || {}), [kind]: limit };
+};
+
+/** Confluence search pages with a cursor in _links.next. Its start parameter is ignored: it returns the first page again. */
+const nextCursor = (r) => {
+  const next = r && r._links && r._links.next;
+  const m = next && /[?&]cursor=([^&]+)/.exec(next);
+  return m ? decodeURIComponent(m[1]) : null;
 };
 
 const human = async (accountId, leaverId) => {
@@ -42,6 +50,10 @@ function graphReader(ctx) {
     try {
       const r = await graph(query, variables, { as: ctx.graphAs });
       ctx.stats.graphCalls += 1;
+      if (r.errors && r.errors.length) {
+        ctx.stats.graphErrors = (ctx.stats.graphErrors || 0) + 1;
+        if (ctx.stats.graphErrors === 1) console.warn(`Teamwork Graph answered with errors: ${JSON.stringify(r.errors[0]).slice(0, 300)}`);
+      }
       return r.data;
     } catch (e) {
       failed = e.message;
@@ -78,7 +90,7 @@ async function linkedTeamCandidates(ctx, ari, containerName) {
     const members = await ctx.tg.teamMembers(t.id);
     for (const m of members) {
       const u = await human(m.accountId, ctx.leaver.accountId);
-      if (u) out.push({ accountId: u.accountId, name: u.name, source: 'linked-team', reason: `In the ${t.displayName} team, linked to ${containerName} (Teamwork Graph)`, team: t.displayName });
+      if (u) out.push({ accountId: u.accountId, name: u.name, source: 'linked-team', graph: true, reason: `In the ${t.displayName} team, linked to ${containerName} (Teamwork Graph)`, team: t.displayName });
     }
   }
   return out;
@@ -108,7 +120,7 @@ async function allProjects(ctx) {
     out.push(...(page.values || []));
     if (page.isLast || !(page.values || []).length) break;
     if (out.length >= LIMITS.projects) {
-      capped(ctx, 'project-lead');
+      capped(ctx, 'project-lead', LIMITS.projects);
       break;
     }
     startAt += page.values.length;
@@ -272,7 +284,7 @@ async function collectFilters(ctx) {
     filters.push(...(page.values || []));
     if (page.isLast || !(page.values || []).length) break;
     if (filters.length >= LIMITS.filters) {
-      capped(ctx, 'filter');
+      capped(ctx, 'filter', LIMITS.filters);
       break;
     }
     startAt += page.values.length;
@@ -330,7 +342,7 @@ async function collectDashboards(ctx) {
     all.push(...(page.values || []));
     if (page.isLast || !(page.values || []).length) break;
     if (all.length >= LIMITS.dashboards) {
-      capped(ctx, 'dashboard');
+      capped(ctx, 'dashboard', LIMITS.dashboards);
       break;
     }
     startAt += page.values.length;
@@ -366,19 +378,26 @@ async function collectPages(ctx) {
   const items = [];
   let personal = 0;
   const found = [];
-  let start = 0;
+  const seen = new Set();
+  let cursor = null;
   const scope = ctx.scoped ? demoScope() : null;
   const spaceFilter = scope && scope.confluence.size ? ` AND space IN (${[...scope.confluence].map((k) => `"${k}"`).join(',')})` : '';
+  const cql = `type = page AND owner = "${L.accountId}"${spaceFilter} ORDER BY lastmodified DESC`;
   for (;;) {
-    const cql = `type = page AND owner = "${L.accountId}"${spaceFilter} ORDER BY lastmodified DESC`;
-    const r = await confluence('GET', route`/wiki/rest/api/search?${qs({ cql, limit: 50, start, expand: 'content.space,content.version' })}`);
-    found.push(...(r.results || []).map((x) => x.content).filter((c) => c && c.id && c.type === 'page'));
-    if (!(r.results || []).length || !(r._links && r._links.next)) break;
+    const r = await confluence('GET', route`/wiki/rest/api/search?${qs({ cql, limit: 50, cursor, expand: 'content.space,content.version' })}`);
+    let added = 0;
+    for (const c of (r.results || []).map((x) => x.content)) {
+      if (!c || !c.id || c.type !== 'page' || seen.has(String(c.id))) continue;
+      seen.add(String(c.id));
+      found.push(c);
+      added += 1;
+    }
+    cursor = nextCursor(r);
+    if (!added || !cursor) break;
     if (found.length >= LIMITS.pages) {
-      capped(ctx, 'page');
+      capped(ctx, 'page', LIMITS.pages);
       break;
     }
-    start += r.results.length;
   }
   for (const p of found) {
     if (!p.space || p.space.type === 'personal') {
@@ -418,6 +437,7 @@ async function collectPages(ctx) {
         accountId: u.accountId,
         name: u.name,
         source: 'contributor',
+        graph: viaGraph,
         edits: n,
         reason: n ? `Edited this page ${n === 1 ? 'once' : `${n} times`}${viaGraph ? ' (Teamwork Graph contributor)' : ''}` : 'Contributed to this page (Teamwork Graph)',
       });

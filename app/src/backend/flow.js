@@ -6,7 +6,7 @@ import { handOver } from './handover.js';
 import { pushJob } from './jobs.js';
 import { isProtected } from './guard.js';
 import { jira, route, baseUrl } from './api.js';
-import { buildPlan, mergeScan, doneCheck, stateAfterRun, counts, firstName } from '../engine/plan.js';
+import { buildPlan, mergeScan, doneCheck, stateAfterRun, counts, firstName, moreLine } from '../engine/plan.js';
 import { runAtFor, formatWhenWithZone, formatDay, isValidTimeZone } from '../engine/schedule.js';
 import { receiptDoc, receiptLine, doneNoteDoc } from '../engine/receipt.js';
 import { STATE, STATUS, isAuto, isManual, plural } from '../engine/model.js';
@@ -325,6 +325,7 @@ export async function runJob({ issueId, trigger, by }) {
     if (plan.runAt) await removeDue(plan.runAt, issueId);
     plan.lastRun = { at, trigger, by: { accountId: approver.accountId, name: approver.name } };
     history(plan, `Handover ran: ${receiptLine(plan)}`);
+    if (moreLine(plan)) history(plan, moreLine(plan));
     try {
       plan.lastRun.commentId = await postReceipt(plan, { at, approvedBy: approver, trigger });
     } catch (e) {

@@ -17,7 +17,7 @@ The film is a real screen recording of the live app on the Codegeist demo site, 
 3. **The insight a viewer repeats:** *The request already knows the deadline.* The last working day is on it, so the handover should run itself that evening, check its own work, and keep the request open until nothing is left. "Don't clean up after people leave. Hand over on their last day."
 4. **What makes it real:**
    - Everything on screen runs live on a real Jira Service Management site: the real Done-check error, a real receipt, and real Teamwork Graph evidence.
-   - One measured number: on Atlassian's own public Jira, 22 of 56 projects still name a deactivated account as project lead. We measured it on 21 Dec 2026; the method is in `research/GHOST-OWNERSHIP.md`.
+   - One measured number: on Atlassian's own public Jira, 22 of 56 projects still name a deactivated account as project lead (cosmetic there; where the lead is also the default assignee, Jira stops creating work items). We measured it on 21 Dec 2026; the method is in `research/GHOST-OWNERSHIP.md`.
 5. **The one example, start to finish:** Ryan's request. It covers:
    - the plan in seconds (14 things, each with a new owner and the reason);
    - one click to schedule;
@@ -28,7 +28,7 @@ The film is a real screen recording of the live app on the Codegeist demo site, 
 6. **How does it end?** The morning after his last day. Ryan's team logs a payments bug, and it lands with Mitch, the new lead, as if nothing happened. Closing line: **"Ryan's last day ended at 5:30. Nothing else did."** Then the name: "Last Day, for Jira Service Management."
 
 ## Choices
-- **Hook:** the lived moment, with the product's world on screen from the first frame (Ryan's request). The twist (HR moves the date and nobody tells IT) lands in the middle third, at about 1:30.
+- **Hook:** the lived moment, with the product's world on screen from the first frame (Ryan's request). The *when* (a handover that runs itself at 5:30 pm on his actual last day) is said and shown by 0:42, in beat 3. The twist (HR moves the date and nobody tells IT) lands in the middle third, at about 1:30, so it still surprises (DECISIONS 41).
 - **Register and music:**
   - Calm and quietly tense at the start, resolving warm.
   - A soft, minimal pulse or piano; it lifts a little at the run and settles at the payoff.
@@ -47,7 +47,7 @@ The film is a real screen recording of the live app on the Codegeist demo site, 
 | # | Time | Beat | Line (spoken) | Picture (real, recorded on purpose) |
 |---|---|---|---|---|
 | 1 | 0:00–0:12 | The moment | "Ryan's last day is Wednesday. HR has raised the request. Laptop back, account off at six." | The request LVG-n "Ryan Lee" in the agent view. Hold on the Last working day field (Wed 23 Dec). The panel button is visible but closed. |
-| 2 | 0:12–0:30 | The failure | "What's not on the request is what Ryan owns that his team depends on. Switch him off, and those things break quietly. Even on Atlassian's own public Jira, 22 of 56 projects are still led by accounts that were switched off." Caption: *"something breaks, team raises a request, we fix that one." (r/jira, 2026)* | Slow scroll over LVG2: the project page with Ryan as lead, the board, and the runbook pages in the LVG space. Optional real frame: a demo-site work item still assigned to "Former user" (for example ITO-9626; read-only). |
+| 2 | 0:12–0:30 | The failure | "What's not on the request is what Ryan owns that his team depends on. Switch him off, and those things break quietly. Even on Atlassian's own public Jira, 22 of 56 projects are still led by accounts that were switched off. Harmless there, but where the lead is the default assignee, Jira stops creating work items." Caption: *"something breaks, team raises a request, we fix that one." (r/jira, 2026)* | Slow scroll over LVG2: the project page with Ryan as lead, the board, and the runbook pages in the LVG space. Optional real frame: a demo-site work item still assigned to "Former user" (for example ITO-9626; read-only). |
 | 3 | 0:30–0:42 | The insight | "But the request already knows the deadline. So the handover should run itself, that evening, and prove it worked." | Open the **Ownership handover** panel. Hold on the first line: "Not scheduled yet. If you schedule it, it runs Wed 23 Dec at 5:30 pm New York time." |
 | 4 | 0:42–1:12 | The plan, in seconds | "In seconds it finds fourteen things: the project that assigns new work to him, the filter behind the team's board, the runbooks, an approval waiting on him, his laptops. Each one gets a new owner, with the reason: Cassi edited this runbook twice, so it's hers. Mitch takes the project." | Scroll the groups: "Mitch Davis takes over…", "Kevin Campbell takes over…", "Cassi Owens takes over…". Pause on "Edited this page 2 times (Teamwork Graph contributor)" and "Resolved 3 of the 4 Card payments work items…". Show "For a person: Automation flows, laptops". |
 | 5 | 1:12–1:25 | One click | "The admin checks it, and schedules it. Nothing changes before then." | **Schedule handover** → the confirm dialog lists the changes and "Wed 23 Dec, 5:30 pm New York time" → confirm → "Runs Wed 23 Dec at 5:30 pm New York time, scheduled by you." |
@@ -60,8 +60,9 @@ The film is a real screen recording of the live app on the Codegeist demo site, 
 
 ## Setup before recording
 
+0. **Install the development build first.** The demo site runs production now, and production must not run Ryan's handover there: it would also change another team's request (ITO-9618), and the reset script needs the development harness. BLOCKERS.md §3 has the steps (Remove the Done check, uninstall, install development, Watch, Add Done check, `mcp-enable`), and how to put production back afterwards. In beat 10, the MCP tool names then end in `_development`.
 1. `python3 scripts/demo_reset.py`. Ryan owns everything again, and there is no open request for him.
-2. Check that BLOCKERS.md 1 (the MCP switch) is done, if you film beat 10. Sign the MCP client in once before filming.
+2. If you film beat 10, check that `apps/tools/mcp-enable "Last Day"` ran after the install in step 0 (an install turns the MCP switch off). Sign the MCP client in once before filming.
 3. In the browser:
    - collapse Jira's left sidebar (the button at the top left), so other apps' projects don't show;
    - crop the account avatar at the top right.

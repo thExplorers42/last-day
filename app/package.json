@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Last Day: finds what a leaver owns in Jira and Confluence and hands it over on their last working day.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "scripts": {
     "test": "node --test \"test/**/*.test.mjs\""
   },

@@ -27,4 +27,6 @@ page          Refunds escalation          → Kevin Campbell   Edited this page 
 
 A fourth page, "Payments on-call handbook", has no other editor, so it follows the space: "Takes over the Payments runbooks (LVG) space". The panel shows each reason as "Why Kevin: …" ([../screens/02-why.png](../screens/02-why.png)).
 
+**Correction (production 2.6.0, 11:54 UTC).** The log line above counted every owner chosen from page-editing evidence, including the space admin, whose reason is worked out from the page evidence rather than read from the graph. From 2.6.0 it counts only owners the graph itself supported, and it logs graph errors. The same plan on production logged *"6 Teamwork Graph reads (3 with errors), 2 new owners from its evidence"*: the two pages above. The errors are a GraphQL null in the graph's contributor lists, and those pages fall back to page history ([production-judge-path.md](production-judge-path.md), section 6).
+
 On the demo site no Atlassian team is linked to LVG2 or the LVG space, so this plan has no linked-team candidates. The unit tests cover that path (`app/test/plan.test.mjs`).

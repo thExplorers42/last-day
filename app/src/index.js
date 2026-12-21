@@ -48,6 +48,7 @@ resolver.define('adminStatus', adminPage(admin.adminStatus));
 resolver.define('setWatched', adminPage(admin.setWatched));
 resolver.define('setRunTime', adminPage(admin.setRunTime));
 resolver.define('addDoneCheck', adminPage(admin.addDoneCheck));
+resolver.define('removeDoneCheck', adminPage(admin.removeDoneCheck));
 
 export const uiResolver = resolver.getDefinitions();
 
