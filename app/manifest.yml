@@ -1,0 +1,96 @@
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+  rovo:
+    tag: lastday
+    description: Finds what a leaver owns in Jira and Confluence and hands it over
+      on their last working day.
+    keywords:
+      - offboarding
+      - handover
+      - ownership
+      - leaver
+      - deactivation
+  id: ari:cloud:ecosystem::app/318cbe77-0726-4a08-bb1a-9c1f1d3f95e8
+
+modules:
+  webtrigger:
+    # Development harness (src/dev/harness.js). It answers 404 unless LD_HARNESS_KEY is set,
+    # which is only ever done in the development environment.
+    - key: dev-harness
+      function: harness
+      urlFormat: v2
+      response:
+        type: dynamic
+  trigger:
+    - key: user-events
+      function: user-event
+      events:
+        - avi:jira:created:user
+        - avi:jira:updated:user
+        - avi:jira:deleted:user
+  function:
+    - key: harness
+      handler: dev/harness.handler
+    - key: user-event
+      handler: dev/harness.onUserEvent
+
+permissions:
+  scopes:
+    read:jira-work:
+      allowImpersonation: true
+    write:jira-work:
+      allowImpersonation: true
+    read:jira-user:
+      allowImpersonation: true
+    manage:jira-project:
+      allowImpersonation: true
+    manage:jira-configuration:
+      allowImpersonation: true
+    read:servicedesk-request:
+      allowImpersonation: true
+    read:cmdb-object:jira:
+      allowImpersonation: true
+    read:cmdb-schema:jira:
+      allowImpersonation: true
+    read:cmdb-type:jira:
+      allowImpersonation: true
+    read:cmdb-attribute:jira:
+      allowImpersonation: true
+    read:page:confluence:
+      allowImpersonation: true
+    write:page:confluence:
+      allowImpersonation: true
+    read:space:confluence:
+      allowImpersonation: true
+    read:space.permission:confluence:
+      allowImpersonation: true
+    write:space.permission:confluence:
+      allowImpersonation: true
+    read:configuration:confluence:
+      allowImpersonation: true
+    read:confluence-user:
+      allowImpersonation: true
+    search:confluence:
+      allowImpersonation: true
+    read:graph:user:atlassian:
+      allowImpersonation: true
+    read:graph:team:atlassian:
+      allowImpersonation: true
+    read:graph:page:confluence:
+      allowImpersonation: true
+    read:graph:space:confluence:
+      allowImpersonation: true
+    read:graph:goal:atlassian:
+      allowImpersonation: true
+    read:graph:project:atlassian:
+      allowImpersonation: true
+    read:graph:issue:jira:
+      allowImpersonation: true
+    storage:app: {}

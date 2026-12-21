@@ -1,0 +1,15 @@
+{
+  "name": "last-day",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Last Day: finds what a leaver owns in Jira and Confluence and hands it over on their last working day.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "test": "node --test \"test/**/*.test.mjs\""
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.1",
+    "@forge/kvs": "^2.1.5",
+    "@forge/resolver": "^2.0.2"
+  }
+}

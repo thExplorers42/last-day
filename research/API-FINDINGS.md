@@ -50,3 +50,29 @@ Snapshot 2026-12-20 23:15–23:20 UTC. Still to do: open-only issue counts (`AND
 
 ## Competing entries (names only so far)
 From `codegeist-context/research/round3/_shared/entries.tsv`: **Baton** (knowledge-risk ranking before last day), **Context Passport** (handover passports for at-risk tickets, Rovo + MCP), **Handover Sentinel** (locks handover until every issue/page has an owner or a waiver), **Loose Ends** (closest: find what breaks, move it, keep the offboarding ticket open). Detailed comparison not done yet.
+
+## Forge spike results (21 Dec 2026, app "Last Day" 318cbe77…, development, demo site)
+
+All calls go through the development harness web trigger (`scripts/harness.sh`). "As app" means `asApp()`. "As X" means offline impersonation, `asUser(accountId)`.
+
+| Capability | Result | Notes |
+|---|---|---|
+| Filter search by owner | ✅ as app | `GET /rest/api/3/filter/search?accountId=…&overrideSharePermissions=true&expand=owner,sharePermissions,subscriptions,favouritedCount,approximateLastUsed`. `sharedUsers.size` (22 on a project-shared filter) and `approximateLastUsed` give impact and usage signals. |
+| Filter owner change | ✅ as app (204) | `PUT /rest/api/3/filter/{id}/owner {accountId}` |
+| Check as the new owner | ✅ | `GET /rest/api/3/filter/{id}` as successor returns `isWritable: true` |
+| Dashboard owner change | ❌ as app; ✅ as a human admin | Bulk edit `changeOwner` as the app answers "Only admin or owner of dashboard can change owner." (the app user has ADMINISTER, not SYSTEM_ADMIN). Basic auth as an admin works. As an impersonated admin it needs `allowImpersonation` on `manage:jira-configuration` (added; waiting for it to propagate). |
+| Project lead change | ✅ as app | `PUT /rest/api/3/project/{key} {leadAccountId}` |
+| Component lead change | ✅ as app | `PUT /rest/api/3/component/{id} {leadAccountId}`. The response's `realAssignee` shows where new work will go. |
+| Project role actor add | ✅ as app | `POST /rest/api/3/project/{key}/role/{id} {user:[…]}` |
+| Successor assignable? | ✅ | `GET /rest/api/3/user/assignable/search?project=KEY&accountId=…` |
+| Confluence page owner change | ✅ as app | v2 `PUT /wiki/api/v2/pages/{id}` with `ownerId` (body and version+1 required; version message "Ownership handover") |
+| Check page as the new owner | ✅ | v2 `GET /pages/{id}/operations` as successor includes `update:page` |
+| Confluence space admin | ✅ as app via space roles | Site is in `ROLES_TRANSITION` mode. `POST /wiki/api/v2/spaces/{id}/role-assignments [{principal:{principalType:USER,principalId}, roleId:<Admin>}]`. v1 `POST /space/{key}/permission` needs "read space" added first. `spaceOwnerId` exists but no API changes it. |
+| Pending JSM approvals: detect | ⚠️ JQL approval functions return nothing | `approval = pendingBy(id)` and `approval = pending()` returned 0 rows even with LVG-1 pending (same as Loose Ends' log). **Works:** `cf[10003] in (id) AND statusCategory != Done` (Approvers field), then confirm with `GET /rest/servicedeskapi/request/{key}/approval`. |
+| Pending JSM approvals: replace approver | ✅ as app | Editing Approvers (`customfield_10003`) during the approval step moves the pending approval to the new person (verified on LVG-1). |
+| Assets | ✅ as app | `POST /jsm/assets/workspace/{ws}/v1/object/aql`. People record PPL-273 (Ryan Lee) gives manager "Mitch Davis" (attr 962) and status. `object HAVING outboundReferences(Key = "PPL-273")` finds laptops IEA-535/536 (Laptops.Owner → People), access policies and a product family. |
+| Teamwork Graph | ✅ teams and members; ❌ Home goals/projects | `atlassianUserInTeams` and `atlassianTeamMembers` work when impersonating the admin. `atlassianUserGoalsAndProjects` returned 0 rows or "Permission checks are temporarily unavailable" for all 9 personas. The operation name must match `company_operation` (operation ≥ 4 characters). |
+| Offline impersonation | ✅ reads; ✅ writes after propagation | `allowImpersonation` flags added after the first deploy took about 10 minutes to start working, even after a reinstall. Until then: `401 IMPERSONATED_USER_UNAUTHORIZED`. |
+| Multi-product install | ✅ | `app.compatibility: {jira: {required: true}, confluence: {required: false}}`. Install Jira, then `forge install -p Confluence`. One installation id. |
+| Web trigger | ✅, but ❌ Runs on Atlassian | `forge eligibility`: "App is using a webtrigger module that can egress data". Strip it from production. |
+| Workflow | LVG "Employee offboarding" (company-managed, global scope) | "Mark as done" is transition 161 (In Progress → Done). A Forge validator can be added through `POST /rest/api/3/workflows/update` with `ruleKey: forge:expression-validator` and `parameters.key = ari:cloud:ecosystem::extension/{appId}/{environmentId}/static/{moduleKey}`. |
