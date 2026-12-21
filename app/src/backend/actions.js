@@ -93,12 +93,12 @@ export const checkPerson = action('check-person', async (input) => {
   return {
     answer: auto.length
       ? `Not yet: ${u.name} owns ${atLeast}${plural(auto.length, 'thing')} other people depend on. Switching the account off now would leave them without an owner.`
-      : `${u.name} owns nothing Last Day can see that other people depend on. Automation rules still need a check by a person.`,
+      : `${u.name} owns nothing Last Day can see that other people depend on. Automation flows still need a check by a person.`,
     person: u.name,
     safeToDeactivate: false,
     owns: byKind,
     things: auto.slice(0, 25).map(thing),
-    notChecked: 'Automation rules (apps cannot see them).',
+    notChecked: 'Automation flows (apps cannot see them). In Jira admin settings > System > Global automation, filter Owned by this person, then use ••• > Transfer User.',
     note: 'Read-only check: nothing was changed. To hand these over, raise an offboarding request; Last Day plans it there.',
     privateItemsLeftAsIs: { filters: scan.stats.privateFilters || 0, dashboards: scan.stats.privateDashboards || 0, personalPages: scan.stats.personalPages || 0 },
   };

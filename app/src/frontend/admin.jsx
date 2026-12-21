@@ -6,6 +6,21 @@ import { call, Loading, ErrorBox, Muted, Card } from './common.jsx';
 
 const ForgeReconciler = ForgeReconcilerModule.default ?? ForgeReconcilerModule;
 
+/** "jira:LVG,LVG2;confluence:LVG" → "the Jira spaces LVG and LVG2 and the Confluence space LVG". */
+function scopeWords(raw) {
+  const list = (keys) => (keys.length > 1 ? `${keys.slice(0, -1).join(', ')} and ${keys[keys.length - 1]}` : keys[0]);
+  const parts = String(raw)
+    .split(';')
+    .map((p) => p.split(':'))
+    .filter(([product, keys]) => product && keys)
+    .map(([product, keys]) => {
+      const k = keys.split(',').map((x) => x.trim()).filter(Boolean);
+      const name = product.trim() === 'confluence' ? 'Confluence' : 'Jira';
+      return `the ${name} space${k.length > 1 ? 's' : ''} ${list(k)}`;
+    });
+  return parts.length ? parts.join(' and ') : String(raw);
+}
+
 const DONE_CHECK = {
   on: { label: 'On', appearance: 'success' },
   missing: { label: 'Not added', appearance: 'moved' },
@@ -19,7 +34,7 @@ function RequestTypes({ s, act, busy }) {
     return {
       key: `${t.projectId}:${t.requestTypeId}`,
       cells: [
-        { key: 'p', content: <Text>{`${t.projectName} (${t.projectKey})`}</Text> },
+        { key: 'p', content: <Text>{t.projectName.includes(`(${t.projectKey})`) ? t.projectName : `${t.projectName} (${t.projectKey})`}</Text> },
         { key: 't', content: <Text>{t.name}</Text> },
         {
           key: 'w',
@@ -158,9 +173,6 @@ function App() {
   return (
     <Stack space="space.300">
       <Stack space="space.100">
-        <Heading as="h2" size="medium">
-          Last Day
-        </Heading>
         <Text>
           Hands over what a leaver owns (project and component leads, shared filters and dashboards, Confluence pages and spaces, pending approvals) at the end of their
           last working day, checks each change, and keeps the offboarding request open until nothing is left.
@@ -172,7 +184,7 @@ function App() {
         <>
           {s.demoScope ? (
             <SectionMessage appearance="warning" title="Demo scope">
-              <Text>{`This development build only touches ${s.demoScope}.`}</Text>
+              <Text>{`This development build only changes things in ${scopeWords(s.demoScope)}. Production builds work on the whole site.`}</Text>
             </SectionMessage>
           ) : null}
           <RequestTypes s={s} act={act} busy={busy} />

@@ -214,7 +214,7 @@ const itemPhrase = (i) => {
     case 'approval':
       return `approval on ${i.title}`;
     case 'automation':
-      return 'automation rules';
+      return 'automation flows';
     case 'hardware':
       return `return of ${i.title}`;
     default:

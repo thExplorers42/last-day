@@ -11,7 +11,7 @@ const items = [
   { id: 'project-lead:10236', kind: 'project-lead', title: 'Payments Platform', url: '/jira/software/projects/LVG2', container: { type: 'project', id: '10236', name: 'Payments Platform' }, candidates: [] },
   { id: 'filter:10300', kind: 'filter', title: 'Payments triage', url: '/issues/?filter=10300', facts: { projectIds: ['10236'] }, candidates: [] },
   { id: 'dashboard:10400', kind: 'dashboard', title: 'Payments health', candidates: [] },
-  { id: 'automation:all', kind: 'automation', title: 'Automation rules', candidates: [] },
+  { id: 'automation:all', kind: 'automation', title: 'Automation flows', candidates: [] },
 ];
 
 const ran = () => {
@@ -35,7 +35,7 @@ test('the receipt names each new owner, links the things and keeps what failed v
   assert.match(all, /Mitch Davis now has 2 things:/);
   assert.match(all, /Project lead of Payments Platform\. Verified: Mitch Davis is the owner/);
   assert.match(all, /Not handed over yet:\nDashboard Payments health\. Jira said: the dashboard was deleted/);
-  assert.match(all, /For a person:\nAutomation rules\. Not ticked yet\./);
+  assert.match(all, /For a person:\nAutomation flows\. Not ticked yet\./);
   const links = JSON.stringify(doc).match(/"href":"[^"]+"/g);
   assert.deepEqual(links, ['"href":"https://example.atlassian.net/jira/software/projects/LVG2"', '"href":"https://example.atlassian.net/issues/?filter=10300"']);
   assert.equal(receiptLine(ran()), '2 handed over, 1 need attention');

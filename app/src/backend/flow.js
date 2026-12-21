@@ -82,7 +82,7 @@ export async function scanJob({ issueId, chosen }) {
 
   if (!id.leaver || isProtected(id.leaver.accountId) || id.leaver.accountType !== 'atlassian') {
     const why = id.leaver && isProtected(id.leaver.accountId) ? ['This account is protected on the demo site.'] : [];
-    plan = { ...plan, state: STATE.unknownPerson, leaver: null, manager: id.manager, leaverCandidates: id.candidates || [], notes: [...why, ...id.notes], items: [] };
+    plan = { ...plan, state: STATE.unknownPerson, progress: null, leaver: null, manager: id.manager, leaverCandidates: id.candidates || [], notes: [...why, ...id.notes], items: [] };
     history(plan, 'Could not tell who is leaving');
     return persist(plan);
   }
@@ -108,6 +108,7 @@ export async function scanJob({ issueId, chosen }) {
   plan.teams = scan.teams || [];
   plan.notes = [...(id.notes || []), ...(scan.notes || [])];
   plan.stats = scan.stats;
+  plan.progress = null;
   return persist(plan);
 }
 
@@ -270,12 +271,17 @@ export async function runJob({ issueId, trigger, by }) {
     if (!approver || !(await isJiraAdmin(approver.accountId))) {
       if (plan.runAt) await removeDue(plan.runAt, issueId);
       plan.state = STATE.attention;
+      plan.progress = null;
       history(plan, `Not run: ${approver ? approver.name : 'the person who scheduled it'} is no longer a Jira admin. A Jira admin must schedule it again.`);
       return persist(plan);
     }
     const req = await readRequest(issueId);
-    if (isClosedWithoutDoing(req.status, req.resolution)) return statusChanged(issueId, req.status, req.resolution);
-    if (trigger === 'scheduled' && req.lastDay && req.lastDay !== plan.request.lastDay) return lastDayChanged(issueId, req.lastDay, null);
+    const closed = isClosedWithoutDoing(req.status, req.resolution);
+    const moved = trigger === 'scheduled' && req.lastDay && req.lastDay !== plan.request.lastDay;
+    if (closed || moved) {
+      if (plan.progress) await savePlan({ ...plan, progress: null });
+      return closed ? statusChanged(issueId, req.status, req.resolution) : lastDayChanged(issueId, req.lastDay, null);
+    }
 
     plan.state = STATE.running;
     plan.progress = `Checking again what ${firstName(plan.leaver.name)} owns`;

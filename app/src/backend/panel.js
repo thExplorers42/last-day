@@ -5,7 +5,7 @@ import { readRequest, isJiraAdmin, getUser } from './people.js';
 import { baseUrl } from './api.js';
 import { pushJob } from './jobs.js';
 import * as flow from './flow.js';
-import { counts, doneCheck, groupBySuccessor } from '../engine/plan.js';
+import { counts, doneCheck, groupBySuccessor, itemPhrase } from '../engine/plan.js';
 import { formatWhenWithZone, formatDay, zoneLabel, runAtFor } from '../engine/schedule.js';
 import { STATE, STATE_LABEL, STATE_APPEARANCE, STATUS, KINDS, isAuto, isManual } from '../engine/model.js';
 
@@ -26,6 +26,7 @@ function row(i, base, accountId) {
     kind: i.kind,
     kindLabel: KINDS[i.kind] ? KINDS[i.kind].label : i.kind,
     title: i.title,
+    phrase: itemPhrase(i),
     url: abs(base, i.url),
     container: i.container ? { name: i.container.name, key: i.container.key, type: i.container.type } : null,
     why: i.why || '',
@@ -141,13 +142,13 @@ export async function recheck({ issueId, accountId }) {
   await requireAdmin(accountId);
   const plan = await getPlan(issueId);
   if (plan && plan.state === STATE.running) throw new Error('A handover is running. Wait for it to finish.');
-  await pushJob({ type: 'scan', issueId: String(issueId) });
+  // Save the progress note before queueing, so the scan's own save always comes last.
   if (plan) {
     plan.progress = 'Checking again…';
     await savePlan(plan);
-    return view(plan, { admin: true, accountId });
   }
-  return null;
+  await pushJob({ type: 'scan', issueId: String(issueId) });
+  return plan ? view(plan, { admin: true, accountId }) : null;
 }
 
 export async function changeOwner({ issueId, accountId, payload }) {

@@ -14,7 +14,7 @@ const filter = { id: 'filter:10300', kind: 'filter', title: 'Payments triage', f
 const space = { id: 'space-admin:4358147', kind: 'space-admin', title: 'Payments runbooks', container: { type: 'space', id: '4358147', name: 'Payments runbooks' }, candidates: [{ ...KEVIN, source: 'linked-team', reason: 'In the Payments team, which is linked to this space' }] };
 const page = { id: 'page:1', kind: 'page', title: 'Card payments runbook', container: { type: 'space', id: '4358147', name: 'Payments runbooks' }, candidates: [{ ...CASSI, source: 'contributor', reason: 'Edited this page 4 times' }] };
 const page2 = { id: 'page:2', kind: 'page', title: 'Refunds escalation', container: { type: 'space', id: '4358147', name: 'Payments runbooks' }, candidates: [] };
-const automation = { id: 'automation:all', kind: 'automation', title: 'Automation rules', candidates: [] };
+const automation = { id: 'automation:all', kind: 'automation', title: 'Automation flows', candidates: [] };
 
 const plan0 = () =>
   buildPlan({
@@ -100,10 +100,10 @@ test('the Done check stays closed until everything is handed over and ticked', (
   const p = { ...plan0(), state: STATE.scheduled, runAt: '2026-12-23T22:30:00.000Z', runTimeZone: 'America/New_York' };
   const d = doneCheck(p);
   assert.equal(d.open, 7);
-  assert.match(d.message, /^Ryan Lee's handover has not run yet: 6 things still belong to Ryan \(project lead of Payments Platform, component Card payments, filter Payments triage and 3 more\)\. It runs Wed 23 Dec at 5:30 pm New York time\. Still to tick: automation rules\.$/);
+  assert.match(d.message, /^Ryan Lee's handover has not run yet: 6 things still belong to Ryan \(project lead of Payments Platform, component Card payments, filter Payments triage and 3 more\)\. It runs Wed 23 Dec at 5:30 pm New York time\. Still to tick: automation flows\.$/);
   const after = { ...p, items: p.items.map((i) => (i.kind === 'automation' ? i : { ...i, status: STATUS.done })) };
   assert.equal(stateAfterRun(after), STATE.handedOver);
-  assert.equal(doneCheck({ ...after, state: STATE.handedOver }).message, 'Still to tick: automation rules.');
+  assert.equal(doneCheck({ ...after, state: STATE.handedOver }).message, 'Still to tick: automation flows.');
   const ticked = { ...after, items: after.items.map((i) => ({ ...i, status: i.kind === 'automation' ? STATUS.checked : i.status })) };
   assert.equal(stateAfterRun(ticked), STATE.done);
   assert.deepEqual([doneCheck({ ...ticked, state: STATE.done }).open, doneCheck({ ...ticked, state: STATE.done }).message], [0, '']);

@@ -17,6 +17,13 @@ const STATUS = {
 
 const BUSY = new Set(['preparing', 'running']);
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** "21 Dec, 07:28 UTC" (the panel cannot know the viewer's zone, so it says UTC). */
+const stamp = (iso) => {
+  const d = new Date(iso);
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}, ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')} UTC`;
+};
+
 /** One sentence under the lozenge: what is happening and when. */
 function headline(v) {
   const name = v.leaver ? v.leaver.name : 'this person';
@@ -92,9 +99,11 @@ function ItemRow({ item, first, canChange, onChange }) {
             ) : null}
           </Inline>
         </Inline>
-        {item.why ? <Muted>{item.why}</Muted> : null}
-        {item.successor && item.status !== 'done' ? <Muted>{`Why ${firstName(item.successor.name)}: ${item.successor.reason}`}</Muted> : null}
-        {item.result && item.result.text ? <Text size="small">{item.result.text}</Text> : null}
+        <Stack space="space.025">
+          {item.why ? <Muted>{item.why}</Muted> : null}
+          {item.successor && item.status !== 'done' ? <Muted>{`Why ${firstName(item.successor.name)}: ${item.successor.reason}`}</Muted> : null}
+          {item.result && item.result.text ? <Text size="small">{item.result.text}</Text> : null}
+        </Stack>
       </Stack>
     </Box>
   );
@@ -102,6 +111,7 @@ function ItemRow({ item, first, canChange, onChange }) {
 
 function ChangeOwnerModal({ item, onClose, onSave }) {
   const [pick, setPick] = useState(null);
+  const others = (item.candidates || []).filter((c) => !item.successor || c.accountId !== item.successor.accountId);
   const [saving, setSaving] = useState(false);
   const save = async (accountId) => {
     setSaving(true);
@@ -120,12 +130,19 @@ function ChangeOwnerModal({ item, onClose, onSave }) {
       <ModalBody>
         <Stack space="space.200">
           {item.why ? <Text>{item.why}</Text> : null}
-          {item.candidates && item.candidates.length ? (
+          {item.successor ? (
+            <Text>
+              {'Now: '}
+              <Strong>{item.successor.name}</Strong>
+              {` (${item.successor.reason})`}
+            </Text>
+          ) : null}
+          {others.length ? (
             <Stack space="space.100">
               <Text>
-                <Strong>Suggested from evidence</Strong>
+                <Strong>Others the evidence points to</Strong>
               </Text>
-              {item.candidates.map((c) => (
+              {others.map((c) => (
                 <Inline key={c.accountId} space="space.100" alignBlock="center" spread="space-between">
                   <Stack space="space.0">
                     <Text>{c.name}</Text>
@@ -138,7 +155,7 @@ function ChangeOwnerModal({ item, onClose, onSave }) {
               ))}
             </Stack>
           ) : null}
-          <UserPicker label="Or choose anyone" name="new-owner" onChange={(u) => setPick(u ? u.id : null)} />
+          <UserPicker label={others.length || item.successor ? 'Or choose anyone' : 'Choose the new owner'} name="new-owner" onChange={(u) => setPick(u ? u.id : null)} />
         </Stack>
       </ModalBody>
       <ModalFooter>
@@ -174,7 +191,7 @@ function ConfirmModal({ v, mode, onClose, onConfirm }) {
           {(v.groups || []).map((g) => (
             <Text key={g.accountId}>
               <Strong>{g.name}</Strong>
-              {`: ${g.items.filter((i) => i.status !== 'done').map((i) => `${i.kindLabel.toLowerCase()} ${i.title}`).join(', ')}`}
+              {`: ${g.items.filter((i) => i.status !== 'done').map((i) => i.phrase).join(', ')}`}
             </Text>
           ))}
           {mode === 'schedule' && v.plannedInPast ? (
@@ -248,7 +265,9 @@ function Actions({ v, act, onConfirm }) {
   if (!buttons.length) return null;
   return (
     <Stack space="space.100">
-      <ButtonGroup>{buttons}</ButtonGroup>
+      <Inline space="space.100" shouldWrap>
+        {buttons}
+      </Inline>
       {blocked ? <Muted>{`Choose a new owner for ${plural(c.needsOwner, 'thing')} before scheduling.`}</Muted> : null}
     </Stack>
   );
@@ -274,7 +293,7 @@ function Manual({ v, act }) {
               <Muted>{i.why}</Muted>
               {i.url ? (
                 <Link href={i.url} openNewTab>
-                  {i.kind === 'automation' ? 'Open Automation in Jira settings' : 'Open in Assets'}
+                  {i.kind === 'automation' ? 'Open Global automation' : 'Open in Assets'}
                 </Link>
               ) : null}
               {i.result && i.result.text ? <Muted>{i.result.text}</Muted> : null}
@@ -370,7 +389,7 @@ function AdminView({ v, act, setChanging, setConfirming }) {
             <Strong>History</Strong>
           </Text>
           {v.history.map((h, n) => (
-            <Muted key={`${h.at}-${n}`}>{`${new Date(h.at).toISOString().slice(0, 16).replace('T', ' ')} UTC · ${h.text}`}</Muted>
+            <Muted key={`${h.at}-${n}`}>{`${stamp(h.at)} · ${h.text}`}</Muted>
           ))}
         </Stack>
       ) : null}

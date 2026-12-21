@@ -15,7 +15,7 @@ export const KINDS = {
   'project-admin': { label: 'Only project admin', auto: true, order: 6 },
   'space-admin': { label: 'Only space admin', auto: true, order: 7 },
   page: { label: 'Page', auto: true, order: 8 },
-  automation: { label: 'Automation rules', manual: true, order: 9 },
+  automation: { label: 'Automation flows', manual: true, order: 9 },
   hardware: { label: 'Hardware to return', manual: true, order: 10 },
 };
 

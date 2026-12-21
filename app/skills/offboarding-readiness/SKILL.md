@@ -26,6 +26,6 @@ everything over at the end of their last working day. These tools only read: not
 - First line: "Yes" only when `safeToDeactivate` is true. Otherwise "Not yet", with the number of things still open.
 - Then the things, grouped by new owner (from `handedOver` and `planned`) or by type (from `owns`), each with why it
   matters.
-- Always end with what a person must still do: automation rules (apps cannot see them; Jira settings > System >
-  Automation > Transfer user) and hardware to return (from Assets).
+- Always end with what a person must still do: automation flows (apps cannot see them; Jira admin settings > System >
+  Global automation, filter Owned by the person, then ••• > Transfer User) and hardware to return (from Assets).
 - Never invent owners, dates or counts. Never claim something was changed: these tools cannot change anything.
