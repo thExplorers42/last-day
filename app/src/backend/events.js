@@ -68,6 +68,13 @@ export async function onTick(event, context) {
   console.log(`scheduler: ${n} handover${n === 1 ? '' : 's'} due`);
 }
 
+/** For the logs: how much the plan leaned on the Teamwork Graph (reads made, owners chosen from its evidence). */
+function graphNote(plan) {
+  const reads = (plan.stats && plan.stats.graphCalls) || 0;
+  const owners = (plan.items || []).filter((i) => i.successor && ['contributor', 'linked-team'].includes(i.successor.source)).length;
+  return reads ? `${reads} Teamwork Graph read${reads === 1 ? "" : "s"}, ${owners} new owner${owners === 1 ? '' : 's'} from its evidence, ` : '';
+}
+
 /** Queue consumer for scans and runs. */
 export async function onJob(event, context) {
   const job = (event && event.body) || event || {};
@@ -76,7 +83,7 @@ export async function onJob(event, context) {
   try {
     if (job.type === 'scan') {
       const plan = await scanJob(job);
-      console.log(`scan ${job.issueId}: ${plan.state}, ${(plan.items || []).length} items, ${Date.now() - t0} ms`);
+      console.log(`scan ${job.issueId}: ${plan.state}, ${(plan.items || []).length} items, ${graphNote(plan)}${Date.now() - t0} ms`);
     } else if (job.type === 'run') {
       const plan = await runJob(job);
       console.log(`run ${job.issueId} (${job.trigger}): ${plan ? plan.state : 'skipped'}, ${Date.now() - t0} ms`);

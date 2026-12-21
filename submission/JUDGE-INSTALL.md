@@ -24,10 +24,10 @@ Nothing on your site changes until you click **Schedule handover** or **Run now*
 ## 2. Turn it on (1 minute)
 1. In Jira, go to **Settings (gear) > Apps**. In the left menu under **Apps**, choose **Last Day**.
 2. Under **Offboarding requests**, turn on **Watch** for your offboarding request type. Examples:
-   - "Offboard an employee" in a service space made from Atlassian's HR template;
+   - "Offboard an employee" in a service project made from Atlassian's HR template;
    - "Employee offboarding" in the demo data's Human Resources space.
 
-   If you have none, create a service space from the **HR service management** template. It includes "Offboard an employee".
+   If you have none, create a service project (Jira now calls it a space) from the **HR service management** template. It includes "Offboard an employee".
 3. Click **Add Done check**. The column then says **On**. "Mark as done" is now refused while anything the person owned still has no new owner.
 
 The time a handover runs is on the same page: 17:30 in the person's own time zone, by default.

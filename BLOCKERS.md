@@ -17,7 +17,7 @@ The fresh-install test (21 Dec, 08:43 UTC) uninstalled and reinstalled Last Day,
 3. Copy the installation link for the **production** environment.
 4. Paste it in `submission/DEVPOST.md` and `submission/JUDGE-INSTALL.md` (search for `INSTALL-LINK`).
 
-Production 2.0.0 is deployed. Before sharing the link, `scripts/deploy_prod.sh` deploys the latest code (DONE.md says which version matches development).
+Production is deployed with the latest code (DONE.md gives the version and the eligibility check). Redeploy with `scripts/deploy_prod.sh` only if the code changes again.
 
 ## 3. The demo film (coordinator, per FINISH-PLAN)
 - The script and shot list are in `submission/DEMO-SCRIPT.md`.
@@ -30,11 +30,8 @@ Production 2.0.0 is deployed. Before sharing the link, `scripts/deploy_prod.sh` 
   The panel itself says "you" to the person viewing it.
 - **Panel:** on the demo site the panel already opens by itself on tracked requests ("Show for all work items" is set).
 
-## 4. A Rovo chat with the Last Day agent (proof for the Agents bonus)
-I will try this in the shared browser myself. If Rovo asks for consent or a sign-in, it needs a person:
-1. Open Rovo chat (Ask Rovo) → Agents → **Last Day**.
-2. Ask "What would break if Alana Grant left today?" (read-only), then "Which handovers are coming up?".
-3. Save `forge logs -e development --since 15m` lines that show `action check-person: ok` into `submission/proof/rovo-chat.md`.
+## 4. ~~A Rovo chat with the Last Day agent~~ (done, 09:38–09:45 UTC)
+Done in the shared browser, with no consent prompt: three questions to the Last Day agent, with the `forge logs` lines. See `submission/proof/rovo-chat.md` and `submission/screens/09-rovo-ryan.png` and `10-rovo-alana.png`. Nothing left for a person.
 
 ## 5. Devpost (user)
 The text is in `submission/DEVPOST.md`, with the diagrams as PNGs in `submission/diagrams/`. Add the teammate, the video link and the installation link.

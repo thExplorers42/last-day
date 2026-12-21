@@ -110,3 +110,6 @@ Each entry: the decision, then why. Newest last.
 
 29. **2026-12-21 — Reinstalling the app turns its MCP switch off.**
     Seen in the fresh-install test: after uninstall and install, the MCP endpoint refused the tools until a site admin enabled "Expose tools to MCP-compatible apps" again. JUDGE-INSTALL.md lists that step. Uninstalling also leaves the Done check in the workflow, so a reinstall shows it as already on.
+
+30. **2026-12-21 — The agent's data says who ticked each check for a person; the person leaving never does them.**
+    Found in the real Rovo chat: with only "Automation flows: ticked", the agent wrote "Completed by Ryan Lee". The actions now return `checksForAPerson` lines such as "Return LAP-08-APP-8889 (laptop): ticked in the panel by NAME", and the agent's instructions say these checks are done by a Jira admin or IT. The next chat got it right ([proof](submission/proof/rovo-chat.md)).

@@ -32,7 +32,7 @@ Last Day works on a customer's own Jira, Jira Service Management, Confluence and
 
 The shared Forge demo site comes with Atlassian's demo data. Last Day reads it as a real customer site would:
 
-- **Assets.** The "People" object type (134 records) with each person's manager, team and department, and "Laptops" (34) whose Owner points at a People record. The demo leaver's record (Ryan Lee, PPL-273) names his manager (Mitch Davis) and two laptops (IEA-535, IEA-536). Last Day uses these to suggest the manager and to answer the request form's question "What software or hardware does the employee have?".
+- **Assets.** The "People" object type (134 records) with each person's manager, team and department, and "Laptops" (34) whose Owner points at a People record. The demo leaver's record (Ryan Lee, PPL-273) names his manager (Mitch Davis) and two laptops (Assets objects IEA-535 and IEA-536, named LAP-08-APP-8889 and LAP-09-APP-2813). Last Day uses these to suggest the manager and to answer the request form's question "What software or hardware does the employee have?".
 - **People and teams.** Demo personas and their Atlassian teams, read through the Teamwork Graph.
 - **Read-only scans of demo personas.** For example, Alana Grant owns 17 filters and 6 of the 9 dashboards and leads 12 projects and 62 components (`scripts/census.py`, `research/raw/census.json`). Last Day can scan anyone on the site without changing anything, which is how a judge can try it on their own demo site.
 
@@ -48,7 +48,7 @@ So that a full handover can run without touching anyone else's work, the setup s
 | Jira project **LVG2** "Payments Platform (LVG2)" | Ryan Lee as project lead and default assignee, the only project admin, and lead of the "Card payments" component; shared filters, a board and a dashboard that Ryan owns; a request waiting for Ryan's approval. | Project and component descriptions say "Synthetic demo data created by Last Day's setup script". |
 | Confluence space **LVG** "Payments runbooks (LVG)" | Runbook pages owned by Ryan, some co-edited by Cassi Owens; Ryan as the only space admin. | The space description says the same. |
 
-Object names stay natural ("Payments triage", "Card payments runbook") so the screens read like a real site; the labels sit on the containers and in this file (DECISIONS 13). The objects are created as Ryan through Forge offline user impersonation, which only the development build can do (DECISIONS 8, 9). `scripts/demo-setup.sh` creates them and `scripts/demo-reset.sh` puts them back to the starting state.
+Object names stay natural ("Payments triage", "Card payments runbook") so the screens read like a real site; the labels sit on the containers and in this file (DECISIONS 13). The objects are created as Ryan through Forge offline user impersonation, which only the development build can do (DECISIONS 8, 9). `scripts/demo_setup.py` creates them and `scripts/demo_reset.py` puts them back to the starting state.
 
 ## What the product itself reads and writes
 

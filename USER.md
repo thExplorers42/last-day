@@ -55,18 +55,20 @@ What nobody does well (`research/COMPETITION.md` §4) is the **timing and the pe
 
 ## The shift Last Day makes (who does the work, and when)
 
+Updated on 21 Dec after the build. Three rows changed from the first plan: who decides, the leaver's part, and unannounced departures (DECISIONS 10 and 11, README "Limits").
+
 | | Today | With Last Day |
 |---|---|---|
 | **When the work starts** | After something breaks | When HR files the request |
 | **Who finds what they own** | The admin, by hand, if at all | The app, in seconds, from the request |
-| **Who decides who takes over** | The admin, guessing | The app suggests from evidence (manager, teammates, co-editors). The manager confirms only the items with weak evidence. |
-| **Who does the things only the leaver can do** | Nobody, then it's too late | The leaver, from a short list, during their notice period |
+| **Who decides who takes over** | The admin, guessing | The app suggests from evidence (Teamwork Graph co-editors and linked teams, recent work, other admins), with the manager as the default. Each row says why, and the admin who approves can change any of them. |
+| **Who does the things only the leaver can do** | Nobody, then it's too late | Nobody has to: the leaver is never asked, because some departures are terminations. The new owner subscribes to a filter's e-mails again (said on the filter's row), and an admin moves automation flows with Jira's Transfer User and ticks it. |
 | **When the handover happens** | Whenever someone gets to it | At the end of the last working day in the leaver's time zone. It follows the HR date and re-checks first. |
 | **How we know it worked** | Someone complains later | Each change is checked from the new owner's side, and the request can't close until nothing is left |
-| **Unannounced departures** | Found when something breaks | Detected within the hour, and a request is opened automatically |
+| **Unannounced departures** | Found when something breaks | Not built yet. Testing it would mean deactivating real accounts on the shared demo site. |
 
 The admin's part shrinks to the exceptions the platform doesn't allow an app to do. Today that means automation rules: Last Day links straight to Atlassian's Transfer user screen and records who confirmed it.
 
 ## Golden moment (for the demo)
 
-On the morning of Ryan's last day, HR moves his last working day back by a day. Nobody tells IT. Last Day moves the handover with it. That evening it re-checks Ryan's things and finds the dashboard he made yesterday. It hands everything to the people his manager agreed, checks each change from the new owner's side, and posts a receipt on the request. The request closes. The next morning his team's board, filters and runbooks just work.
+On the morning of Ryan's last day, HR moves his last working day back by a day. Nobody tells IT. Last Day moves the handover with it. That evening it re-checks Ryan's things and finds the dashboard he made yesterday. It hands everything to the people the plan named and the admin approved, checks each change from the new owner's side, and posts a receipt on the request. The request closes. The next morning his team's board, filters and runbooks just work.

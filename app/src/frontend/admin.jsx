@@ -6,7 +6,7 @@ import { call, Loading, ErrorBox, Muted, Card } from './common.jsx';
 
 const ForgeReconciler = ForgeReconcilerModule.default ?? ForgeReconcilerModule;
 
-/** "jira:LVG,LVG2;confluence:LVG" → "the Jira spaces LVG and LVG2 and the Confluence space LVG". */
+/** "jira:LVG,LVG2;confluence:LVG" → "the Jira projects LVG and LVG2 and the Confluence space LVG". */
 function scopeWords(raw) {
   const list = (keys) => (keys.length > 1 ? `${keys.slice(0, -1).join(', ')} and ${keys[keys.length - 1]}` : keys[0]);
   const parts = String(raw)
@@ -15,8 +15,9 @@ function scopeWords(raw) {
     .filter(([product, keys]) => product && keys)
     .map(([product, keys]) => {
       const k = keys.split(',').map((x) => x.trim()).filter(Boolean);
-      const name = product.trim() === 'confluence' ? 'Confluence' : 'Jira';
-      return `the ${name} space${k.length > 1 ? 's' : ''} ${list(k)}`;
+      // In Last Day "space" always means a Confluence space; Jira has projects (DECISIONS 18).
+      const what = product.trim() === 'confluence' ? 'Confluence space' : 'Jira project';
+      return `the ${what}${k.length > 1 ? 's' : ''} ${list(k)}`;
     });
   return parts.length ? parts.join(' and ') : String(raw);
 }
@@ -78,14 +79,14 @@ function RequestTypes({ s, act, busy }) {
         <DynamicTable
           head={{
             cells: [
-              { key: 'p', content: 'Service space' },
+              { key: 'p', content: 'Service project' },
               { key: 't', content: 'Request type' },
               { key: 'w', content: 'Watch' },
               { key: 'd', content: 'Done check' },
             ],
           }}
           rows={rows}
-          emptyView="No offboarding request types found. Add an “Offboard an employee” request type to an HR service space."
+          emptyView="No offboarding request types found. Add an “Offboard an employee” request type to an HR service project."
         />
         <Muted>
           The Done check stops the request being marked Done while anything the person owned still has no new owner. Last Day adds it to the request type's workflow, on the

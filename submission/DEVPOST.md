@@ -13,7 +13,7 @@
 
 **Video:** `VIDEO-LINK`
 
-**Images to upload:** `diagrams/user-flow.png`, `diagrams/architecture.png`, `diagrams/states.png`, `diagrams/run-sequence.png`, and the screenshots in `screens/` (they are cropped, with no account names).
+**Images to upload:** gallery, in this order: `screens/01-plan.png` to `screens/08-admin.png`, then `diagrams/user-flow.png` and `diagrams/architecture.png`. The story below also uses `diagrams/states.png`, `diagrams/run-sequence.png` and three of the screens. The screens are cropped: no other teams' projects, and the admin account's name shows as "the admin".
 
 ---
 
@@ -43,10 +43,16 @@ Tools to list and transfer what someone owns already exist. What they leave to p
    - their laptops in Assets.
 
    Each thing gets a new owner and the evidence for that choice: "Edited this page 2 times (Teamwork Graph contributor)", "Resolved 3 of the 4 Card payments work items", "Ryan's manager (on the request)".
+
+   ![The plan on the request, ready to schedule](screens/01-plan.png)
 3. **One click.** A Jira admin reviews it and clicks **Schedule handover**. It runs at 5:30 pm on the last working day, in the person's own time zone.
 4. **It can't close early.** Last Day adds a Done check to the workflow. "Mark as done" is refused with a message that names what is left.
+
+   ![Jira refuses Mark as done and says what is left](screens/04-done-refused.png)
 5. **It follows HR.** If the last day moves, the schedule moves. If the request is canceled, the schedule is dropped.
 6. **The run.** It checks the person again, so a dashboard made during the notice period is included. It hands each thing over, and verifies it from the new owner's side: read-back, Jira's and Confluence's own permission checks, the component's real assignee, the approval's approvers. Then it posts a receipt on the request.
+
+   ![The receipt on the request](screens/06-receipt.png)
 7. **Done, honestly.** Things an app cannot do (automation flows and laptops) are left to a person as ticks. The last tick posts a closing note, and the request can close.
 8. **Agents.** "Is it safe to switch off Ryan Lee?" works in Rovo chat and over MCP, from the same plans.
 
@@ -81,6 +87,10 @@ The **Last Day** agent has three read-only actions: check a person, list handove
 - "What would break if Alana Grant left today?" A read-only check across the site, before anyone raises a request.
 
 A reusable `rovo:skill`, **offboarding-readiness**, lets any agent run the same check before switching an account off. Only Jira admins get answers.
+
+![Rovo chat with the Last Day agent](screens/09-rovo-ryan.png)
+
+In the real Rovo chat ([transcript](proof/rovo-chat.md)), Alana Grant's answer was "Not yet: Alana Grant owns at least 195 things other people depend on", led by 12 projects whose new work would still go to her.
 
 ### MCP
 The same three tools are served with `rovo:mcp`, so an agent outside Atlassian can ask one question before deactivating an account: "Is it safe?". That could be an identity provider's deprovisioning job, or an IT assistant. We called them through Atlassian's MCP endpoint from a real MCP client, and the `forge logs` lines are in our proof.

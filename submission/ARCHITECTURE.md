@@ -22,7 +22,7 @@ Mermaid sources: `diagrams/*.mmd`. Each was rendered with mermaid-cli 11 into th
 
 | Folder | What is in it |
 |---|---|
-| `app/src/engine/` | Pure functions, unit-tested (21 tests): evidence ranking and plan building (`plan.js`), merging a new scan into an approved plan, the run time in the leaver's zone (`schedule.js`), and the receipt and closing note (`receipt.js`). |
+| `app/src/engine/` | Pure functions, unit-tested (24 tests): evidence ranking and plan building (`plan.js`), merging a new scan into a plan (owners stay fixed once approved), the run time in the leaver's zone (`schedule.js`), and the receipt and closing note (`receipt.js`). |
 | `app/src/backend/scan.js` | Finds what a person owns: projects, components, roles, filters and boards, dashboards, approvals, Confluence pages and space roles, Assets records, and Teamwork Graph evidence. Big sites are capped per kind, and the cap is shown. |
 | `app/src/backend/handover.js` | One executor and one verifier per kind of thing. Every change is read back. Jira's bulk permission check and Confluence's content permission check confirm the new owner's access. |
 | `app/src/backend/flow.js` | The plan's life: scan, schedule, date change, cancel, run, receipt, ticks, closing note. Every step adds a line to the plan's history. |

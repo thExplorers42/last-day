@@ -22,7 +22,7 @@ flowchart TD
 A Forge app for Jira Service Management, Jira and Confluence. Built for Codegeist 2026: Apps for Business Teams. It is also entered for three bonus prizes: Teamwork Graph, Agents (Rovo) and MCP. The production build is eligible for Runs on Atlassian: it calls nothing outside Atlassian.
 
 - **Judges:** install and try it with [submission/JUDGE-INSTALL.md](submission/JUDGE-INSTALL.md) (about 10 minutes).
-- **Proof:** [submission/proof/](submission/proof/) has real MCP calls, a scheduled run and the fresh-install test, each with `forge logs` lines.
+- **Proof:** [submission/proof/](submission/proof/) has real MCP calls, a real Rovo chat, a scheduled run and the fresh-install test, each with `forge logs` lines.
 
 ## Why
 
@@ -54,6 +54,33 @@ Finding and transferring what someone owns already exists in many tools. What is
 6. **The run.** At the time (or on **Run now** for a sudden departure), Last Day checks that the approver is still a Jira admin. Then it checks the person again: anything made during the notice period joins the plan by the same rules. It hands each thing over and verifies it from the new owner's side (read-back, Jira's and Confluence's own permission checks, the component's real assignee, the approval's approvers). Then it posts a receipt on the request as an internal note.
 7. **Done.** Things an app cannot do are left to a person as ticks: automation flows (Jira's Transfer User screen) and laptops to return. The last tick posts a closing note, and the Done check lets the request close.
 8. **Agents.** In Rovo chat, or from any MCP client, an admin or an IT agent can ask "Is it safe to switch off Ryan Lee?" or "What would break if Alana Grant left today?". The answers come from the same plans and a read-only check.
+
+## Screens
+
+<table>
+<tr>
+<td width="50%"><img src="submission/screens/01-plan.png" alt="The Ownership handover panel on an offboarding request, ready to schedule"><br><sub><b>1.</b> The plan on the request. Nothing changes until a Jira admin schedules it.</sub></td>
+<td width="50%"><img src="submission/screens/02-why.png" alt="New owners grouped by person, each with the reason they were picked"><br><sub><b>2.</b> Each new owner comes with the evidence: Teamwork Graph co-editors, recent work, the manager.</sub></td>
+</tr>
+<tr>
+<td><img src="submission/screens/03-approve.png" alt="The Schedule the handover dialog listing who takes over what"><br><sub><b>3.</b> One approval: who gets what, and when it runs.</sub></td>
+<td><img src="submission/screens/04-done-refused.png" alt="Jira's Transition failed flag with Last Day's message"><br><sub><b>4.</b> "Mark as done" is refused while anything still belongs to the person.</sub></td>
+</tr>
+<tr>
+<td><img src="submission/screens/05-handed-over.png" alt="The panel after the run, each item handed over with a Verified line"><br><sub><b>5.</b> After the run: every change verified from the new owner's side.</sub></td>
+<td><img src="submission/screens/06-receipt.png" alt="The handover receipt posted as an internal note"><br><sub><b>6.</b> The receipt, posted on the request as an internal note.</sub></td>
+</tr>
+<tr>
+<td><img src="submission/screens/07-closing-note.png" alt="The closing note listing the ticked checks"><br><sub><b>7.</b> The last tick posts a closing note, and the request can close.</sub></td>
+<td><img src="submission/screens/08-admin.png" alt="Last Day's admin page with the request types it watches and the Done check"><br><sub><b>8.</b> Setup is one admin page: watch a request type, add the Done check.</sub></td>
+</tr>
+<tr>
+<td><img src="submission/screens/09-rovo-ryan.png" alt="Rovo chat with the Last Day agent: Ryan Lee is safe to deactivate"><br><sub><b>9.</b> In Rovo chat: "Is it safe to switch off Ryan Lee?" (<a href="submission/proof/rovo-chat.md">transcript</a>)</sub></td>
+<td><img src="submission/screens/10-rovo-alana.png" alt="Rovo chat with the Last Day agent: Alana Grant owns at least 195 things"><br><sub><b>10.</b> "What would break if Alana Grant left today?" A read-only check across the site.</sub></td>
+</tr>
+</table>
+
+Taken on the demo site on 21 Dec 2026 (request LVG-13, development build). The signed-in admin's name is replaced with "the admin", and other teams' projects are cropped out.
 
 ## How it works
 
@@ -207,7 +234,7 @@ Requirements: Node 24 (`mise install` uses [mise.toml](mise.toml)), the Forge CL
 ```bash
 cd app
 npm ci
-npm test                      # 20 unit tests for the engine (plan, schedule, receipt)
+npm test                      # 24 unit tests for the engine (plan, schedule, receipt)
 forge register                # only if you fork it: gives the app your own id
 forge deploy -e development
 forge install -e development -p jira --site <your-site>.atlassian.net
@@ -239,10 +266,10 @@ Development-only settings (`forge variables set -e development ...`):
 
 ## Tested
 
-- **Unit tests:** 20, for the engine (`npm test`).
+- **Unit tests:** 24, for the engine (`npm test`), including a re-check that must not change an owner the admin already approved.
 - **Fresh install** (21 Dec 2026): uninstalled, reinstalled, set up from the admin page in the browser, then the golden journey. It finished in 2 min 21 s with 12 things handed over and verified, and no errors in `forge logs` ([proof](submission/proof/fresh-install.md)).
 - **Edge cases:** an unknown person, a canceled request, a scheduled run started by the scheduler on its own, and capped counts on a large scan.
-- **Real UI:** every panel state and dialog was checked in the real Jira, including the "Transition failed" flag from the Done check.
+- **Real UI:** every panel state and dialog was checked in the real Jira, including the "Transition failed" flag from the Done check ([screens](#screens)).
 - `forge lint`: no issues. `forge eligibility` (production): eligible for Runs on Atlassian.
 
 ## Limits

@@ -50,6 +50,13 @@ async function planFor(accountId) {
 
 const thing = (i) => ({ type: KINDS[i.kind] ? KINDS[i.kind].label : i.kind, name: i.title, whyItMatters: i.why || undefined });
 
+/** A check only a person can do (Last Day cannot): who ticked it, never the person who is leaving. */
+function personCheck(i) {
+  const what = i.kind === 'hardware' ? `Return ${i.title}` : i.kind === 'automation' ? `${i.title} (moved with Jira's Transfer User)` : i.title;
+  if (i.status !== STATUS.checked) return `${what}: not ticked yet. A Jira admin or IT does this and ticks it in the panel; Last Day cannot.`;
+  return `${what}: ticked in the panel by ${(i.result && i.result.by) || 'a Jira admin'}.`;
+}
+
 function planSummary(plan) {
   const c = counts(plan);
   const check = doneCheck(plan);
@@ -68,7 +75,7 @@ function planSummary(plan) {
     handedOver: groupBySuccessor(done).map((g) => ({ newOwner: g.name, things: g.items.map((i) => `${KINDS[i.kind].label}: ${i.title}. ${(i.result && i.result.text) || ''}`.trim()) })),
     planned: groupBySuccessor(pending).map((g) => ({ newOwner: g.name, things: g.items.map((i) => `${KINDS[i.kind].label}: ${i.title} (${i.successor.reason})`) })),
     needsAnOwner: pending.filter((i) => !i.successor).map((i) => `${KINDS[i.kind].label}: ${i.title}`),
-    forAPerson: plan.items.filter(isManual).map((i) => `${i.title}: ${i.status === STATUS.checked ? 'ticked' : 'not ticked yet'}`),
+    checksForAPerson: plan.items.filter(isManual).map(personCheck),
     counts: { total: c.total, handedOver: c.done, open: c.open },
   };
 }
