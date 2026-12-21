@@ -20,6 +20,18 @@ app:
   id: ari:cloud:ecosystem::app/318cbe77-0726-4a08-bb1a-9c1f1d3f95e8
 
 modules:
+  jira:workflowValidator:
+    # Done check: blocks the transition while the handover recorded on the request still has open items.
+    # The app keeps the issue property "lastday.handover" current; the expression only reads it.
+    - key: handover-done-check
+      name: Last Day handover is complete
+      description: Blocks the transition until everything the leaver owns has a new owner (checked by Last Day).
+      evaluationContext: app
+      expression: >-
+        issue.properties['lastday.handover'] == null
+        ? 'Last Day has not checked what this person owns yet. Open the request and check the Ownership handover panel.'
+        : (issue.properties['lastday.handover'].open == 0 ? true : issue.properties['lastday.handover'].message)
+      errorMessage: The ownership handover on this request is not complete yet.
   webtrigger:
     # Development harness (src/dev/harness.js). It answers 404 unless LD_HARNESS_KEY is set,
     # which is only ever done in the development environment.
@@ -73,6 +85,10 @@ permissions:
       allowImpersonation: true
     write:space.permission:confluence:
       allowImpersonation: true
+    read:content.permission:confluence: {}
+    read:board-scope:jira-software: {}
+    read:board-scope.admin:jira-software: {}
+    read:project:jira: {}
     read:configuration:confluence:
       allowImpersonation: true
     read:confluence-user:
