@@ -113,3 +113,12 @@ Each entry: the decision, then why. Newest last.
 
 30. **2026-12-21 — The agent's data says who ticked each check for a person; the person leaving never does them.**
     Found in the real Rovo chat: with only "Automation flows: ticked", the agent wrote "Completed by Ryan Lee". The actions now return `checksForAPerson` lines such as "Return LAP-08-APP-8889 (laptop): ticked in the panel by NAME", and the agent's instructions say these checks are done by a Jira admin or IT. The next chat got it right ([proof](submission/proof/rovo-chat.md)).
+
+31. **2026-12-21 — The panel shows only on requests Last Day tracks, and the admin pins it open with Jira's own "Show for all work items".**
+    Why: the panel's display condition is the request's `lastday.handover` property, so it never appears on other projects' work items (checked on another team's work item). Jira collapses app panels by default, and its ••• → "Show for all work items" is the native way to keep one open. The admin page says so instead of the app forcing it.
+
+32. **2026-12-21 — The panel says "you" to the person viewing it ("scheduled by you", "Ticked by you").**
+    Why: it reads naturally, and it keeps the viewer's own name off the screen. Receipts and notes on the request use names, because everyone working the request reads them.
+
+33. **2026-12-21 — A run with nothing to hand over says "nothing needed a new owner", not "0 things handed over".**
+    Why: a leaver who owns nothing others depend on is good news, and the receipt should read that way. A unit test covers the wording.
