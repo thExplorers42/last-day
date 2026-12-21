@@ -1,5 +1,7 @@
 # STATUS: leaver-ghosts ("Last Day")
 
+**DONE** (21 Dec 2026, 16:58 UTC): USAGE-E2E.md written; production is 2.8.0 with no variables; the demo site is in its starting state.
+
 **Phase:** done. The final review's P0 and P1 items are finished, and DONE.md has the proof.
 **Blockers:** none for building. The human-only steps are in BLOCKERS.md (installation link, film, Devpost).
 **Account:** Claude-yog.

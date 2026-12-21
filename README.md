@@ -24,6 +24,7 @@ flowchart TD
 A Forge app for Jira Service Management, Jira and Confluence. Built for Codegeist 2026: Apps for Business Teams. It is also entered for three bonus prizes: MCP, Teamwork Graph and Agents (Rovo). The production build is eligible for Runs on Atlassian: it calls nothing outside Atlassian.
 
 - **Judges:** install and try it with [submission/JUDGE-INSTALL.md](submission/JUDGE-INSTALL.md) (about 10 minutes).
+- **Using it, end to end:** [USAGE-E2E.md](USAGE-E2E.md): install, every screen in order, the Rovo agent, MCP, what runs by itself, reset, limits and troubleshooting.
 - **Proof:** [submission/proof/](submission/proof/) has the production build walked by hand the way a judge will use it ([production-judge-path.md](submission/proof/production-judge-path.md)), real MCP calls, a real Rovo chat, a scheduled run and the fresh-install test, each with `forge logs` lines.
 
 ## Why
