@@ -23,7 +23,7 @@ Nothing on your site changes until you click **Schedule handover** or **Run now*
 
 ## 2. Turn it on (1 minute)
 1. In Jira, go to **Settings (gear) > Apps**. In the left menu under **Apps**, choose **Last Day**.
-2. Under **Offboarding requests**, turn on **Watch** for your offboarding request type. Examples:
+2. A short tour opens the first time. On the **Settings** tab, under **Offboarding requests**, turn on **Watch** for your offboarding request type. Examples:
    - "Offboard an employee" in a service project made from Atlassian's HR template;
    - "Employee offboarding" in the demo data's Human Resources space.
 
@@ -40,18 +40,19 @@ The time a handover runs is on the same page: 17:30 in the person's own time zon
 2. Open the request. Under its title, click the **Ownership handover** button (Last Day's icon). In the panel's **•••** menu, choose **Show for all work items**, so it opens by itself next time.
 3. Within seconds the panel shows:
    - a first line that says whether the handover is ready, and when it would run;
-   - what the person owns that other people depend on, grouped by new owner, each with the reason (for example "Also an admin of …", "Edited this page 2 times (Teamwork Graph contributor)", "Mitch's manager (in Assets)");
-   - **For a person**: automation flows and any laptops in Assets. Apps can't change these, so a person ticks them.
+   - a map of what the person owns and who takes it over; click a new owner to filter the list below;
+   - the **Handover** tab: each thing with its new owner and the reason (for example "Also an admin of …", "Edited this page 2 times (Teamwork Graph contributor)", "Mitch's manager (in Assets)");
+   - the **Manual checks** tab: automation flows and any laptops in Assets. Apps can't change these, so a person ticks them.
 
    **Change** next to any row picks someone else.
 4. Try **Mark as done** on the request. Jira refuses with Last Day's message, which names what is still open.
 
 ## 4. Hand over (optional: this changes owners on your site)
-1. Click **Schedule handover**. The dialog lists every change and the time, for example "Fri 9 Jan at 5:30 pm New York time". It runs then by itself. If the last working day has already passed, it runs within 5 minutes.
+1. Click **Schedule handover**. The dialog shows the time and how much goes to each new owner, for example "Fri 9 Jan at 5:30 pm New York time". It runs then by itself. If the last working day has already passed, it runs within 5 minutes.
    - Change the request's last working day: the schedule follows, and the panel says why.
    - Cancel the request: the schedule is dropped.
 2. Or click **Run now**, for a sudden departure. Last Day checks the person again first, so anything new is included. Then it hands each thing over, verifies it from the new owner's side, and posts a receipt on the request as an internal note.
-3. Tick the checks for a person. Last Day posts a short closing note, and **Mark as done** now works.
+3. Tick the checks on the **Manual checks** tab. Last Day posts a short closing note, and **Mark as done** now works.
 
 ## 5. Ask the agent (Rovo)
 Open **Ask Rovo > Agents > Last Day** and try:

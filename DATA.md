@@ -38,17 +38,17 @@ The shared Forge demo site comes with Atlassian's demo data. Last Day reads it a
 
 We never change demo-data objects we did not create (DECISIONS 4). The development build also refuses to hand over anything outside our own projects and space on this shared site (DECISIONS 15).
 
-## 5. Synthetic demo objects (created by us, labelled)
+## 5. Synthetic demo objects (created by us)
 
 So that a full handover can run without touching anyone else's work, the setup script creates a small, realistic set of things "owned" by the demo leaver, all inside our own containers:
 
-| Container | What is in it | How it is labelled |
-|---|---|---|
-| Jira project **LVG** "People Ops (LVG)" | Atlassian's standard HR service management template, with its "Offboard an employee" request type. Demo offboarding requests are raised here. | The project is ours; its description says it holds demo data. |
-| Jira project **LVG2** "Payments Platform (LVG2)" | Ryan Lee as project lead and default assignee, the only project admin, and lead of the "Card payments" component; shared filters, a board and a dashboard that Ryan owns; a request waiting for Ryan's approval. | Project and component descriptions say "Synthetic demo data created by Last Day's setup script". |
-| Confluence space **LVG** "Payments runbooks (LVG)" | Runbook pages owned by Ryan, some co-edited by Cassi Owens; Ryan as the only space admin. | The space description says the same. |
+| Container | What is in it |
+|---|---|
+| Jira project **LVG** "People Ops (LVG)" | Atlassian's standard HR service management template, with its "Offboard an employee" request type. Demo offboarding requests are raised here. |
+| Jira project **LVG2** "Payments Platform (LVG2)" | Ryan Lee as project lead and default assignee, the only project admin, and lead of the "Card payments" component; shared filters, a board and a dashboard that Ryan owns; a request waiting for Ryan's approval. |
+| Confluence space **LVG** "Payments runbooks (LVG)" | Runbook pages owned by Ryan, some co-edited by Cassi Owens; Ryan as the only space admin. |
 
-Object names stay natural ("Payments triage", "Card payments runbook") so the screens read like a real site; the labels sit on the containers and in this file (DECISIONS 13). The objects are created as Ryan through Forge offline user impersonation, which only the development build can do (DECISIONS 8, 9). `scripts/demo_setup.py` creates them and `scripts/demo_reset.py` puts them back to the starting state.
+Everything in these three containers is synthetic, except the people, who come with Atlassian's demo site. This file is the only place that says so: names and descriptions on the site read like a real team's records (DECISIONS 44). The objects are created as Ryan through Forge offline user impersonation, which only the development build can do (DECISIONS 8, 9). `scripts/demo_setup.py` creates them and `scripts/demo_reset.py` puts them back to the starting state.
 
 ## What the product itself reads and writes
 

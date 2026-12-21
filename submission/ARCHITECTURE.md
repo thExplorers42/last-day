@@ -22,7 +22,7 @@ Mermaid sources: `diagrams/*.mmd`. Each was rendered with mermaid-cli 11 into th
 
 | Folder | What is in it |
 |---|---|
-| `app/src/engine/` | Pure functions, unit-tested (25 tests): evidence ranking and plan building (`plan.js`), merging a new scan into a plan (owners stay fixed once approved), the run time in the leaver's zone (`schedule.js`), and the receipt and closing note (`receipt.js`). |
+| `app/src/engine/` | Pure functions, unit-tested (33 tests, with the screen logic): evidence ranking and plan building (`plan.js`), merging a new scan into a plan (owners stay fixed once approved), the run time in the leaver's zone (`schedule.js`), and the receipt and closing note (`receipt.js`). |
 | `app/src/backend/scan.js` | Finds what a person owns: projects, components, roles, filters and boards, dashboards, approvals, Confluence pages and space roles, Assets records, and Teamwork Graph evidence. Big sites are capped per kind, and the cap is shown. |
 | `app/src/backend/handover.js` | One executor and one verifier per kind of thing. Every change is read back. Jira's bulk permission check and Confluence's content permission check confirm the new owner's access. |
 | `app/src/backend/flow.js` | The plan's life: scan, schedule, date change, cancel, run, receipt, ticks, closing note. Every step adds a line to the plan's history. |
@@ -36,6 +36,7 @@ Mermaid sources: `diagrams/*.mmd`. Each was rendered with mermaid-cli 11 into th
 | Forge storage `plan:<issueId>` | The plan: the person, each thing with its new owner, the evidence, the result and the history. | When the request is deleted, or the app is uninstalled. |
 | Forge storage `due:<time>:<issueId>` | The schedule index the 5-minute trigger reads. | When the run starts, or the schedule is canceled or moved. |
 | Forge storage `recent`, `lock:<issueId>` | The list of recent handovers for the admin page and the agent. A 15-minute lock stops two jobs working on one request. | Kept to the most recent entries. The lock expires by itself. |
+| Forge storage `tour:<accountId>` | When that person first saw the panel's tour and the admin page's tour, so each opens by itself only once. | On uninstall. |
 | Forge storage `config` | Watched request types, the run time, and the admin who turned Last Day on. That admin's account is used to read the Teamwork Graph in background jobs. | On uninstall. |
 | Issue property `lastday.handover` | The state and the open count, for the panel's display condition and the Done check. | With the request. |
 | Internal notes on the request | The receipt after a run, and the closing note. | With the request. |

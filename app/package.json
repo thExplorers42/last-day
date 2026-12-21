@@ -5,6 +5,7 @@
   "description": "Last Day: finds what a leaver owns in Jira and Confluence and hands it over on their last working day.",
   "license": "MIT",
   "scripts": {
+    "build:map": "esbuild src/map/main.js --bundle --minify --format=iife --target=es2020 --outfile=static/handover-map/map.js",
     "test": "node --test \"test/**/*.test.mjs\""
   },
   "dependencies": {

@@ -189,7 +189,7 @@ stateDiagram-v2
     Scheduled --> HandingOver: 5:30 pm on the last day, or Run now
     HandingOver --> HandedOver: every change verified
     HandingOver --> NeedsAttention: a change failed
-    NeedsAttention --> HandingOver: Try again now
+    NeedsAttention --> HandingOver: Try again
     HandedOver --> Done: the last check for a person is ticked
     Ready --> Canceled: request canceled
     Scheduled --> Canceled: request canceled
@@ -244,7 +244,7 @@ Requirements: Node 24 (`mise install` uses [mise.toml](mise.toml)), the Forge CL
 ```bash
 cd app
 npm ci
-npm test                      # 25 unit tests for the engine (plan, schedule, receipt)
+npm test                      # 33 unit tests (plan, schedule, receipt, screens)
 forge register                # only if you fork it: gives the app your own id
 forge deploy -e development
 forge install -e development -p jira --site <your-site>.atlassian.net
@@ -301,7 +301,8 @@ app/                 the Forge app
   manifest.yml       modules and scopes
   src/engine/        pure logic, unit-tested: plan, evidence ranking, schedule, receipt
   src/backend/       scanner, executors, triggers, queue, panel and admin resolvers, Rovo actions
-  src/frontend/      UI Kit: the panel and the admin page
+  src/frontend/      UI Kit: the panel, the admin page and the first-run tour
+  src/map/           the handover map, shown with UI Kit's Frame (npm run build:map)
   prompts/, skills/  the Rovo agent's prompt and the offboarding-readiness skill
   test/              unit tests
 scripts/             demo setup and reset, golden journey, edge cases, production deploy

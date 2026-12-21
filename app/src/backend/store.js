@@ -6,6 +6,7 @@ const K = {
   plan: (issueId) => `plan:${issueId}`,
   recent: 'recent',
   lock: (issueId) => `lock:${issueId}`,
+  tour: (accountId) => `tour:${accountId}`,
 };
 
 /* ---------------------------------------------------------------- config -- */
@@ -140,4 +141,17 @@ export async function releaseLock(issueId, owner) {
   const key = K.lock(String(issueId));
   const cur = await kvs.get(key);
   if (cur && cur.owner === owner) await kvs.delete(key);
+}
+
+/* ------------------------------------------------------------------ tour -- */
+
+const TOURS = ['panel', 'admin'];
+
+/** True the first time a person opens this screen, and remembers it. Each person sees each tour once. */
+export async function firstTour(accountId, which) {
+  if (!accountId || !TOURS.includes(which)) return false;
+  const seen = (await kvs.get(K.tour(accountId))) || {};
+  if (seen[which]) return false;
+  await kvs.set(K.tour(accountId), { ...seen, [which]: new Date().toISOString() });
+  return true;
 }

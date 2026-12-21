@@ -1,6 +1,6 @@
 import React from 'react';
 import { invoke } from '@forge/bridge';
-import { Box, SectionMessage, Spinner, Stack, Inline, Text, xcss } from '@forge/react';
+import { SectionMessage, Spinner, Stack, Inline, Text, User, xcss } from '@forge/react';
 
 /** Call a resolver; resolvers answer { error } for problems a person can act on. */
 export async function call(name, payload) {
@@ -13,17 +13,6 @@ export async function call(name, payload) {
   if (r && r.error) throw new Error(r.error);
   return r;
 }
-
-export const plural = (n, word, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;
-export const firstName = (name) => String(name || '').trim().split(/\s+/)[0] || 'They';
-
-export const card = xcss({
-  padding: 'space.150',
-  borderRadius: 'border.radius.200',
-  borderColor: 'color.border',
-  borderWidth: 'border.width',
-  borderStyle: 'solid',
-});
 
 export const row = xcss({
   paddingBlock: 'space.100',
@@ -39,13 +28,10 @@ export const Loading = ({ text = 'Loading…' }) => (
   </Inline>
 );
 
-export const ErrorBox = ({ error, onRetry }) =>
+export const ErrorBox = ({ error }) =>
   error ? (
     <SectionMessage appearance="error" title="Something went wrong">
-      <Stack space="space.100">
-        <Text>{error}</Text>
-        {onRetry ? <Text>Refresh the page or try again.</Text> : null}
-      </Stack>
+      <Text>{error}</Text>
     </SectionMessage>
   ) : null;
 
@@ -55,4 +41,10 @@ export const Muted = ({ children }) => (
   </Text>
 );
 
-export const Card = ({ children }) => <Box xcss={card}>{children}</Box>;
+/** A person as the rest of Jira shows them, with a quiet line underneath. */
+export const Person = ({ accountId, children }) => (
+  <Stack space="space.050">
+    <User accountId={accountId} />
+    {children ? <Muted>{children}</Muted> : null}
+  </Stack>
+);

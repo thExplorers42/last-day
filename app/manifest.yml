@@ -217,6 +217,9 @@ resources:
     path: src/frontend/panel.jsx
   - key: admin-ui
     path: src/frontend/admin.jsx
+  # The handover map, shown in the panel with UI Kit's Frame (built by: npm run build:map).
+  - key: handover-map
+    path: static/handover-map
   - key: icons
     path: static/icons
   - key: prompts

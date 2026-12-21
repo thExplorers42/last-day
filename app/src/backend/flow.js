@@ -81,7 +81,7 @@ export async function scanJob({ issueId, chosen }) {
   if (chosen) plan.leaverChosen = chosen;
 
   if (!id.leaver || isProtected(id.leaver.accountId) || id.leaver.accountType !== 'atlassian') {
-    const why = id.leaver && isProtected(id.leaver.accountId) ? ['This account is protected on the demo site.'] : [];
+    const why = id.leaver && isProtected(id.leaver.accountId) ? ['This account cannot be handed over.'] : [];
     plan = { ...plan, state: STATE.unknownPerson, progress: null, leaver: null, manager: id.manager, leaverCandidates: id.candidates || [], notes: [...why, ...id.notes], items: [] };
     history(plan, 'Could not tell who is leaving');
     return persist(plan);

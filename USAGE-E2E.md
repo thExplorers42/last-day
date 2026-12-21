@@ -63,19 +63,19 @@ In Jira, open **Settings (gear) > Apps**, and under **Apps** in the left menu ch
 
 ![Last Day's admin page on production: two offboarding request types; Watch is on for "Offboard an employee" in People Ops (LVG) and its Done check is On](submission/screens/08-admin.png)
 
-1. Under **Offboarding requests**, turn on **Watch** for your offboarding request type.
+1. On the **Settings** tab, under **Offboarding requests**, turn on **Watch** for your offboarding request type.
 2. Click **Add Done check**. The column then says **On**.
-3. Optional: under **When handovers run**, change the time (default **17:30**) and click **Save**. It is the time on the person's last working day, in their own time zone from their Atlassian profile.
+3. Optional: under **Run time**, change the time (default **17:30**) and click **Save**. It is the time on the person's last working day, in their own time zone from their Atlassian profile.
 
 The **Done check** column can say:
 
 | It says | Meaning | What you can do |
 |---|---|---|
 | **On** | The check is on every transition into Done. | **Remove** |
-| **Not added** | Watched, but the check is not in the workflow yet. | **Add Done check** |
+| **Off** | Watched, but the check is not in the workflow yet. | **Add Done check** |
 | **Broken** | A check left by an earlier install of Last Day. Jira refuses those transitions until it is fixed. | **Repair** or **Remove** |
-| **No done step found** | The workflow has no transition into a done status. | Nothing to add. |
-| Watch it first | The request type is not watched. | Turn on **Watch**. |
+| **No done step** | The workflow has no transition into a done status. | Nothing to add. |
+| – | The request type is not watched. | Turn on **Watch**. |
 
 Turning **Watch** off also takes the Done check off, unless another watched request type uses the same workflow. **Before you uninstall Last Day, click Remove**: Jira keeps an app's check in the workflow after the app is gone, and then refuses "Mark as done".
 
@@ -129,31 +129,31 @@ The panel said, on LVG-20:
 | Cassi Owens | Component lead | Card payments | New Card payments work items go to Ryan automatically. | Resolved 3 of the 4 Card payments work items closed in the last 90 days |
 | | Page | Card payments runbook | Page owner; 1 other person edited it. | Edited this page 2 times |
 
-Under **For a person** are the checks Last Day cannot do: **Automation flows** ("Apps cannot see automation flows. In Jira admin settings > System > Global automation, filter Owned by Ryan Lee, then choose ••• > Transfer User", with an **Open Global automation** link) and the two laptops Assets lists for Ryan, each with **Open in Assets**. **History** lists every step with its time.
+The **Manual checks** tab holds what Last Day cannot do: **Automation flows** ("Apps cannot see automation flows. In Jira admin settings > System > Global automation, filter Owned by Ryan Lee, then choose ••• > Transfer User", with an **Open automation** link) and the two laptops Assets lists for Ryan, each with **Open in Assets**. The **Activity** tab shows who is leaving, their manager, how Last Day found them, and every step with its time.
 
-If a row has no usable new owner it says **Needs a new owner** with a **Choose** button, and **Schedule handover** stays disabled with "Choose a new owner for 1 thing before scheduling." That is what production showed before the demo limit, when Ryan's plan also held ITO-9618, another team's request raised by his manager (screen from production, LVG-19, earlier that day):
+If a row has no usable new owner it says **Needs a new owner** with a **Choose** button, and the main button is **Choose new owner** until every row has one. That is what production showed before the demo limit, when Ryan's plan also held ITO-9618, another team's request raised by his manager (screen from production, LVG-19, earlier that day):
 
 ![Production, unscoped: Schedule handover disabled until a new owner is chosen for ITO-9618](submission/screens/00-request.png)
 
 ### 3.4 Change a new owner (production: the dialog; the save was not checked on production)
 
-Click **Change** on a row. The dialog **New owner: (thing)** repeats why it matters, shows **Now:** with the reason, then **Others the evidence points to**, each with **Choose**, and **Or choose anyone** (a people picker) with **Save**. On LVG-20, the space admin row offered *"Now: Kevin Campbell (Edited 1 of Ryan's 3 pages in this space). Others the evidence points to: Cassi Owens, Edited 1 of Ryan's 3 pages in this space, Choose"*. The Card payments row offered no one else, only the picker. We opened both and clicked **Cancel**. Saving a choice was checked on the development build: the row then says "Chosen by (the admin)", and a person's choice always wins over the evidence.
+Click **Change** on a row. The dialog **New owner for (thing)** says why it matters and shows who is **Selected** with the reason, then the **Suggested** people, each with **Select**, and **Someone else** (a people picker) with **Save**. On LVG-20, the space admin row had Kevin Campbell selected ("Edited 1 of Ryan's 3 pages in this space") and suggested Cassi Owens for the same reason. The Card payments row offered no one else, only the picker. We opened both and clicked **Cancel**. Saving a choice was checked on the development build: the row then says "Chosen by (the admin)", and a person's choice always wins over the evidence.
 
 ### 3.5 Schedule the handover (production)
 
-Click **Schedule handover**. The dialog lists every change, by new owner:
+Click **Schedule handover**. The dialog shows when it runs and how much goes to each new owner:
 
 ![The Schedule the handover? dialog on production, listing every change for Mitch Davis, Kevin Campbell and Cassi Owens](submission/usage/22-schedule-dialog.png)
 
-Click **Schedule handover** in the dialog (16:39:35). The panel says **Scheduled**, "Runs Wed 23 Dec at 5:30 pm New York time, scheduled by you." and History gains "Scheduled by you for Wed 23 Dec at 5:30 pm New York time".
+Click **Schedule** in the dialog (16:39:35). The panel says **Scheduled**, "Runs Wed 23 Dec at 5:30 pm New York time, scheduled by you." and Activity gains "Scheduled by you for Wed 23 Dec at 5:30 pm New York time".
 
 ![The panel on production after scheduling: Scheduled, with Run now, Cancel schedule and Check again](submission/usage/23-scheduled.png)
 
 The other buttons, each clicked on production between 16:39 and 16:41:
 
-- **Run now** opens **Hand over now?** with the same list. We clicked **Cancel**.
-- **Cancel schedule** puts it back to **Ready to schedule**. History: "Schedule canceled by you".
-- **Check again** scans again. History: "Checked again: nothing new". Anything new would be marked **New**.
+- **Run now** opens **Hand over now** with the same list. We clicked **Cancel**.
+- **Cancel schedule** puts it back to **Ready to schedule**. Activity: "Schedule canceled by you".
+- **Check again** scans again. Activity: "Checked again: nothing new". Anything new would be marked **New**.
 - We then scheduled it again (16:40:41).
 
 ### 3.6 Until it runs, the request cannot close (production)
@@ -185,7 +185,7 @@ What changes in Jira and Confluence: the LVG2 project lead and the Card payments
 
 ### 3.9 When Last Day cannot tell who is leaving (production)
 
-At 16:24:06 we raised LVG-21 for "Jordan Example", a name no account has. The scan logged `unknown-person, 0 items`, and `get-handover` said **Who is leaving?** with "Last Day does not know who is leaving yet. Choose the person in the Ownership handover panel." The Done check blocks with the same words. In the panel, a Jira admin clicks **This person** next to a close match, or picks anyone under **Who is leaving?** and clicks **Use this person**; Last Day then plans for that person. (The panel's screen for this state was not taken on production.)
+At 16:24:06 we raised LVG-21 for "Jordan Example", a name no account has. The scan logged `unknown-person, 0 items`, and `get-handover` said **Who is leaving?** with "Last Day does not know who is leaving yet. Choose the person in the Ownership handover panel." The Done check blocks with the same words. In the panel, a Jira admin clicks **Select** next to a close match, or picks anyone under **Who is leaving?** and clicks **Start handover**; Last Day then plans for that person. (The panel's screen for this state was not taken on production.)
 
 ## 4. The Rovo agent
 
@@ -198,7 +198,7 @@ Open **Ask Rovo** (top bar), choose the agent **Last Day**, and ask. Its starter
 | What would break if Alana Grant left today? | `check-person` with no request: a read-only scan, counted by kind | development build ([10-rovo-alana.png](submission/screens/10-rovo-alana.png)) |
 | What is the status of LVG-20? | `get-handover` | through MCP on production (section 5) |
 
-It can only read: the three actions are `GET` actions, so Rovo never asks for a confirmation and the agent never changes anything. Every change goes through the panel, where a Jira admin confirms **Schedule handover** or **Hand over now** in a dialog that lists each change. The agent answers Jira admins only; anyone else gets "Only Jira admins can ask Last Day what a person owns." It can miscount a long list (it said 101 pages where the plan had 100); the panel, the Done check and the MCP tools give exact numbers.
+It can only read: the three actions are `GET` actions, so Rovo never asks for a confirmation and the agent never changes anything. Every change goes through the panel, where a Jira admin confirms **Schedule** or **Hand over** in a dialog that lists each change. The agent answers Jira admins only; anyone else gets "Only Jira admins can ask Last Day what a person owns." It can miscount a long list (it said 101 pages where the plan had 100); the panel, the Done check and the MCP tools give exact numbers.
 
 ## 5. MCP
 
@@ -265,7 +265,7 @@ The demo data is ours and small: the People Ops project (LVG, the offboarding re
 1. **No Ownership handover button on a request.** Last Day tracks only requests raised after **Watch** was turned on for that request type (production: LVG-16, raised before, had no panel and closed freely). Turn on Watch in Jira settings > Apps > Last Day and raise the request again.
 2. **"Mark as done" fails with "we couldn't find validator 'handover-done-check'".** A check left by an earlier install. The admin page says **Broken**: click **Repair** (or **Remove**). Seen and fixed on production at 11:17.
 3. **"Mark as done" fails with Last Day's message.** Working as designed: the message says what still belongs to the person and what is left to tick. Schedule or run the handover, then tick the checks.
-4. **The panel says "Who is leaving?"** The summary does not match exactly one active person. Click **This person** or choose under **Who is leaving?**.
+4. **The panel says "Who is leaving?"** The summary does not match exactly one active person. Click **Select** or choose under **Who is leaving?**.
 5. **The agent or an MCP client gets "Only Jira admins can ask Last Day what a person owns", or sees no tools.** Ask as a Jira admin. For MCP, switch on **Expose tools to MCP-compatible apps** again (a reinstall turns it off), and sign in again in the client.
 
 ## 10. Production record

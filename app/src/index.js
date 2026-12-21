@@ -4,7 +4,7 @@ import * as panel from './backend/panel.js';
 import * as admin from './backend/admin.js';
 import * as events from './backend/events.js';
 import * as actions from './backend/actions.js';
-import { rememberCloudId } from './backend/store.js';
+import { firstTour, rememberCloudId } from './backend/store.js';
 import { cloudIdFrom } from './backend/api.js';
 
 /** Panel resolvers act on the request the person is looking at, never on a key sent by the browser. */
@@ -49,6 +49,8 @@ resolver.define('setWatched', adminPage(admin.setWatched));
 resolver.define('setRunTime', adminPage(admin.setRunTime));
 resolver.define('addDoneCheck', adminPage(admin.addDoneCheck));
 resolver.define('removeDoneCheck', adminPage(admin.removeDoneCheck));
+// The first-run tour: remembered per person, for the panel and the admin page.
+resolver.define('openTour', async (req) => ({ show: await firstTour(req.context.accountId, req.payload && req.payload.which) }));
 
 export const uiResolver = resolver.getDefinitions();
 

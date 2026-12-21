@@ -244,7 +244,7 @@ def pages():
             cur = req('GET', f"/wiki/api/v2/pages/{page['id']}?body-format=storage", product='confluence')
             req('PUT', f"/wiki/api/v2/pages/{page['id']}", {'id': page['id'], 'status': 'current', 'title': title, 'ownerId': RYAN,
                 'body': {'representation': 'storage', 'value': cur['body']['storage']['value']},
-                'version': {'number': cur['version']['number'] + 1, 'message': 'Demo reset: owner back to Ryan Lee'}}, product='confluence')
+                'version': {'number': cur['version']['number'] + 1, 'message': 'Owner updated'}}, product='confluence')
         if editor:
             versions = req('GET', f"/wiki/api/v2/pages/{page['id']}/versions?limit=50", product='confluence')['results']
             done = len([v for v in versions if v.get('authorId') == editor])

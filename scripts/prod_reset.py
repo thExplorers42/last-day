@@ -160,7 +160,7 @@ class Reset:
                 site('PUT', f"/wiki/api/v2/pages/{page['id']}", {
                     'id': page['id'], 'status': 'current', 'title': title, 'ownerId': RYAN,
                     'body': {'representation': 'storage', 'value': cur['body']['storage']['value']},
-                    'version': {'number': cur['version']['number'] + 1, 'message': 'Demo reset: owner back to Ryan Lee'},
+                    'version': {'number': cur['version']['number'] + 1, 'message': 'Owner updated'},
                 })
             self.check(f'page "{title}": owner {who(page.get("ownerId"))}', page.get('ownerId') == RYAN, fix_page)
 
