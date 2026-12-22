@@ -1,5 +1,7 @@
 # Last Day: Devpost submission pack (Codegeist 2026)
 
+**Final form text (22 Dec 2026):** the story is [DEVPOST-SHORT.md](DEVPOST-SHORT.md), the pitch is `Quit at 5:30 and nothing breaks tomorrow.` and the bonus is Best apps with Teamwork Graph integration. Where the longer drafts below differ, those win.
+
 Prepared on 21 Dec 2026 from the repo, the proof files and the real screenshots. Nothing here has been published. Each block below is ready to paste. **HUMAN** marks a step only a person can do.
 
 Deadline as written: **22 Dec 2026, 20:00 UTC** (Devpost locks the form at that time). Have every field in by 19:30 UTC.
@@ -89,7 +91,7 @@ HR raises the usual **Offboard an employee** request. Within seconds, Last Day's
 
 ![Each thing with its new owner and the reason, from the Teamwork Graph: project work, linked teams and page editors](devpost/gallery-2-why.png)
 
-![Jira's Transition failed flag: Mark as done is refused while 12 things still belong to Ryan](devpost/gallery-3-done-check.png)
+![Jira's Transition failed flag: Mark as done is refused while 11 things still belong to Ryan](devpost/gallery-3-done-check.png)
 
 ![The receipt on the request: every change handed over and verified](devpost/gallery-4-receipt.png)
 
@@ -137,14 +139,14 @@ Detect departures nobody announced, and hand over automation flows once Atlassia
 
 ## Bonus prize: Teamwork Graph
 
-Last Day reads the Teamwork Graph to decide who takes over, and the panel shows its reason. For Ryan's project it finds who is assigned the work now: Cassi, "Assigned 3 Payments Platform (LVG2) work items in the last 90 days (Teamwork Graph)". She becomes project lead, and the admin role, two filters and a dashboard go with it. For each page it finds who else edits it. For a space, it finds the linked team: Kevin, "In the Payments on-call team", becomes the runbooks' admin.
+Last Day reads the Teamwork Graph to decide who takes over, and the panel shows its reason. For Ryan's project it finds who is assigned the work now: Cassi, "Assigned 3 Payments Platform (LVG2) work items in the last 90 days (Teamwork Graph)". Cassi becomes project lead, and the admin role, two filters and a dashboard go with it. For each page it finds who else edits it. For a space, it finds the linked team: Kevin, "In the Payments on-call team", becomes the runbooks' admin.
 
 Also working:
 
 - **MCP:** an identity provider asks `check-person` before it switches an account off, and gets `safeToDeactivate` with what is left. To try it, switch the tools on once: admin.atlassian.com › Apps › Sites › your site › Connected apps › Last Day › View app details › **Expose tools to MCP-compatible apps** › Enable. Then connect an MCP client to `https://mcp.atlassian.com/forge/318cbe77-0726-4a08-bb1a-9c1f1d3f95e8`.
-- **Agents:** the Rovo agent Last Day and the reusable skill offboarding-readiness answer "Is it safe to deactivate Mitch Davis?" from the real plan.
+- **Agents:** the Rovo agent Last Day and the reusable skill offboarding-readiness answer "Is it safe to switch off Ryan Lee?" from the real plan.
 
-![Rovo chat: Is it safe to deactivate Mitch Davis? Not yet, 115 things still belong to him](devpost/gallery-5-agent.png)
+![Rovo chat: is it safe to switch off Ryan Lee? Not yet, 11 things still belong to Ryan](devpost/gallery-5-agent.png)
 
 ## Try it
 
@@ -262,23 +264,23 @@ For when it exists (Unlisted, not Private):
 
 ## 8. Images (`submission/devpost/`)
 
-Colours, type and layout follow [THEME.md](THEME.md); `python3 submission/theme/render.py` rebuilds everything here. The gallery images are crops of real screenshots, with no edits to the UI. The thumbnails draw the handover map with its real counts.
+Colours, type and layout follow [THEME.md](THEME.md); `python3 submission/theme/render.py` rebuilds everything here except the thumbnails, which are drawn in `thumbnail.html` and `thumbnail-youtube.html`. The gallery images are crops of real screenshots, with no edits to the UI.
 
 | File | Size | Use | What it shows |
 |---|---|---|---|
-| `devpost-thumbnail.png` | 1500×1000 | Devpost thumbnail | "Last Day", the pick pitch and the handover map |
-| `youtube-thumbnail.jpg` | 1280×720 | YouTube, later | The same design |
-| `gallery-1-request.png` | 1400×900 | Gallery 1, story | The panel with the progress steps, the handover map and Schedule handover (production 2.10.0, LVG-23) |
-| `gallery-2-why.png` | 1400×780 | Gallery 2, story | New owners and reasons, two scroll positions of the same table joined (production 2.10.0, LVG-23) |
-| `gallery-3-done-check.png` | 1400×810 | Gallery 3, story | Jira's "Transition failed" flag with Last Day's message (production, LVG-18) |
-| `gallery-4-receipt.png` | 1400×810 | Gallery 4, story | The receipt: 12 things handed over and checked (development build, labelled as such) |
-| `gallery-5-agent.png` | 1400×1080 | Gallery 5, story | Rovo: "Is it safe to deactivate Mitch Davis?" "Not yet", 115 things (production) |
+| `thumbnail.png` | 1500×1000 | Devpost thumbnail | Two relay runners passing the handover; the clock says 5:30 |
+| `thumbnail-youtube.png` | 1280×720 | YouTube thumbnail | The same drawing |
+| `gallery-1-request.png` | 1400×900 | Gallery 1, story | The panel with the progress steps, the handover map and Schedule handover (production, 22 Dec) |
+| `gallery-2-why.png` | 1400×780 | Gallery 2, story | New owners and reasons, two scroll positions of the same table joined (production, 22 Dec) |
+| `gallery-3-done-check.png` | 1400×830 | Gallery 3, story | Jira's "Transition failed" flag with Last Day's message (production 2.18.0, LVG-29) |
+| `gallery-4-receipt.png` | 1400×810 | Gallery 4, story | The receipt: 11 things handed over and checked (production, 22 Dec) |
+| `gallery-5-agent.png` | 1400×1000 | Gallery 5, story | Rovo: "Is it safe to switch off Ryan Lee?" "Not yet", 11 things (production 2.18.0, LVG-29) |
 | `diagram-user-flow.png` | 1096×2204 | Story | The README's user-flow diagram (already readable at Devpost's width) |
 | `diagram-architecture.png` | 1844×1854 | Story | A top-to-bottom version of the README's architecture, with larger text. The README's left-to-right version is 1568×564 and too small at Devpost's width. |
 
 The `.mmd` sources are next to the diagrams. Gallery order: 1 to 5, then optionally the two diagrams.
 
-**Why these crops:** `04-done-refused.png` shows only Jira's message, because the panel behind it is the old design. The receipt (gallery 4) comes from the development build, and its caption says so.
+**Why this crop:** `04-done-refused.png` shows only Jira's message. Jira itself cuts the message off after five lines.
 
 ---
 

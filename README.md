@@ -84,11 +84,11 @@ Finding and transferring what someone owns already exists in many tools. What is
 <tr>
 <td width="33%"><img src="submission/screens/09-rovo-ryan.png" alt="Rovo chat with the Last Day agent: not yet, 11 things still belong to Ryan Lee"><br><sub><b>9.</b> In Rovo chat before the run: "Is it safe to switch off Ryan Lee?" "Not yet", with who takes over what.</sub></td>
 <td width="33%"><img src="submission/screens/10-rovo-alana.png" alt="Rovo chat with the Last Day agent: Alana Grant owns at least 195 things"><br><sub><b>10.</b> "What would break if Alana Grant left today?" A read-only check across the site.</sub></td>
-<td width="33%"><img src="submission/screens/11-rovo-mitch.png" alt="Rovo chat with the Last Day agent: not yet, 115 things still belong to Mitch Davis"><br><sub><b>11.</b> "Is it safe to deactivate Mitch Davis?" "Not yet", from his request (<a href="submission/proof/production-judge-path.md">production</a>).</sub></td>
+<td width="33%"><img src="submission/screens/11-rovo-mitch.png" alt="Rovo chat with the Last Day agent: not yet, 115 things still belong to Mitch Davis"><br><sub><b>11.</b> "Is it safe to deactivate Mitch Davis?" "Not yet", from the request (<a href="submission/proof/production-judge-path.md">production</a>).</sub></td>
 </tr>
 </table>
 
-Screens 1–3 and 5–9 show production on 22 Dec 2026 (2.17.0 to 2.20.0), limited to our own demo projects, because on this shared site a full run would also change another team's request. Screens 4 and 11 are from production the day before, and screen 10 is from the development build. The signed-in admin's name is replaced with "the admin". Before and after pictures of the redesign are in [submission/ui-upgrade](submission/ui-upgrade).
+Screens 1–9 show production on 22 Dec 2026 (2.17.0 to 2.20.0), limited to our own demo projects, because on this shared site a full run would also change another team's request. Screen 11 is from production the day before, and screen 10 is from the development build. The signed-in admin's name is replaced with "the admin". Before and after pictures of the redesign are in [submission/ui-upgrade](submission/ui-upgrade).
 
 ## How it works
 

@@ -35,7 +35,7 @@ The time a handover runs is on the same page: 17:30 in the person's own time zon
 
 ## 3. Raise a request and read the plan (3 minutes)
 1. Raise the offboarding request for a person on your site, with a last working day a few days ahead. Put the person's full name in the summary (or in the request's employee field), and their manager in "Employee's manager".
-   - **On Atlassian's demo data, try Mitch Davis, with Alana Grant as his manager** (as in Assets). He leads 4 projects and a component, owns 6 shared filters and 377 Confluence pages, and 4 requests wait for his approval. Every one of them gets a new owner, so the plan is ready to schedule. Last Day lists his first 100 pages and says so; each run takes the next ones.
+   - **On Atlassian's demo data, try Mitch Davis, with Alana Grant as the manager** (as in Assets). Mitch leads 4 projects and a component, owns 6 shared filters and 377 Confluence pages, and 4 requests wait for his approval. Every one of them gets a new owner, so the plan is ready to schedule. Last Day lists his first 100 pages and says so; each run takes the next ones.
    - Alana Grant owns hundreds of things. Last Day stops counting at 100 of each kind and says so.
 2. Open the request. Under its title, click the **Ownership handover** button (Last Day's icon). In the panel's **•••** menu, choose **Show for all work items**, so it opens by itself next time.
 3. Within seconds the panel shows:
@@ -57,7 +57,7 @@ The time a handover runs is on the same page: 17:30 in the person's own time zon
 ## 5. Ask the agent (Rovo)
 Open **Ask Rovo > Agents > Last Day** and try:
 - "What would break if Alana Grant left today?" A read-only check across the site.
-- "Is it safe to deactivate Mitch Davis?" It answers from his request, if one exists, or from a read-only check.
+- "Is it safe to deactivate Mitch Davis?" It answers from the request, if one exists, or from a read-only check.
 - "Which handovers are coming up?"
 
 The agent answers Jira admins only.

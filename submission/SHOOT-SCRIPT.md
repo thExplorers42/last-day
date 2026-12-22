@@ -197,6 +197,8 @@ account, it can ask the same question, over MCP. This time: yes."
 
 ## YouTube
 
+**Thumbnail:** `submission/devpost/thumbnail-youtube.png`
+
 **Title:** `Last Day · their last day ended at 5:30, nothing else did`
 
 **Description:**

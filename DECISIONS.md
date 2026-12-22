@@ -175,3 +175,5 @@ Each entry: the decision, then why. Newest last.
 54. **2026-12-22 — Last Day reads the Teamwork Graph and does not write to it.** We looked at `graph:connector`. Its terms say you must not store "human resources information system data", and a handover record says who is leaving and when. It is meant for data from tools outside Atlassian, and everything Last Day knows is already in Jira and Confluence. It would also need `write:object:jira`, an extra setup step for each admin, and a reinstall. The prize covers reading, so the effort went into making the graph's decision the first thing the film shows.
 
 55. **2026-12-22 — The film shows the graph choosing the new owners before 1:00.** The opening was cut from 40 s to 28 s (the failed-automation email went) to make room.
+
+56. **2026-12-22 — The form enters one bonus: Teamwork Graph.** The MCP tools and the Rovo agent get short "Also relevant" notes. The thumbnails are now the relay-runner drawings, and the gallery uses only 22 Dec production screens.

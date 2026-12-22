@@ -162,7 +162,7 @@ The other buttons, each clicked on production between 16:39 and 16:41:
 
 ### 3.6 Until it runs, the request cannot close (production)
 
-"Mark as done" on LVG-20 was refused with Last Day's message, HTTP 400 through the API. In the browser, Jira shows it in a **Transition failed** flag ([04-done-refused.png](submission/screens/04-done-refused.png), production, LVG-18). Before scheduling (16:32:12):
+"Mark as done" on LVG-20 was refused with Last Day's message, HTTP 400 through the API. In the browser, Jira shows it in a **Transition failed** flag ([04-done-refused.png](submission/screens/04-done-refused.png), production, LVG-29 on 22 Dec). Before scheduling (16:32:12):
 
 > Ryan Lee's handover has not run yet: 11 things still belong to Ryan (project lead of Payments Platform (LVG2), component Card payments, approval on LVG-3 Promotion: Cassi Owens and 8 more). Schedule it in the Ownership handover panel. Still to tick: automation flows, return of LAP-08-APP-8889 (laptop) and return of LAP-09-APP-2813 (laptop).
 

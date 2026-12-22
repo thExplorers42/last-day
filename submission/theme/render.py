@@ -111,13 +111,6 @@ def side(kicker, title, text, picture, note):
     return f'<style>{CSS}main{{display:flex;gap:52px;padding:52px 56px}}aside{{width:430px;flex:none}}h1{{font-size:42px}}p{{margin:16px 0 28px}}</style><main><aside><div class=k>{kicker}</div><h1>{title}</h1><p>{text}</p><small>{note}</small></aside>{picture}</main>'
 
 
-def cover(w, h, big, tall=False):
-    column = f'body{{flex-direction:column;align-items:flex-start;justify-content:center;gap:26px}}' if tall else ''
-    return f'''<style>{CSS}body{{width:{w}px;height:{h}px;display:flex;align-items:center;justify-content:space-between;padding:0 {w * .055}px}}
-h1{{font-size:{big}px;letter-spacing:-.035em;line-height:1;margin:0 0 {big * .22}px}}.l{{font-size:{big * .36}px;line-height:1.22;font-weight:600}}.l b{{color:{BLUE}}}.s{{font-size:{big * .19}px;color:{SUBTLE};margin-top:{big * .25}px}}{column}</style>
-<div><h1>Last Day</h1><div class=l>Their last day ended at 5:30.<br><b>Nothing else did.</b></div><div class=s>For Jira Service Management</div></div>{ribbons(1.25, 780) if tall else ribbons(w / 1420)}'''
-
-
 def card(body):
     return f'<style>{CSS}body{{width:1920px;height:1080px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}}h1{{font-size:150px;letter-spacing:-5px;margin:0}}p{{font-size:46px;line-height:62px;margin-top:26px}}b{{color:{BLUE};font-weight:600}}</style>{body}'
 
@@ -137,17 +130,15 @@ def main():
         (dp / 'gallery-2-why.png', 1400, 780, side('Atlassian’s Teamwork Graph', 'The Teamwork Graph shows who should take over',
             'Who does the project’s work, whose team is linked to the space, who edits the page. Each row gives its reason, and a Jira admin can change any owner.',
             frame(ui / 'after-panel-reasons.png', 806, 672, (0, 860, 1432, 1432)), 'Production build, 22 Dec 2026.')),
-        (dp / 'gallery-3-done-check.png', 1400, 810, stacked('The Done check', 'The request can’t close while anything still belongs to them',
-            'Last Day adds a check to the workflow. “Mark as done” fails with Jira’s own message, naming what is left. Requests Last Day doesn’t track close as usual.',
-            frame(sc / '04-done-refused.png', 1288, 470, (110, 1020, 770, 2012)), 'Jira’s message on the production build, 21 Dec 2026 (request LVG-18).', 810)),
+        (dp / 'gallery-3-done-check.png', 1400, 830, stacked('The Done check', 'The request can’t close while anything is still theirs',
+            '“Mark as done” fails, and Jira names what is left. Requests Last Day doesn’t track close as usual.',
+            frame(sc / '04-done-refused.png', 1288, 519), 'Production build, 22 Dec 2026.', 830)),
         (dp / 'gallery-4-receipt.png', 1400, 810, side('The run', 'Every change is handed over, then checked from the new owner’s side',
             'The receipt goes on the request as an internal comment and names the previous owner. Here an admin used Hand over now; scheduled runs start at 5:30 pm on the last working day.',
             frame(sc / '06-receipt.png', 806, 704, (0, 0, 1400, 1400)), 'Production build, 22 Dec 2026.')),
-        (dp / 'gallery-5-agent.png', 1400, 1080, side('Rovo agent and MCP', '“Is it safe to deactivate Mitch Davis?” “Not yet.”',
+        (dp / 'gallery-5-agent.png', 1400, 1000, side('Rovo agent and MCP', '“Is it safe to switch off Ryan Lee?” “Not yet.”',
             'The Last Day agent answers from the real plan. An identity tool can ask the same question over MCP and gets safeToDeactivate: false, with what is left.',
-            frame(sc / '11-rovo-mitch.png', 806, 970, (0, 0, 877, 877)), 'Rovo chat on the production build, 21 Dec 2026 (request LVG-17).')),
-        (dp / 'devpost-thumbnail.png', 1500, 1000, cover(1500, 1000, 140, tall=True)),
-        (dp / 'youtube-thumbnail.png', 1280, 720, cover(1280, 720, 104)),
+            frame(sc / '09-rovo-ryan.png', 806, 890, (0, 0, 860, 860)), 'Rovo on the production build, 22 Dec 2026.')),
         (fc / 'title-card.png', 1920, 1080, card('<h1>Last Day</h1><p>For Jira Service Management</p>')),
         (fc / 'end-card.png', 1920, 1080, card(f'{ribbons(1.15)}<h1 style="font-size:120px;margin-top:26px">Last Day</h1><p>For Jira Service Management, built on Atlassian Forge<br><b>github.com/thexplorers42/last-day</b></p>')),
     ]
@@ -158,9 +149,6 @@ def main():
     chrome(f'<style>{CSS}body{{width:1920px;height:1080px;display:flex;align-items:center;justify-content:center;gap:110px}}aside{{width:620px}}h1{{font-size:76px}}p{{font-size:34px;line-height:48px}}</style>'
            f'<aside><h1>How Last Day works</h1><p>Built on Atlassian Forge. Runs on Atlassian, with no outside calls.</p></aside><img src="{img(dp / "diagram-architecture.png")}" style="height:1020px">',
            fc / 'architecture-card.png', 1920, 1080)
-    yt = dp / 'youtube-thumbnail.png'
-    subprocess.run(['sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', '92', str(yt), '--out', str(yt.with_suffix('.jpg'))], check=True, capture_output=True)
-    yt.unlink()
 
 
 if __name__ == '__main__':
