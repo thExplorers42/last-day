@@ -126,7 +126,7 @@ def main():
     pages = [
         (dp / 'gallery-1-request.png', 1400, 900, side('On the offboarding request', 'See everything a leaver owns, and who gets it',
             'Ryan Lee owns 14 things other people depend on. 11 hand over by themselves at 5:30 pm on the last working day; 3 are checks for a person.',
-            frame(ui / 'after-panel-ready.png', 806, 742), 'Production build, 22 Dec 2026.')),
+            frame(ui / 'after-panel-ready.png', 806, 783), 'Production build, 22 Dec 2026.')),
         (dp / 'gallery-2-why.png', 1400, 780, side('Atlassian’s Teamwork Graph', 'The Teamwork Graph shows who should take over',
             'Who does the project’s work, whose team is linked to the space, who edits the page. Each row gives its reason, and a Jira admin can change any owner.',
             frame(ui / 'after-panel-reasons.png', 806, 672, (0, 860, 1432, 1432)), 'Production build, 22 Dec 2026.')),

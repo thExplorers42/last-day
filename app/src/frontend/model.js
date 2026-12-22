@@ -174,3 +174,9 @@ export function tableItems(v, owner = null) {
     .sort((a, b) => (ORDER[a[0].status] ?? 2) - (ORDER[b[0].status] ?? 2) || a[1] - b[1])
     .map(([i]) => i);
 }
+
+/** "20 open work items are still assigned to Ryan." Null when there are none. */
+export function openWorkLine(v) {
+  const n = v.openWork ? v.openWork.count : 0;
+  return n ? `${plural(n, 'open work item')} ${n === 1 ? 'is' : 'are'} still assigned to ${firstName(v.leaver.name)}.` : null;
+}

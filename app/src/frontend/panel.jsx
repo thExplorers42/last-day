@@ -6,7 +6,7 @@ import ForgeReconcilerModule, {
 } from '@forge/react';
 import { call, Loading, ErrorBox, Muted, Person, panelTop, row } from './common.jsx';
 import { Spot, useTour } from './tour.jsx';
-import { MANUAL, NEEDS, OTHERS, canRunNow, firstName, headline, mapData, mapHeight, plural, primaryAction, stepsFor, tableItems } from './model.js';
+import { MANUAL, NEEDS, OTHERS, canRunNow, firstName, headline, mapData, mapHeight, openWorkLine, plural, primaryAction, stepsFor, tableItems } from './model.js';
 
 const ForgeReconciler = ForgeReconcilerModule.default ?? ForgeReconcilerModule;
 
@@ -425,6 +425,14 @@ function AdminView({ v, act, tour, setChanging, setConfirming }) {
       <Spot tour={tour} ids={['map']}>
         <HandoverMap v={v} selected={owner} onSelect={select} />
       </Spot>
+      {openWorkLine(v) ? (
+        <Text>
+          {openWorkLine(v)}{' '}
+          <Link href={v.openWork.url} openNewTab>
+            {v.openWork.count === 1 ? 'Review it in Jira' : 'Review them in Jira'}
+          </Link>
+        </Text>
+      ) : null}
       <Spot tour={tour} ids={['action']}>
         <Actions v={v} act={act} onConfirm={setConfirming} onChange={setChanging} />
       </Spot>

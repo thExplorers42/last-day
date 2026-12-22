@@ -188,6 +188,8 @@ account, it can ask the same question, over MCP. This time: yes."
 
 ## Recording tips
 
+- The panel now also says "20 open work items are still assigned to Ryan." Do not click **Review them in Jira** on camera: it lists other teams' projects.
+
 - Screen: QuickTime (File > New Screen Recording) or OBS at 1920×1080, 30 fps. Props: a phone held sideways, near a window.
 - Record the voice separately in a small, soft room, phone or mic a hand's width away. Peaks around −12 dB, never touching 0.
 - Read slowly. Keep the pauses in shots 8, 9 and 12 silent.

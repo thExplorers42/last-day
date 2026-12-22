@@ -36,7 +36,7 @@ One Forge app across Jira Service Management, Jira, Confluence, Assets and Rovo.
 
 ## What's next
 
-Automation flows too, once Atlassian lets apps read them.
+Tell each new owner what they now have, find people who left before Last Day was installed, and hand over automation flows once Atlassian lets apps read them.
 
 ## Links
 

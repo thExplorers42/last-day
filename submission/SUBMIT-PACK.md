@@ -135,7 +135,7 @@ A Forge app with no outside calls: UI Kit panel and admin page, triggers, a queu
 
 ## What's next
 
-Detect departures nobody announced, and hand over automation flows once Atlassian lets apps read them.
+Tell each new owner what they now have, find people who left before Last Day was installed, and hand over automation flows once Atlassian lets apps read them.
 
 ## Bonus prize: Teamwork Graph
 

@@ -179,3 +179,5 @@ Each entry: the decision, then why. Newest last.
 56. **2026-12-22 — The form enters one bonus: Teamwork Graph.** The MCP tools and the Rovo agent get short "Also relevant" notes. The thumbnails are now the relay-runner drawings, and the gallery uses only 22 Dec production screens.
 
 57. **2026-12-22 — The pitch is "Quit at 5:30 and nothing breaks tomorrow."** The user locked it. It is also the README tagline, the YouTube title and first line, and the film's closing line.
+
+58. **2026-12-22 — The panel says how many open work items the leaver still has, and links to them.** The number sits outside the plan's count, and Last Day does not reassign them. It is counted as the person looking at the panel: counted as the app, it included one restricted item that person can't open, so it did not match the search. Telling new owners and finding past leavers are left for later.

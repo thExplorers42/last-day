@@ -2,7 +2,7 @@
 // Jira admins see the whole plan and can act; everyone else sees a summary (DECISIONS 17).
 import { getConfig, getPlan, savePlan } from './store.js';
 import { readRequest, isJiraAdmin, getUser } from './people.js';
-import { baseUrl } from './api.js';
+import { baseUrl, jira, route } from './api.js';
 import { pushJob } from './jobs.js';
 import * as flow from './flow.js';
 import { counts, doneCheck, groupBySuccessor, itemPhrase, moreLine, moreWords } from '../engine/plan.js';
@@ -53,6 +53,17 @@ function personal(h, accountId) {
   return { ...h, text: text.charAt(0).toUpperCase() + text.slice(1) };
 }
 
+/**
+ * How many open work items are still assigned to the leaver, with a Jira search for them. Last Day only
+ * points at these: who picks up the work is the team's decision. It counts as the person looking, because the
+ * app can see restricted work items they can't, and the number must match the search. A failed count just hides the line.
+ */
+async function openWork(leaver, base, viewer) {
+  const jql = `assignee = "${leaver.accountId}" AND statusCategory != Done ORDER BY updated DESC`;
+  const r = await jira('POST', route`/rest/api/3/search/approximate-count`, { jql }, { as: viewer }).catch((e) => console.warn('open work count', e.message));
+  return r && r.count ? { count: r.count, url: `${base}/issues/?jql=${encodeURIComponent(jql)}` } : null;
+}
+
 /** What the panel shows. */
 export async function view(plan, { admin, accountId = null }) {
   const base = await baseUrl().catch(() => '');
@@ -87,6 +98,7 @@ export async function view(plan, { admin, accountId = null }) {
   v.manual = items.filter(isManual).map((i) => row(i, base, accountId));
   v.gone = items.filter((i) => i.status === STATUS.gone).map((i) => row(i, base, accountId));
   v.notes = plan.notes || [];
+  v.openWork = plan.leaver && accountId && ![STATE.preparing, STATE.running].includes(plan.state) ? await openWork(plan.leaver, base, accountId) : null;
   v.teams = plan.teams || [];
   v.stats = plan.stats || null;
   v.more = moreLine(plan);

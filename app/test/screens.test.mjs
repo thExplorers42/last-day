@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canRunNow, currentStep, headline, kindSummary, mapData, mapHeight, primaryAction, stepsFor, tableItems, MAP_OWNERS, NEEDS, OTHERS, MANUAL } from '../src/frontend/model.js';
+import { canRunNow, currentStep, headline, kindSummary, mapData, mapHeight, openWorkLine, primaryAction, stepsFor, tableItems, MAP_OWNERS, NEEDS, OTHERS, MANUAL } from '../src/frontend/model.js';
 
 const item = (id, kind, owner, status = 'planned') => ({ id, kind, title: id, status, successor: owner ? { accountId: owner, name: owner } : null });
 const view = (over = {}) => ({
@@ -79,4 +79,10 @@ test('the table lists what needs a person first', () => {
 test('kinds read as words, in the order the plan uses', () => {
   assert.equal(kindSummary([item('1', 'page', 'a'), item('2', 'page', 'a'), item('3', 'project-lead', 'a')]), '1 project lead, 2 pages');
   assert.equal(kindSummary([item('1', 'automation'), item('2', 'hardware')]), 'automation flows, 1 device');
+});
+
+test('open work is mentioned only when there is some', () => {
+  assert.equal(openWorkLine(view({ openWork: { count: 20, url: 'x' } })), '20 open work items are still assigned to Ryan.');
+  assert.equal(openWorkLine(view({ openWork: { count: 1, url: 'x' } })), '1 open work item is still assigned to Ryan.');
+  assert.equal(openWorkLine(view({ openWork: null })), null);
 });

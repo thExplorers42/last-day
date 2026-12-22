@@ -116,7 +116,8 @@ In the real Rovo chat ([transcript](proof/rovo-chat.md)), the answer for Alana G
 The hard part of offboarding is not finding things. It is **who does the work, and when**. Moving the work to the moment HR files the request, and the change to the end of the actual last day, turned a cleanup chore into a handover with a receipt.
 
 ## What's next
-- Detect departures nobody announced, and open the request automatically.
+- Tell each new owner what they now have.
+- Find people who left before Last Day was installed, and departures nobody announced.
 - Automation flows, as soon as Atlassian lets apps read them.
 - Board administrators and filter subscriptions, when APIs exist.
 - A Marketplace listing.

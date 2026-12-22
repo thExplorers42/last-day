@@ -301,7 +301,7 @@ The scripts call your site with an Atlassian API token. Put `FORGE_EMAIL`, `FORG
 
 - **Automation flows** can't be seen by Forge apps (the Automation API refuses them). Last Day says so and links to Jira's Global automation page, where an admin uses Transfer User. A person ticks it off.
 - **Filter e-mail subscriptions** and **board administrators** have no public API. The filter's row tells the new owner to subscribe again.
-- **Open work items** are not reassigned. That is a team decision, not an ownership fix.
+- **Open work items** are counted in the panel, with a link to them in Jira, but not reassigned. That is a team decision, not an ownership fix.
 - **Atlassian Home goals and projects** returned nothing from the Teamwork Graph on the demo site, so they are not covered.
 - **Very large owners:** each run takes up to 100 pages, filters or dashboards of a kind. The panel says so, the request stays open, and **Hand over now** takes the next ones.
 - **Departures nobody announced** are not detected yet. That would need deactivating real accounts on a shared site.
