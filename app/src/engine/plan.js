@@ -77,6 +77,33 @@ export function chooseSuccessor(item, { leaver, manager, byId, fixed }) {
 
 const pick = (c) => ({ accountId: c.accountId, name: c.name, source: c.source, reason: c.reason, ...(c.graph ? { graph: true } : {}) });
 
+/**
+ * Who changed a page's text, from its versions (newest first, with bodies). Changing only the owner or title
+ * also makes a version; it does not count as an edit. The oldest version seen counts for its author.
+ */
+export function contentEdits(versions) {
+  const body = (v) => v && v.page && v.page.body && v.page.body.storage && v.page.body.storage.value;
+  const edits = new Map();
+  const authors = new Set();
+  versions.forEach((v, n) => {
+    if (!v.authorId) return;
+    authors.add(v.authorId);
+    const before = versions[n + 1];
+    if (before && body(v) !== undefined && body(v) === body(before)) return;
+    edits.set(v.authorId, (edits.get(v.authorId) || 0) + 1);
+  });
+  return { edits, authors };
+}
+
+/** People active in a project, from the Teamwork Graph, as candidates: at least 3 work items, most first, top 3. */
+export function rankActive(people, projectName) {
+  return people
+    .filter((p) => p.n >= 3)
+    .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name))
+    .slice(0, 3)
+    .map((p) => ({ accountId: p.accountId, name: p.name, source: 'activity', graph: true, reason: `Assigned ${p.n} ${projectName} work items in the last 90 days (Teamwork Graph)` }));
+}
+
 /** Assign new owners and statuses to a list of items. */
 export function assignSuccessors(items, ctx) {
   const byId = new Map(items.map((i) => [i.id, i]));
@@ -308,7 +335,7 @@ export function moreLine(plan) {
   const first = firstName(plan.leaver && plan.leaver.name);
   const what = kinds.map((k) => `more than ${limits[k] || 100} ${MORE_WORDS[k]}`).join(' and ');
   return plan.lastRun
-    ? `${first} owned ${what}, so this run handed over the first ones. Click Run now in the Ownership handover panel to hand over the next ones.`
+    ? `${first} owned ${what}, so this run handed over the first ones. Choose Hand over now in the Ownership handover panel to hand over the next ones.`
     : `${first} owns ${what}. Last Day lists the first ones; each run then finds the next ones, and the request stays open until none are left.`;
 }
 

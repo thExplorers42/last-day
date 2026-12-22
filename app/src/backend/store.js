@@ -65,6 +65,7 @@ async function touchRecent(plan) {
     leaver: plan.leaver ? { accountId: plan.leaver.accountId, name: plan.leaver.name } : null,
     state: plan.state,
     runAt: plan.runAt || null,
+    runTimeZone: plan.runTimeZone || (plan.leaver && plan.leaver.timeZone) || null,
     lastDay: plan.request.lastDay || null,
     at: new Date().toISOString(),
   };
@@ -125,7 +126,7 @@ export async function allDue() {
 /* ----------------------------------------------------------------- locks -- */
 
 /**
- * A simple run lock so two runs of the same handover never overlap (the scheduler and Run now).
+ * A simple run lock so two runs of the same handover never overlap (the scheduler and Hand over now).
  * Locks expire after 15 minutes, the longest a queue job can run.
  */
 export async function takeLock(issueId, owner) {

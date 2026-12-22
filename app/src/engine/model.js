@@ -61,7 +61,7 @@ export const STATE_LABEL = {
 /** Atlassian lozenge appearance for each state. */
 export const STATE_APPEARANCE = {
   preparing: 'default',
-  ready: 'new',
+  ready: 'inprogress',
   scheduled: 'inprogress',
   running: 'inprogress',
   'handed-over': 'success',
@@ -70,16 +70,6 @@ export const STATE_APPEARANCE = {
   canceled: 'default',
   'unknown-person': 'moved',
 };
-
-/** Counts for the admin page: what runs by itself, what waits for an admin, what is finished. Canceled requests are left out. */
-export function overview(rows) {
-  const n = (...states) => rows.filter((r) => states.includes(r.state)).length;
-  return {
-    needsAdmin: n(STATE.unknownPerson, STATE.ready, STATE.attention, STATE.handedOver),
-    scheduled: n(STATE.scheduled, STATE.running, STATE.preparing),
-    done: n(STATE.done),
-  };
-}
 
 /** Where evidence for a new owner came from, strongest first. "person" is a human's choice. */
 export const SOURCE_RANK = {

@@ -1,5 +1,5 @@
 // Scans and handover runs happen in an async queue consumer (up to 15 minutes each), one at a time
-// per request, so a scheduled run and a "Run now" can never overlap.
+// per request, so a scheduled run and a "Hand over now" can never overlap.
 import { Queue } from '@forge/events';
 
 const queue = new Queue({ key: 'lastday-jobs' });

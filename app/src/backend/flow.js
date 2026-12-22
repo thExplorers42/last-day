@@ -263,7 +263,7 @@ async function postReceipt(plan, run) {
 
 /**
  * Queue consumer: run a handover.
- * trigger 'scheduled' (the 5-minute scheduler) or 'now' (a Jira admin clicked Run now).
+ * trigger 'scheduled' (the 5-minute scheduler) or 'now' (a Jira admin clicked Hand over now).
  */
 export async function runJob({ issueId, trigger, by }) {
   const owner = `${trigger}-${Date.now()}`;

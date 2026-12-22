@@ -3,7 +3,7 @@
 import { events, view } from '@forge/bridge';
 
 const NS = 'http://www.w3.org/2000/svg';
-const ROW = 56;
+const ROW = 48;
 const LEFT = 148; // where ribbons start
 let data = null;
 let selected = null;
@@ -72,7 +72,7 @@ function draw() {
     b.setAttribute('aria-label', `${t.name}: ${countText(t)}, ${t.detail}${state}`);
     b.title = t.detail;
     const words = el('span', 'words');
-    words.append(el('span', 'name', t.name), el('span', 'sub', t.detail));
+    words.append(el('span', 'name', t.name));
     b.append(el('span', 'count', t.tone === 'success' ? `✓ ${t.count}` : countText(t)), words);
     b.addEventListener('click', () => events.emit('lastday.map.select', { id: selected === t.id ? null : t.id }));
     root.append(b);

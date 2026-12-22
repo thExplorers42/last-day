@@ -151,7 +151,7 @@ export function mapData(v) {
   return { leaver: v.leaver.name, total: targets.reduce((n, t) => n + t.count, 0), targets };
 }
 
-export const MAP_ROW = 56;
+export const MAP_ROW = 48;
 export const mapHeight = (data) => Math.max(2, data.targets.length) * MAP_ROW + 8;
 
 /* ---------------------------------------------------------------- table -- */

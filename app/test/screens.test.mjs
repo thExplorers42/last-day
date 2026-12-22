@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { canRunNow, currentStep, headline, kindSummary, mapData, mapHeight, primaryAction, stepsFor, tableItems, MAP_OWNERS, NEEDS, OTHERS, MANUAL } from '../src/frontend/model.js';
-import { overview } from '../src/engine/model.js';
 
 const item = (id, kind, owner, status = 'planned') => ({ id, kind, title: id, status, successor: owner ? { accountId: owner, name: owner } : null });
 const view = (over = {}) => ({
@@ -44,7 +43,7 @@ test('the map counts every thing once', () => {
   const m = mapData(view({ needsOwner: [item('x', 'approval', null, 'needs-owner')] }));
   assert.equal(m.total, 5);
   assert.deepEqual(m.targets.map((t) => [t.id, t.count, t.tone]), [[NEEDS, 1, 'warning'], ['a', 2, 'planned'], ['b', 1, 'planned'], [MANUAL, 1, 'neutral']]);
-  assert.equal(mapHeight(m), 4 * 56 + 8);
+  assert.equal(mapHeight(m), 4 * 48 + 8);
   assert.equal(mapData(view({ groups: undefined })), null);
   assert.equal(mapData(view({ groups: [], manual: [] })), null);
 });
@@ -80,8 +79,4 @@ test('the table lists what needs a person first', () => {
 test('kinds read as words, in the order the plan uses', () => {
   assert.equal(kindSummary([item('1', 'page', 'a'), item('2', 'page', 'a'), item('3', 'project-lead', 'a')]), '1 project lead, 2 pages');
   assert.equal(kindSummary([item('1', 'automation'), item('2', 'hardware')]), 'automation flows, 1 device');
-});
-
-test('admin counts leave out canceled requests', () => {
-  assert.deepEqual(overview(['ready', 'handed-over', 'scheduled', 'done', 'canceled'].map((state) => ({ state }))), { needsAdmin: 2, scheduled: 1, done: 1 });
 });

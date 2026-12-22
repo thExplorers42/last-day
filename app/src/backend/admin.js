@@ -3,7 +3,7 @@ import { getConfig, updateConfig, recentPlans } from './store.js';
 import { getUser, isJiraAdmin } from './people.js';
 import { jira, route, qs, mapLimit } from './api.js';
 import { isValidTime, formatDay, formatWhenWithZone } from '../engine/schedule.js';
-import { STATE, STATE_LABEL, STATE_APPEARANCE, overview } from '../engine/model.js';
+import { STATE, STATE_LABEL, STATE_APPEARANCE } from '../engine/model.js';
 
 const OFFBOARDING = /offboard|leaver|leaving|departure|depart|terminat|separation|exit/i;
 const NOT_OFFBOARDING = /interview|survey|onboard/i;
@@ -162,13 +162,12 @@ export async function adminStatus({ accountId }) {
   // Unwatched types are checked too, so a Done check left behind (for example by an earlier install) can be removed here.
   const rows = await mapLimit(types, 3, async (t) => ({ ...t, watched: watched.has(watchedKey(t)), doneCheck: await doneCheckStatus(t) }));
   const all = await recentPlans();
-  const recent = all.map((r) => ({ ...r, runText: r.state === STATE.scheduled && r.runAt ? formatWhenWithZone(r.runAt, 'UTC') : null, lastDayText: r.lastDay ? formatDay(r.lastDay) : null, stateLabel: STATE_LABEL[r.state] || r.state, appearance: STATE_APPEARANCE[r.state] || 'default' }));
+  const recent = all.map((r) => ({ ...r, runText: r.state === STATE.scheduled && r.runAt ? formatWhenWithZone(r.runAt, r.runTimeZone || 'UTC') : null, lastDayText: r.lastDay ? formatDay(r.lastDay) : null, stateLabel: STATE_LABEL[r.state] || r.state, appearance: STATE_APPEARANCE[r.state] || 'default' }));
   return {
     requestTypes: rows,
     runTime: cfg.runTime,
     actingAdmin: cfg.actingAdmin ? cfg.actingAdmin.name : null,
     recent,
-    overview: overview(all),
   };
 }
 

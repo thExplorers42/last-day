@@ -1,6 +1,6 @@
 import React from 'react';
 import { invoke } from '@forge/bridge';
-import { SectionMessage, Spinner, Stack, Inline, Text, User, xcss } from '@forge/react';
+import { Button, SectionMessage, Spinner, Stack, Inline, Text, User, xcss } from '@forge/react';
 
 /** Call a resolver; resolvers answer { error } for problems a person can act on. */
 export async function call(name, payload) {
@@ -31,10 +31,17 @@ export const Loading = ({ text = 'Loading…' }) => (
   </Inline>
 );
 
-export const ErrorBox = ({ error }) =>
+export const ErrorBox = ({ error, onRetry }) =>
   error ? (
-    <SectionMessage appearance="error" title="Something went wrong">
+    <SectionMessage appearance="error" title={onRetry ? 'Last Day could not load' : 'That did not work'}>
       <Text>{error}</Text>
+      {onRetry ? (
+        <Inline>
+          <Button spacing="compact" onClick={onRetry}>
+            Try again
+          </Button>
+        </Inline>
+      ) : null}
     </SectionMessage>
   ) : null;
 

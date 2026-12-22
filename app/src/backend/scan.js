@@ -4,9 +4,9 @@ import { jira, confluence, graph, nodes, mapLimit, qs, route } from './api.js';
 import { getUser, hardwareFor } from './people.js';
 import { demoScope, inScope } from './guard.js';
 import { itemId, plural } from '../engine/model.js';
-import { firstName } from '../engine/plan.js';
+import { contentEdits, firstName, rankActive } from '../engine/plan.js';
 
-const LIMITS = { projects: 1000, componentProjects: 300, filters: 100, dashboards: 100, pages: 100, pageEvidence: 40, spaces: 300, approvals: 50 };
+const LIMITS = { projects: 1000, activeProjects: 5, componentProjects: 300, filters: 100, dashboards: 100, pages: 100, pageEvidence: 40, spaces: 300, approvals: 50 };
 
 /** Notes that a list stopped at its limit, so counts read "100 or more" rather than "100". */
 const capped = (ctx, kind, limit) => {
@@ -36,10 +36,14 @@ const Q_SPACE_TEAMS = `query lastday_spaceTeams($s: ID!) {
   atlassianTeamsBySpace(spaceAri: $s, first: 5) { edges { node { __typename ... on AtlassianTeam { id displayName } } } }
 }`;
 const Q_TEAM_MEMBERS = `query lastday_teamMembers($t: ID!) {
-  atlassianTeamMembers(teamAri: $t, first: 50) { edges { node { __typename ... on AtlassianUser { accountId name } } } }
+  atlassianTeamMembers(teamAri: $t, first: 25) { edges { node { __typename ... on AtlassianUser { accountId name } } } }
 }`;
 const Q_USER_TEAMS = `query lastday_userTeams($u: ID!) {
   atlassianUserInTeams(userId: $u, first: 10) { edges { node { __typename ... on AtlassianTeam { id displayName } } } }
+}`;
+
+const Q_USER_WORK = `query lastday_userWork($u: ID!) {
+  atlassianUserAssignedJiraWorkItems(userId: $u, first: 25) { edges { node { __typename ... on JiraWorkItem { id } } } }
 }`;
 
 /** Teamwork Graph reads; failures are recorded once as a note and never stop the scan. */
@@ -63,6 +67,7 @@ function graphReader(ctx) {
   };
   return {
     async pageContributors(pageId) {
+      // An app or deleted account among the contributors adds a GraphQL error; the readable ones still come back.
       const d = await run(Q_PAGE_CONTRIBUTORS, { id: `ari:cloud:confluence:${ctx.cloudId}:page/${pageId}` });
       return nodes(d && d.confluencePageContributors).filter((n) => n.accountId);
     },
@@ -77,6 +82,11 @@ function graphReader(ctx) {
     async userTeams(accountId) {
       const d = await run(Q_USER_TEAMS, { u: `ari:cloud:identity::user/${accountId}` });
       return nodes(d && d.atlassianUserInTeams).filter((n) => n.id);
+    },
+    /** Ids of the work items assigned to a person (25 at most, the graph's limit). */
+    async workItems(accountId) {
+      const d = await run(Q_USER_WORK, { u: `ari:cloud:identity::user/${accountId}` });
+      return nodes(d && d.atlassianUserAssignedJiraWorkItems).map((n) => (/issue\/(\d+)$/.exec(n.id || '') || [])[1]).filter(Boolean);
     },
   };
 }
@@ -94,6 +104,24 @@ async function linkedTeamCandidates(ctx, ari, containerName) {
     }
   }
   return out;
+}
+
+/**
+ * Who works in a project now, according to the Teamwork Graph: the people who resolved work there, ranked by the work items there that the graph links them to (updated in the last 90 days).
+ */
+async function activeInProject(ctx, project) {
+  if (ctx.quick || !ctx.graphAs) return [];
+  const { counts } = await resolvedBy(ctx, `project = ${project.id} AND resolved >= -90d AND assignee is not EMPTY ORDER BY resolved DESC`);
+  const people = [];
+  for (const [id] of counts.slice(0, 5)) {
+    const u = await human(id, ctx.leaver.accountId);
+    if (!u) continue;
+    const ids = await ctx.tg.workItems(id);
+    if (!ids.length) continue;
+    const here = await jira('POST', route`/rest/api/3/search/jql`, { jql: `project = ${project.id} AND updated >= -90d AND id in (${ids.join(',')})`, fields: ['key'], maxResults: 100 }).catch(() => null);
+    people.push({ accountId: u.accountId, name: u.name, n: here && here.issues ? here.issues.length : 0 });
+  }
+  return rankActive(people, project.name);
 }
 
 /* --------------------------------------------------------------- helpers -- */
@@ -165,6 +193,7 @@ async function collectProjects(ctx, projects) {
       const u = await human(id, L.accountId);
       if (u) candidates.push({ accountId: u.accountId, name: u.name, source: 'other-admin', reason: `Also an admin of ${p.name}` });
     }
+    if (led.indexOf(p) < LIMITS.activeProjects) candidates.unshift(...(await activeInProject(ctx, p).catch(() => [])));
     candidates.push(...(await linkedTeamCandidates(ctx, `ari:cloud:jira:${ctx.cloudId}:project/${p.id}`, p.name)));
     const byDefault = detail.assigneeType === 'PROJECT_LEAD';
     items.push({
@@ -418,15 +447,17 @@ async function collectPages(ctx) {
   }
   // Evidence: who else worked on each page (Teamwork Graph), ranked by their edits (page history).
   await mapLimit(ctx.quick ? [] : items.slice(0, LIMITS.pageEvidence), 4, async (item) => {
-    const edits = new Map();
+    let edits = new Map();
+    let authors = new Set();
     try {
-      const v = await confluence('GET', route`/wiki/api/v2/pages/${item.objectId}/versions?${qs({ limit: 50 })}`);
-      for (const ver of v.results || []) if (ver.authorId) edits.set(ver.authorId, (edits.get(ver.authorId) || 0) + 1);
+      const v = await confluence('GET', route`/wiki/api/v2/pages/${item.objectId}/versions?${qs({ limit: 25, 'body-format': 'storage' })}`);
+      ({ edits, authors } = contentEdits(v.results || []));
     } catch (e) {
       // history is optional evidence
     }
     const contributors = await ctx.tg.pageContributors(item.objectId);
-    const ids = [...new Set([...contributors.map((c) => c.accountId), ...edits.keys()])];
+    // Someone whose only versions left the text alone (an owner or title change) did not work on the page.
+    const ids = [...new Set([...contributors.map((c) => c.accountId), ...edits.keys()])].filter((id) => edits.has(id) || !authors.has(id));
     const people = [];
     for (const id of ids) {
       const u = await human(id, L.accountId);
@@ -592,7 +623,7 @@ function manualItems(ctx, hardware, record) {
       objectId: h.objectKey,
       title: `${h.label} (${h.typeName.replace(/s$/, '').toLowerCase()})`,
       url: `/jira/assets/object/${h.objectId}`,
-      why: `Assets lists it for ${first}${record ? ` (${record.objectKey})` : ''}.`,
+      why: `Listed for ${first} in Assets.`,
       facts: { objectKey: h.objectKey, objectId: h.objectId },
       candidates: [],
     });

@@ -12,7 +12,6 @@ const ForgeReconciler = ForgeReconcilerModule.default ?? ForgeReconcilerModule;
 
 const STATUS = {
   'needs-owner': { label: 'Needs a new owner', appearance: 'moved' },
-  done: { label: 'Handed over', appearance: 'success' },
   failed: { label: 'Not changed', appearance: 'removed' },
   gone: { label: 'No longer theirs', appearance: 'default' },
 };
@@ -23,7 +22,7 @@ const PAGE = 10;
 
 const TOUR_ADMIN = [
   { id: 'progress', title: 'Follow the handover', text: 'Five steps take this request from a plan to closed. The current one is highlighted.' },
-  { id: 'map', title: 'See who takes over what', text: 'Each ribbon leads to a new owner, chosen from their activity, role or team. Select one to filter the list below.' },
+  { id: 'map', title: 'See who takes over what', text: 'Each ribbon leads to a new owner. Select a name to see only what they take over.' },
   { id: 'action', title: 'Schedule it once', text: 'The handover runs at the end of the last working day. If that date changes, so does the run.' },
   { id: 'details', title: 'Adjust the details', text: 'Change any new owner, tick off the manual checks, and see everything that happened. The request can close when nothing is left.' },
 ];
@@ -82,9 +81,14 @@ function HandoverMap({ v, selected, onSelect }) {
   );
 }
 
+const reasonFor = (item) => {
+  if (['done', 'failed', 'gone'].includes(item.status)) return (item.result && item.result.text) || '';
+  return (item.successor ? item.successor.reason : item.noOwner) || '';
+};
+
 function OwnerCell({ item }) {
   const st = STATUS[item.status];
-  const note = item.status === 'done' || item.status === 'failed' || item.status === 'gone' ? item.result && item.result.text : item.successor ? item.successor.reason : item.noOwner;
+  if (item.successor && item.status !== 'gone' && item.status !== 'failed') return <User accountId={item.successor.accountId} />;
   return (
     <Stack space="space.050">
       {item.successor && item.status !== 'gone' ? <User accountId={item.successor.accountId} /> : null}
@@ -93,7 +97,6 @@ function OwnerCell({ item }) {
           <Lozenge appearance={st.appearance}>{st.label}</Lozenge>
         </Inline>
       ) : null}
-      {note ? <Muted>{note}</Muted> : null}
     </Stack>
   );
 }
@@ -101,6 +104,7 @@ function OwnerCell({ item }) {
 function HandoverTable({ v, owner, clearOwner, onChange }) {
   const canChange = !['running', 'done', 'canceled'].includes(v.state);
   const items = tableItems(v, owner);
+  const acts = canChange && items.some((i) => !['done', 'gone'].includes(i.status));
   const from = owner === NEEDS ? 'things that need a new owner' : owner === OTHERS ? 'the smaller shares' : `what goes to ${((v.groups || []).find((g) => g.accountId === owner) || {}).name}`;
   return (
     <Stack space="space.100">
@@ -116,7 +120,7 @@ function HandoverTable({ v, owner, clearOwner, onChange }) {
         key={owner || 'all'}
         label="Handover"
         rowsPerPage={items.length > PAGE ? PAGE : undefined}
-        head={{ cells: [{ key: 'thing', content: 'Owns', width: 44 }, { key: 'owner', content: 'New owner', width: 42 }, { key: 'act', content: '', width: 14 }] }}
+        head={{ cells: [{ key: 'thing', content: 'Owns', width: 34 }, { key: 'owner', content: 'New owner', width: 24 }, { key: 'why', content: v.lastRun ? 'Result' : 'Why', width: acts ? 28 : 42 }, ...(acts ? [{ key: 'act', content: '', width: 14 }] : [])] }}
         rows={items.map((i) => ({
           key: i.id,
           cells: [
@@ -133,23 +137,27 @@ function HandoverTable({ v, owner, clearOwner, onChange }) {
                   )}
                   <Inline space="space.075" alignBlock="center">
                     <Muted>{i.kindLabel}</Muted>
-                    {i.isNew ? <Lozenge appearance="new">New</Lozenge> : null}
+                    {i.isNew ? <Lozenge appearance="inprogress">New</Lozenge> : null}
                   </Inline>
                 </Stack>
               ),
             },
             { key: 'owner', content: <OwnerCell item={i} /> },
-            {
-              key: 'act',
-              content:
-                canChange && !['done', 'gone'].includes(i.status) ? (
-                  <Button appearance="subtle" spacing="compact" onClick={() => onChange(i)}>
-                    {i.successor ? 'Change' : 'Choose'}
-                  </Button>
-                ) : (
-                  <Text>{''}</Text>
-                ),
-            },
+            { key: 'why', content: <Muted>{reasonFor(i)}</Muted> },
+            ...(acts
+              ? [
+                  {
+                    key: 'act',
+                    content: ['done', 'gone'].includes(i.status) ? (
+                      <Text>{''}</Text>
+                    ) : (
+                      <Button appearance="subtle" spacing="compact" onClick={() => onChange(i)}>
+                        {i.successor ? 'Change' : 'Choose'}
+                      </Button>
+                    ),
+                  },
+                ]
+              : []),
           ],
         }))}
         emptyView={<EmptyState header="Nothing to hand over" headingLevel={4} description={`${firstName(v.leaver.name)} owns nothing in Jira or Confluence that other people depend on.`} />}
@@ -196,7 +204,6 @@ function Activity({ v }) {
           <Fact label="Leaving">
             <User accountId={v.leaver.accountId} />
             {v.leaverHow ? <Muted>{v.leaverHow}</Muted> : null}
-            {v.record ? <Muted>{`Assets: ${v.record.objectKey}`}</Muted> : null}
           </Fact>
           <Fact label="Last working day">
             <Text>{v.request.lastDayText ? `${v.request.lastDayText}${v.leaver.zone ? ` (${v.leaver.zone})` : ''}` : 'Not set'}</Text>
@@ -268,7 +275,7 @@ function ChangeOwnerModal({ item, onClose, onSave }) {
             Cancel
           </Button>
           <LoadingButton appearance="primary" isDisabled={!pick} isLoading={saving} onClick={() => save(pick)}>
-            Save
+            Select
           </LoadingButton>
         </ButtonGroup>
       </ModalFooter>
@@ -287,21 +294,24 @@ function ConfirmModal({ v, mode, onClose, onConfirm }) {
       </ModalHeader>
       <ModalBody>
         <Stack space="space.200">
-          <Fact label="Runs">
-            <Text>
-              <Strong>{!schedule ? 'Now' : v.plannedInPast ? 'Within 5 minutes (the last working day has passed)' : v.plannedRunText}</Strong>
-            </Text>
-          </Fact>
-          <Box xcss={wide}>
-            {groups.map((g) => (
-              <Box key={g.accountId} xcss={row}>
-                <Inline spread="space-between" alignBlock="center" space="space.200">
-                  <User accountId={g.accountId} />
-                  <Text>{plural(g.left.length, 'thing')}</Text>
-                </Inline>
-              </Box>
-            ))}
-          </Box>
+          {schedule ? (
+            <Fact label="Runs">
+              <Text>
+                <Strong>{v.plannedInPast ? 'Within 5 minutes (the last working day has passed)' : v.plannedRunText}</Strong>
+              </Text>
+            </Fact>
+          ) : null}
+          <DynamicTable
+            label="New owners"
+            head={{ cells: [{ key: 'owner', content: 'New owner', width: 70 }, { key: 'n', content: 'Takes over', width: 30 }] }}
+            rows={groups.map((g) => ({
+              key: g.accountId,
+              cells: [
+                { key: 'owner', content: <User accountId={g.accountId} /> },
+                { key: 'n', content: <Text>{plural(g.left.length, 'thing')}</Text> },
+              ],
+            }))}
+          />
           {v.moreWords && v.lastRun ? <Text>{`Also the next ${v.moreWords} ${firstName(v.leaver.name)} still owns, with new owners chosen by the same rules.`}</Text> : null}
           <Muted>Everything is checked again before it changes. A receipt is added to this request as an internal comment.</Muted>
         </Stack>
@@ -333,6 +343,7 @@ function ConfirmModal({ v, mode, onClose, onConfirm }) {
 }
 
 function Actions({ v, act, onConfirm, onChange }) {
+  if (v.progress) return null;
   const primary = primaryAction(v);
   const retry = v.state === 'needs-attention' && (v.counts.planned > 0 || v.counts.failed > 0);
   const buttons = [];
@@ -353,7 +364,7 @@ function Actions({ v, act, onConfirm, onChange }) {
   if (canRunNow(v)) {
     buttons.push(
       <Button key="r" appearance={primary === 'now' ? 'primary' : 'default'} onClick={() => onConfirm('now')}>
-        {retry ? 'Try again' : 'Run now'}
+        {retry ? 'Try again' : 'Hand over now'}
       </Button>,
     );
   }
@@ -364,7 +375,7 @@ function Actions({ v, act, onConfirm, onChange }) {
       </Button>,
     );
   }
-  if (!['running', 'preparing', 'canceled'].includes(v.state)) {
+  if (['ready', 'needs-attention'].includes(v.state)) {
     buttons.push(
       <Button key="c" appearance="subtle" onClick={() => act('recheck')}>
         Check again
@@ -412,7 +423,7 @@ function AdminView({ v, act, tour, setChanging, setConfirming }) {
   return (
     <Stack space="space.200">
       <Spot tour={tour} ids={['map']}>
-        <HandoverMap v={v} selected={tab === 1 ? MANUAL : owner} onSelect={select} />
+        <HandoverMap v={v} selected={owner} onSelect={select} />
       </Spot>
       <Spot tour={tour} ids={['action']}>
         <Actions v={v} act={act} onConfirm={setConfirming} onChange={setChanging} />
@@ -511,8 +522,8 @@ function App() {
   const showsPlan = Boolean(v && !v.untracked && v.leaver && !['unknown-person', 'preparing'].includes(v.state));
   const tour = useTour('panel', v && v.admin ? TOUR_ADMIN : TOUR_VIEWER, showsPlan);
 
-  if (!v && !error) return <Loading text="Loading the handover…" />;
-  if (v && v.untracked) return <Muted>A Jira admin can turn on handovers for this request type in Jira settings &gt; Apps &gt; Last Day.</Muted>;
+  if (!v) return error ? <ErrorBox error={error} onRetry={load} /> : <Loading text="Loading the handover…" />;
+  if (v.untracked) return <Muted>A Jira admin can turn on handovers for this request type in Jira settings &gt; Apps &gt; Last Day.</Muted>;
   const steps = v ? stepsFor(v) : null;
   const blocked = Boolean(v && v.state === 'ready' && v.counts.needsOwner);
   return (

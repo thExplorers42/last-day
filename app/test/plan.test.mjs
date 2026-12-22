@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildPlan, mergeScan, counts, doneCheck, groupBySuccessor, stateAfterRun, chooseSuccessor, moreLine } from '../src/engine/plan.js';
+import { buildPlan, mergeScan, counts, doneCheck, groupBySuccessor, stateAfterRun, chooseSuccessor, moreLine, rankActive, contentEdits } from '../src/engine/plan.js';
 import { STATUS, STATE } from '../src/engine/model.js';
 
 const RYAN = { accountId: 'ryan', name: 'Ryan Lee', timeZone: 'America/New_York', active: true };
@@ -174,10 +174,24 @@ test('a list that stopped at its limit keeps the request open after the run, unt
   assert.equal(stateAfterRun(ran), STATE.attention);
   const d = doneCheck({ ...ran, state: STATE.attention });
   assert.equal(d.open, 1);
-  assert.equal(d.message, 'Ryan owned more than 100 pages, so this run handed over the first ones. Click Run now in the Ownership handover panel to hand over the next ones.');
+  assert.equal(d.message, 'Ryan owned more than 100 pages, so this run handed over the first ones. Choose Hand over now in the Ownership handover panel to hand over the next ones.');
   const last = { ...ran, stats: { capped: [] } };
   assert.equal(stateAfterRun(last), STATE.done);
   assert.deepEqual([doneCheck({ ...last, state: STATE.done }).open, doneCheck({ ...last, state: STATE.done }).message], [0, '']);
   // The site-wide project list stopping at 1000 is not something a second run would fix, so it never blocks.
   assert.equal(stateAfterRun({ ...ran, stats: { capped: ['project-lead'] } }), STATE.done);
+});
+
+test('people active in a project take it over before the manager, most active first', () => {
+  const active = rankActive([{ accountId: 'a', name: 'Ann', n: 4 }, { accountId: 'b', name: 'Bo', n: 9 }, { accountId: 'c', name: 'Cy', n: 2 }], 'Payments');
+  assert.deepEqual(active.map((c) => c.accountId), ['b', 'a']);
+  assert.match(active[0].reason, /^Assigned 9 Payments work items .*\(Teamwork Graph\)$/);
+  assert.deepEqual(rankActive([{ accountId: 'c', name: 'Cy', n: 2 }], 'Payments'), []);
+});
+
+test('changing only the owner of a page is not an edit', () => {
+  const v = (authorId, value) => ({ authorId, page: { body: { storage: { value } } } });
+  const { edits, authors } = contentEdits([v('admin', 'two'), v('app', 'two'), v('kevin', 'two'), v('kevin', 'one'), v('ryan', '')]);
+  assert.deepEqual([...edits], [['kevin', 2], ['ryan', 1]]);
+  assert.ok(authors.has('admin') && !edits.has('admin'));
 });

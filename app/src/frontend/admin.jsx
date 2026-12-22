@@ -25,18 +25,6 @@ const DONE_CHECK = {
   unknown: { label: 'Unknown', appearance: 'default' },
 };
 
-const stat = xcss({ padding: 'space.200', width: '180px', borderColor: 'color.border', borderWidth: 'border.width', borderStyle: 'solid', borderRadius: '8px' });
-const Stat = ({ n, label }) => (
-  <Box xcss={stat}>
-    <Stack space="space.050">
-      <Heading size="large" as="h3">
-        {String(n)}
-      </Heading>
-      <Text color="color.text.subtle">{label}</Text>
-    </Stack>
-  </Box>
-);
-
 function Handovers({ s, watching, openSettings }) {
   if (!s.recent.length) {
     return watching ? (
@@ -54,36 +42,29 @@ function Handovers({ s, watching, openSettings }) {
     );
   }
   return (
-    <Stack space="space.300">
-      <Inline space="space.200" shouldWrap rowSpace="space.200">
-        <Stat n={s.overview.needsAdmin} label="Need an admin" />
-        <Stat n={s.overview.scheduled} label="Scheduled" />
-        <Stat n={s.overview.done} label="Done" />
-      </Inline>
-      <DynamicTable
-        label="Handovers"
-        rowsPerPage={s.recent.length > 10 ? 10 : undefined}
-        head={{
-          cells: [
-            { key: 'r', content: 'Request' },
-            { key: 'p', content: 'Leaving' },
-            { key: 's', content: 'Status' },
-            { key: 'd', content: 'Last working day' },
-            { key: 'w', content: 'Runs' },
-          ],
-        }}
-        rows={s.recent.map((r) => ({
-          key: r.issueId,
-          cells: [
-            { key: 'r', content: <Link href={`/browse/${r.issueKey}`}>{r.issueKey}</Link> },
-            { key: 'p', content: r.leaver ? <User accountId={r.leaver.accountId} /> : <Text>Not chosen</Text> },
-            { key: 's', content: <Lozenge appearance={r.appearance}>{r.stateLabel}</Lozenge> },
-            { key: 'd', content: <Text>{r.lastDayText || 'Not set'}</Text> },
-            { key: 'w', content: <Text>{r.runText || '–'}</Text> },
-          ],
-        }))}
-      />
-    </Stack>
+    <DynamicTable
+      label="Handovers"
+      rowsPerPage={s.recent.length > 10 ? 10 : undefined}
+      head={{
+        cells: [
+          { key: 'r', content: 'Request' },
+          { key: 'p', content: 'Leaving' },
+          { key: 's', content: 'Status' },
+          { key: 'd', content: 'Last working day' },
+          { key: 'w', content: 'Runs' },
+        ],
+      }}
+      rows={s.recent.map((r) => ({
+        key: r.issueId,
+        cells: [
+          { key: 'r', content: <Link href={`/browse/${r.issueKey}`}>{r.issueKey}</Link> },
+          { key: 'p', content: r.leaver ? <User accountId={r.leaver.accountId} /> : <Text>Not chosen</Text> },
+          { key: 's', content: <Lozenge appearance={r.appearance}>{r.stateLabel}</Lozenge> },
+          { key: 'd', content: <Text>{r.lastDayText || 'Not set'}</Text> },
+          { key: 'w', content: <Text>{r.runText || '–'}</Text> },
+        ],
+      }))}
+    />
   );
 }
 
@@ -200,7 +181,7 @@ function App() {
   // A site that watches nothing starts on Settings; the tour opens the tab each step is about.
   const tab = tour.step ? tour.step.tab : picked !== null ? picked : watching || (s && s.recent.length) ? HANDOVERS : SETTINGS;
 
-  if (!s) return error ? <ErrorBox error={error} /> : <Loading />;
+  if (!s) return error ? <ErrorBox error={error} onRetry={load} /> : <Loading text="Loading handovers…" />;
   return (
     <Stack space="space.200">
       <Inline spread="space-between" alignBlock="center">
@@ -231,14 +212,14 @@ function App() {
         </TabPanel>
         <TabPanel>
           <Box xcss={panelTop}>
-          <Stack space="space.400">
-            <Spot tour={tour} ids={['watch', 'check']}>
-              <RequestTypes s={s} act={act} busy={busy} />
-            </Spot>
-            <Spot tour={tour} ids={['time']}>
-              <RunTime s={s} act={act} busy={busy} />
-            </Spot>
-          </Stack>
+            <Stack space="space.400">
+              <Spot tour={tour} ids={['watch', 'check']}>
+                <RequestTypes s={s} act={act} busy={busy} />
+              </Spot>
+              <Spot tour={tour} ids={['time']}>
+                <RunTime s={s} act={act} busy={busy} />
+              </Spot>
+            </Stack>
           </Box>
         </TabPanel>
       </Tabs>

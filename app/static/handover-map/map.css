@@ -10,11 +10,11 @@ svg { position: absolute; inset: 0; }
 .leaver { position: absolute; left: 0; top: 50%; width: 140px; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; text-align: center; }
 .avatar {
   width: 40px; height: 40px; margin-bottom: 4px; border-radius: 50%; display: grid; place-items: center; font-weight: 600;
-  color: var(--ds-text-inverse, #fff); background: var(--ds-background-neutral-bold, #44546f);
+  color: var(--ds-text-inverse, #fff); background: var(--ds-background-neutral-bold, #292a2e);
 }
 .sub { font-size: 12px; line-height: 16px; color: var(--ds-text-subtle, #505258); }
 
-.bar { fill: var(--ds-background-neutral-bold, #44546f); }
+.bar { fill: var(--ds-background-neutral-bold, #292a2e); }
 .ribbon { fill: none; opacity: 0.45; }
 .dim { opacity: 0.12; }
 .ribbon.planned { stroke: var(--ds-background-accent-blue-subtler, #cfe1fd); opacity: 1; }
@@ -30,7 +30,7 @@ svg { position: absolute; inset: 0; }
 .end.neutral { fill: var(--ds-background-accent-gray-bolder, #6b6e76); }
 
 .target {
-  position: absolute; right: 0; height: 48px; padding: 0 8px; display: flex; align-items: center; gap: 12px; text-align: left;
+  position: absolute; right: 0; height: 40px; padding: 0 8px; display: flex; align-items: center; gap: 12px; text-align: left;
   font: inherit; color: inherit; border: 0; border-radius: 6px; background: transparent; cursor: pointer;
 }
 .target:hover { background: var(--ds-background-neutral-subtle-hovered, #0515240f); }
