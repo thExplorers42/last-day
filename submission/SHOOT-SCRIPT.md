@@ -6,7 +6,7 @@ production app. Times are targets for the edit, not for the recording.
 **The story in one line:** an engineering manager leaves, and nobody has to find out later what Ryan owned.
 **Who:** Priya, the one Jira admin in IT (you play Priya). Ryan Lee leaves on Wednesday.
 **The bonus shot is shot 5, and it must finish by 1:00:** the Teamwork Graph decides who takes over, with its reasons on screen.
-**The line to remember:** "Ryan's last day ended at 5:30. Nothing else did."
+**The line to remember:** "Quit at 5:30 and nothing breaks tomorrow."
 
 ## Timing
 
@@ -23,7 +23,7 @@ production app. Times are targets for the edit, not for the recording.
 | 9 | 1:38–1:58 | The handover | The run | "End of the last day…" |
 | 10 | 1:58–2:16 | Close it, ask again | Manual checks, Done, MCP | "Three things need hands…" |
 | 11 | 2:16–2:26 | The morning after | New bug, already assigned | "Next morning…" |
-| 12 | 2:26–2:36 | Close | Architecture, name card | "Ryan's last day…" |
+| 12 | 2:26–2:36 | Close | Architecture, name card | "Quit at five-thirty…" |
 
 If it runs long, cut shot 6 to the answer only, then trim shot 2. Never cut shots 5, 8, 9 and 11.
 
@@ -154,7 +154,7 @@ account, it can ask the same question, over MCP. This time: yes."
 ### Shot 12 (2:26–2:36)
 **Do:** nothing to record. In the edit, show [film-cards/architecture-card.png](film-cards/architecture-card.png) for 5 s, then the end card
 [film-cards/end-card.png](film-cards/end-card.png) for 5 s. Both are 1920×1080.
-**Say:** (over the diagram) "Ryan's last day ended at five-thirty." *(pause)* "Nothing else did." (over the card) "Last Day."
+**Say:** (over the diagram) "Quit at five-thirty…" *(pause)* "…and nothing breaks tomorrow." (over the card) "Last Day."
 
 ---
 
@@ -199,10 +199,12 @@ account, it can ask the same question, over MCP. This time: yes."
 
 **Thumbnail:** `submission/devpost/thumbnail-youtube.png`
 
-**Title:** `Last Day · their last day ended at 5:30, nothing else did`
+**Title:** `Last Day · Quit at 5:30 and nothing breaks tomorrow.`
 
 **Description:**
 ```
+Quit at 5:30 and nothing breaks tomorrow.
+
 When someone leaves, the project leads, filters, dashboards, pages and approvals they own stay behind, and teams find out one broken thing at a time. Last Day reads the offboarding request HR already files, shows everything the person owns on a handover map, and picks a new owner for each thing, with a reason. A Jira admin confirms once. At 5:30 pm on the actual last working day, it hands everything over and checks each change from the new owner's side. If HR moves the date, the handover moves too. The request can't close until nothing is left. A Rovo agent and MCP tools answer "is it safe to switch this person off?"
 
 Built on Atlassian Forge for Codegeist 2026. Eligible for Runs on Atlassian.

@@ -27,7 +27,7 @@ The film is a real screen recording of the live app on the Codegeist demo site, 
    - HR moving his last day (the twist);
    - the run that finds the dashboard he made in his notice period, hands everything over and verifies it;
    - the receipt, the ticks, and Done.
-6. **How does it end?** The morning after his last day. Ryan's team logs a payments bug, and it lands with Mitch, the new lead, as if nothing happened. Closing line: **"Ryan's last day ended at 5:30. Nothing else did."** Then the name: "Last Day, for Jira Service Management."
+6. **How does it end?** The morning after his last day. Ryan's team logs a payments bug, and it lands with Mitch, the new lead, as if nothing happened. Closing line: **"Quit at 5:30 and nothing breaks tomorrow."** Then the name: "Last Day, for Jira Service Management."
 
 ## Choices
 - **Hook:** the lived moment, with the product's world on screen from the first frame (Ryan's request). The *when* (a handover that runs itself at 5:30 pm on his actual last day) is said and shown by 0:42, in beat 3. The twist (HR moves the date and nobody tells IT) lands in the middle third, at about 1:30, so it still surprises (DECISIONS 41).
@@ -58,7 +58,7 @@ The film is a real screen recording of the live app on the Codegeist demo site, 
 | 8 | 1:55–2:25 | The run | "At five-thirty on his last day, it checks Ryan again and finds a dashboard he shared yesterday. Then it hands everything over, and checks each change as the new owner would see it." | The run: "Checking again what Ryan owns" → History "Checked again: 1 new thing found (Q1 payments review)" → "Mitch Davis took over 7 things", green **Handed over** lozenges, "Verified: Mitch Davis owns it. The LVG2 board still uses it." → the receipt as an internal note (top lines only). |
 | 9 | 2:25–2:38 | Done, honestly | "Two things an app can't do: automation flows, and the laptops. A person ticks them, and the request can close." | Tick Automation flows and both laptops → "Done. Everything has a new owner, and the request can be closed." → Mark as done → **Done**. |
 | 10 | 2:38–2:48 | Before the switch-off | "At six, IT's deprovisioning agent asks one question before switching Ryan off." | A terminal or Claude Code connected to Last Day's MCP endpoint: `check-person` "Ryan Lee" → "safeToDeactivate": true, with the receipt summary. (Optional, if time allows: Rovo chat "What would break if Alana Grant left today?" → "Not yet: Alana Grant owns at least … things".) |
-| 11 | 2:48–3:00 | Payoff | "The next morning, Ryan's team logs a payments bug. It lands with Mitch. Nobody notices a thing." … "Ryan's last day ended at 5:30. Nothing else did." "Last Day, for Jira Service Management." | Create a work item in Payments Platform (LVG2) → created, assignee **Mitch Davis** (the new project lead). End on the work item. |
+| 11 | 2:48–3:00 | Payoff | "The next morning, Ryan's team logs a payments bug. It lands with Mitch. Nobody notices a thing." … "Quit at 5:30 and nothing breaks tomorrow." "Last Day, for Jira Service Management." | Create a work item in Payments Platform (LVG2) → created, assignee **Mitch Davis** (the new project lead). End on the work item. |
 
 ## Setup before recording
 

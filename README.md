@@ -1,6 +1,6 @@
 # Last Day
 
-**Others transfer what a leaver owns; Last Day does it by itself at the end of the actual last day, follows HR's date changes, and proves it.**
+**Quit at 5:30 and nothing breaks tomorrow.**
 
 When someone leaves, the things other people depend on quietly break once their account is switched off: the filter behind the team's board, the project's default assignee, the runbook pages, the approval nobody else can give. Last Day finds them as soon as HR raises the offboarding request. It hands them over at 5:30 pm on the last working day, in the person's own time zone, and moves with the request when HR changes the date. It checks each change from the new owner's side and keeps the request open until nothing is left.
 

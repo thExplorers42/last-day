@@ -177,3 +177,5 @@ Each entry: the decision, then why. Newest last.
 55. **2026-12-22 — The film shows the graph choosing the new owners before 1:00.** The opening was cut from 40 s to 28 s (the failed-automation email went) to make room.
 
 56. **2026-12-22 — The form enters one bonus: Teamwork Graph.** The MCP tools and the Rovo agent get short "Also relevant" notes. The thumbnails are now the relay-runner drawings, and the gallery uses only 22 Dec production screens.
+
+57. **2026-12-22 — The pitch is "Quit at 5:30 and nothing breaks tomorrow."** The user locked it. It is also the README tagline, the YouTube title and first line, and the film's closing line.

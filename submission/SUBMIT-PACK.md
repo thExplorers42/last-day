@@ -14,7 +14,7 @@ Deadline as written: **22 Dec 2026, 20:00 UTC** (Devpost locks the form at that 
 
 | # | Pitch | Words | Note |
 |---|---|---|---|
-| 1 | **Their last day ended at 5:30. Nothing else did.** | 9 | **Pick.** A concrete time and a small mystery. It is the film's closing line, and it is literally what the app does: at 5:30 pm on the last working day, in the leaver's own time zone, it hands everything over, so nothing they owned stops working. |
+| 1 | **Quit at 5:30 and nothing breaks tomorrow.** | 7 | **Final, chosen by the user.** It is also the film's closing line. |
 | 2 | HR moves the last day. The handover follows. | 8 | The twist no other entry has. Too abstract before you know what "the handover" is. |
 | 3 | Someone left. Now Jira won't create work items. | 8 | The real error behind the problem (default assignee deactivated). Strong hook, but says nothing about the fix. |
 | 4 | Is it safe to switch Ryan off? Not yet. | 9 | The MCP and Rovo question. Good for the bonus, but narrows the product to a check. |
@@ -22,7 +22,7 @@ Deadline as written: **22 Dec 2026, 20:00 UTC** (Devpost locks the form at that 
 | 6 | The offboarding request that can't close too early. | 8 | The Done check. True, but a side feature. |
 | 7 | Offboarding that hands over everything on the last day. | 9 | Plain and accurate. No curiosity. |
 
-Devpost's "elevator pitch" field takes up to 200 characters. Paste: `Their last day ended at 5:30. Nothing else did.`
+Devpost's "elevator pitch" field takes up to 200 characters. Paste: `Quit at 5:30 and nothing breaks tomorrow.`
 
 ---
 
@@ -203,9 +203,11 @@ Note: an app that has a licence in its manifest, or that was submitted to the Ma
 **VIDEO: none yet.** The user records it from [SHOOT-SCRIPT.md](SHOOT-SCRIPT.md).
 
 For when it exists (Unlisted, not Private):
-- **TITLE:** `Last Day · their last day ended at 5:30, nothing else did`
+- **TITLE:** `Last Day · Quit at 5:30 and nothing breaks tomorrow.`
 - **DESCRIPTION:**
   ```
+  Quit at 5:30 and nothing breaks tomorrow.
+
   When someone leaves, the project leads, filters, dashboards, pages and approvals they own stay behind, and teams find out one broken thing at a time. Last Day reads the offboarding request HR already files, shows everything the person owns on a handover map, and picks a new owner for each thing, with a reason. A Jira admin confirms once. At 5:30 pm on the actual last working day, it hands everything over and checks each change from the new owner's side. If HR moves the date, the handover moves too. The request can't close until nothing is left. A Rovo agent and MCP tools answer "is it safe to switch this person off?"
 
   Built on Atlassian Forge for Codegeist 2026. Eligible for Runs on Atlassian.

@@ -2,7 +2,7 @@
 
 **Project name:** Last Day
 
-**Elevator pitch (under 200 characters):** Others transfer what a leaver owns. Last Day does it by itself at the end of the actual last day, follows HR's date changes, and proves every change.
+**Elevator pitch (under 200 characters):** Quit at 5:30 and nothing breaks tomorrow.
 
 **Category:** Apps for Business Teams
 **Bonus prizes:** Best app with Atlassian MCP · Best Teamwork Graph integration · Best Agents
