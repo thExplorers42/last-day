@@ -36,6 +36,7 @@ LVG2_ID, CARD_COMPONENT = '10236', '10217'
 BOARD_FILTER, TRIAGE_FILTER, HEALTH_DASHBOARD = '10237', '10250', '10101'
 SPACE_ID = '4358147'
 PAGES = ['Card payments runbook', 'Refunds escalation', 'Payments on-call handbook']
+FILM_BUG = 'Card capture retries fail after a timeout'
 APPROVAL_KEY, APPROVERS_FIELD = 'LVG-3', 'customfield_10003'
 
 
@@ -80,6 +81,26 @@ class Reset:
             self.check(f'{key}: offboarding request for Ryan Lee (deleted)', False, lambda key=key: site('DELETE', f'/rest/api/3/issue/{key}'))
         if not keys:
             print('  ok       no offboarding request for Ryan Lee in LVG')
+
+    # ------------------------------------------------------- the film's bug --
+    def film_bug(self):
+        found = site('POST', '/rest/api/3/search/jql', {'jql': 'project = LVG2 ORDER BY created DESC', 'fields': ['summary'], 'maxResults': 50})
+        keys = [i['key'] for i in found.get('issues', []) if i['fields']['summary'].strip() == FILM_BUG]
+        if not keys:
+            print('  ok       no bug left from the film in LVG2')
+
+        def delete():  # only a project admin can delete here, so the site admin joins the role for a moment
+            me = site('GET', '/rest/api/3/myself')['accountId']
+            roles = site('GET', f'/rest/api/3/project/{LVG2_ID}/role')
+            role = f'/rest/api/3/project/{LVG2_ID}/role/' + next(v for k, v in roles.items() if k.lower().startswith('administrator')).rstrip('/').split('/')[-1]
+            site('POST', role, {'user': [me]})
+            try:
+                for key in keys:
+                    site('DELETE', f'/rest/api/3/issue/{key}')
+            finally:
+                site('DELETE', f'{role}?user={me}')
+        if keys:
+            self.check(f'{", ".join(keys)}: the bug from the film (deleted)', False, delete)
 
     # ----------------------------------------------------------------- Jira --
     def project(self):
@@ -172,6 +193,7 @@ def run(apply):
     if apply and r.differs:
         time.sleep(3)  # let the delete trigger drop the plans before ownership changes back
     print('Jira (LVG2, LVG-3)')
+    r.film_bug()
     r.project()
     r.filters_and_dashboard()
     r.approval()

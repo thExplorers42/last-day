@@ -181,8 +181,7 @@ account, it can ask the same question, over MCP. This time: yes."
 **Props to make first:** A (chat), B (spreadsheet), C (three sticky notes). The title, architecture and end cards are ready in [film-cards/](film-cards/).
 
 **When you finish (do not skip)**
-- [ ] Delete the bug from shot 11.
-- [ ] `scripts/film_mode.sh off`. It removes the limit, deletes Ryan's request and gives Ryan everything back. It must end with "Film mode
+- [ ] `scripts/film_mode.sh off`. It removes the limit, deletes Ryan's request and the bug from shot 11, and gives Ryan everything back. It must end with "Film mode
       is OFF." Judges' installs find almost nothing while the limit is on.
 
 **To redo a take after the run:** `python3 scripts/prod_reset.py`, wait a minute, then `scripts/film_request.py 2026-12-23` again.

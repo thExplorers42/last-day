@@ -85,9 +85,9 @@ When someone leaves, their account is switched off and things break the next mor
 
 HR raises the usual **Offboard an employee** request. Within seconds, Last Day's panel lists what the person owns that others depend on: leads, sole admin roles, shared filters and dashboards, pages, approvals, laptops. Each gets a new owner, with the evidence. A Jira admin clicks **Schedule handover**. At 5:30 pm on the last working day, in the leaver's time zone, Last Day checks again, hands everything over, verifies each change from the new owner's side, and posts a receipt. If HR moves the date, the schedule follows. Until it's done, the request can't close. Rovo and MCP clients can ask: "Is it safe to switch them off?"
 
-![The Ownership handover panel: a map of the 15 things Ryan Lee owns and who takes each over](devpost/gallery-1-request.png)
+![The Ownership handover panel: a map of the 14 things Ryan Lee owns and who takes each over](devpost/gallery-1-request.png)
 
-![Each thing with its new owner and the reason, including page editors from the Teamwork Graph](devpost/gallery-2-why.png)
+![Each thing with its new owner and the reason, from the Teamwork Graph: project work, linked teams and page editors](devpost/gallery-2-why.png)
 
 ![Jira's Transition failed flag: Mark as done is refused while 12 things still belong to Ryan](devpost/gallery-3-done-check.png)
 

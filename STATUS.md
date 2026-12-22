@@ -1,6 +1,6 @@
 # STATUS: leaver-ghosts ("Last Day")
 
-**DONE** (21 Dec 2026, 23:10 UTC): UI upgrade live in production **2.10.0** (see [UI-UPGRADE.md](UI-UPGRADE.md)). No new scopes, no production variables; the demo site is in its starting state. Earlier today: USAGE-E2E.md.
+**DONE** (22 Dec 2026, 01:00 UTC): production **2.21.0**, film mode off, demo site in its starting state. The polish pass is finished (every screen checked on production). Lead bonus: **Teamwork Graph** (10 reads, all answered; 4 of Ryan's 11 new owners picked by the graph, [proof](submission/proof/teamwork-graph.md)). No new scopes, no reinstall. 35 unit tests pass. The sections below are the state on 21 Dec. To film, follow [SHOOT-SCRIPT.md](submission/SHOOT-SCRIPT.md), not the note about installing development.
 
 **Phase:** done. The final review's P0 and P1 items are finished, and DONE.md has the proof.
 **Blockers:** none for building. The human-only steps are in BLOCKERS.md (installation link, film, Devpost).

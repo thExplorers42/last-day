@@ -156,7 +156,7 @@ export const mapHeight = (data) => Math.max(2, data.targets.length) * MAP_ROW + 
 
 /* ---------------------------------------------------------------- table -- */
 
-const ORDER = { 'needs-owner': 0, failed: 1, planned: 2, done: 3, gone: 4 };
+const ORDER = { 'needs-owner': 0, failed: 1, planned: 2, done: 2, gone: 3 }; // a handed-over row stays where it was
 
 /** Everything that hands over automatically, what needs a person first. `owner` narrows it to one map destination. */
 export function tableItems(v, owner = null) {

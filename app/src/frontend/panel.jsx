@@ -117,9 +117,9 @@ function HandoverTable({ v, owner, clearOwner, onChange }) {
         </Inline>
       ) : null}
       <DynamicTable
-        key={owner || 'all'}
+        key={`${owner || 'all'} ${items.map((i) => i.status).join()}`} // a fresh table when a row changes: UI Kit reverses the rows it updates
         label="Handover"
-        rowsPerPage={items.length > PAGE ? PAGE : undefined}
+        rowsPerPage={items.length > PAGE + 5 ? PAGE : undefined}
         head={{ cells: [{ key: 'thing', content: 'Owns', width: 34 }, { key: 'owner', content: 'New owner', width: 24 }, { key: 'why', content: v.lastRun ? 'Result' : 'Why', width: acts ? 28 : 42 }, ...(acts ? [{ key: 'act', content: '', width: 14 }] : [])] }}
         rows={items.map((i) => ({
           key: i.id,

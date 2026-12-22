@@ -63,11 +63,8 @@ Finding and transferring what someone owns already exists in many tools. What is
 
 <table>
 <tr>
-<td colspan="2"><img src="submission/screens/00-request.png" alt="An Offboard an employee request in Jira Service Management with the Ownership handover panel open"><br><sub><b>0.</b> The offboarding request with Last Day's <b>Ownership handover</b> panel open. Nothing changes until a Jira admin schedules it.</sub></td>
-</tr>
-<tr>
 <td width="50%"><img src="submission/screens/01-plan.png" alt="The Ownership handover panel: progress steps, a map from Ryan Lee to each new owner, and Schedule handover"><br><sub><b>1.</b> The plan at a glance: the step it is on, who takes over how much, and one button.</sub></td>
-<td width="50%"><img src="submission/screens/02-why.png" alt="A table of things, each with its new owner and the reason they were picked"><br><sub><b>2.</b> Each new owner comes with the evidence: the manager, the project's new lead, people who edited the page.</sub></td>
+<td width="50%"><img src="submission/screens/02-why.png" alt="A table of things, each with its new owner and the reason they were picked"><br><sub><b>2.</b> Each new owner comes with the evidence: who does the project's work, whose team is linked to the space, who edits the page (all from the Teamwork Graph).</sub></td>
 </tr>
 <tr>
 <td><img src="submission/screens/03-approve.png" alt="The Schedule the handover dialog listing who takes over what"><br><sub><b>3.</b> One approval: who gets what, and when it runs.</sub></td>
@@ -78,20 +75,20 @@ Finding and transferring what someone owns already exists in many tools. What is
 <td><img src="submission/screens/06-receipt.png" alt="The handover receipt posted as an internal note"><br><sub><b>6.</b> The receipt, posted on the request as an internal note.</sub></td>
 </tr>
 <tr>
-<td><img src="submission/screens/07-closing-note.png" alt="The closing note listing the ticked checks"><br><sub><b>7.</b> The last tick posts a closing note, and the request can close.</sub></td>
+<td><img src="submission/screens/07-closing-note.png" alt="The panel when everything is finished: Done, and every check ticked"><br><sub><b>7.</b> After the last tick, the request can close.</sub></td>
 <td><img src="submission/screens/08-admin.png" alt="Last Day's admin page with the request types it watches and the Done check"><br><sub><b>8.</b> Setup is one admin page: watch a request type, add the Done check. Work items Last Day does not track close as usual.</sub></td>
 </tr>
 </table>
 
 <table>
 <tr>
-<td width="33%"><img src="submission/screens/09-rovo-ryan.png" alt="Rovo chat with the Last Day agent: Ryan Lee is safe to deactivate"><br><sub><b>9.</b> In Rovo chat after the run: "Is it safe to switch off Ryan Lee?" (<a href="submission/proof/rovo-chat.md">transcript</a>)</sub></td>
+<td width="33%"><img src="submission/screens/09-rovo-ryan.png" alt="Rovo chat with the Last Day agent: not yet, 11 things still belong to Ryan Lee"><br><sub><b>9.</b> In Rovo chat before the run: "Is it safe to switch off Ryan Lee?" "Not yet", with who takes over what.</sub></td>
 <td width="33%"><img src="submission/screens/10-rovo-alana.png" alt="Rovo chat with the Last Day agent: Alana Grant owns at least 195 things"><br><sub><b>10.</b> "What would break if Alana Grant left today?" A read-only check across the site.</sub></td>
 <td width="33%"><img src="submission/screens/11-rovo-mitch.png" alt="Rovo chat with the Last Day agent: not yet, 115 things still belong to Mitch Davis"><br><sub><b>11.</b> "Is it safe to deactivate Mitch Davis?" "Not yet", from his request (<a href="submission/proof/production-judge-path.md">production</a>).</sub></td>
 </tr>
 </table>
 
-Screens 0–3 and 8 show production 2.10.0 (21 Dec 2026, request LVG-23). Screens 4 and 11 are from production 2.5.0 and 2.6.0 the same day. Screens 5–7, 9 and 10 are from the development build, so screen 5 shows the panel before its redesign: on the shared demo site, a run on production would also change another team's request, on which Ryan is an approver. The signed-in admin's name is replaced with "the admin", and other teams' projects are hidden. Before and after pictures of the redesign are in [submission/ui-upgrade](submission/ui-upgrade).
+Screens 1–3 and 5–9 show production on 22 Dec 2026 (2.17.0 to 2.20.0), limited to our own demo projects, because on this shared site a full run would also change another team's request. Screens 4 and 11 are from production the day before, and screen 10 is from the development build. The signed-in admin's name is replaced with "the admin". Before and after pictures of the redesign are in [submission/ui-upgrade](submission/ui-upgrade).
 
 ## How it works
 
