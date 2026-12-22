@@ -1,10 +1,11 @@
-# Shoot script: Last Day (about 2:50)
+# Shoot script: Last Day (about 2:35)
 
 Record it top to bottom. **Say** is the voice-over, word for word. **Do** is exactly what to click. Every product shot is the
 production app. Times are targets for the edit, not for the recording.
 
 **The story in one line:** an engineering manager leaves, and nobody has to find out later what Ryan owned.
 **Who:** Priya, the one Jira admin in IT (you play Priya). Ryan Lee leaves on Wednesday.
+**The bonus shot is shot 5, and it must finish by 1:00:** the Teamwork Graph decides who takes over, with its reasons on screen.
 **The line to remember:** "Ryan's last day ended at 5:30. Nothing else did."
 
 ## Timing
@@ -12,23 +13,23 @@ production app. Times are targets for the edit, not for the recording.
 | # | Time | Beat | Picture | Voice |
 |---|---|---|---|---|
 | 1 | 0:00–0:12 | It breaks | Prop A, phone chat | "Ryan left three weeks ago…" |
-| 2 | 0:12–0:26 | The checklist | Prop B, spreadsheet | "We have a checklist…" |
-| 3 | 0:26–0:40 | The guesswork | Props C and D, email and desk | "So we find out…" |
-| 4 | 0:40–0:52 | The insight | The offboarding request | "But HR already filed…" |
-| 5 | 0:52–1:14 | The plan | Handover map and table | "Fourteen things…" |
-| 6 | 1:14–1:26 | Is it safe? | Rovo | "Anyone can ask…" |
-| 7 | 1:26–1:40 | A person decides | Schedule dialog, refused close | "I check it…" |
-| 8 | 1:40–1:52 | The twist | HR moves the date | "Then HR moves…" |
-| 9 | 1:52–2:12 | The handover | The run | "End of the last day…" |
-| 10 | 2:12–2:30 | Close it, ask again | Manual checks, Done, MCP | "Three things need hands…" |
-| 11 | 2:30–2:40 | The morning after | New bug, already assigned | "Next morning…" |
-| 12 | 2:40–2:50 | Close | Architecture, name card | "Ryan's last day…" |
+| 2 | 0:12–0:22 | The checklist | Prop B, spreadsheet | "We have a checklist…" |
+| 3 | 0:22–0:28 | The guesswork | Prop C, sticky notes | "So we find out…" |
+| 4 | 0:28–0:36 | The insight | The offboarding request | "Rewind…" |
+| 5 | 0:36–1:00 | The plan | Map, then the Teamwork Graph's reasons | "Last Day finds…" |
+| 6 | 1:00–1:12 | Is it safe? | Rovo | "Anyone can ask…" |
+| 7 | 1:12–1:26 | A person decides | Schedule dialog, refused close | "I check it…" |
+| 8 | 1:26–1:38 | The twist | HR moves the date | "Then HR moves…" |
+| 9 | 1:38–1:58 | The handover | The run | "End of the last day…" |
+| 10 | 1:58–2:16 | Close it, ask again | Manual checks, Done, MCP | "Three things need hands…" |
+| 11 | 2:16–2:26 | The morning after | New bug, already assigned | "Next morning…" |
+| 12 | 2:26–2:36 | Close | Architecture, name card | "Ryan's last day…" |
 
-If it runs long, cut shot 6 to the answer only, then trim shot 3. Never cut shots 8, 9 and 11.
+If it runs long, cut shot 6 to the answer only, then trim shot 2. Never cut shots 5, 8, 9 and 11.
 
 ---
 
-## Part 1. The pain today (props, 40 s)
+## Part 1. The pain today (props, 28 s)
 
 Small caption, lower left, on all three shots: **Re-enactment**. All names in the props are invented.
 
@@ -51,8 +52,8 @@ Small caption, lower left, on all three shots: **Re-enactment**. All names in th
 ([Atlassian support](https://support.atlassian.com/jira/kb/user-is-not-able-to-create-jira-issue-in-a-project-even-with-the-required-permission-to-create-ticket/)). A real user: *"Our project manager has left the company and the
 filter he created are not editable anymore."* ([Atlassian Community, 2021](https://community.atlassian.com/forums/discussion/1844504/access-filter-and-boards-from-deleted-user))
 
-### Shot 2 · The checklist (0:12–0:26)
-**Say:** "We have an offboarding checklist. Laptop, badge, email. Then one line that says: Jira stuff, ask Ryan. And Ryan's gone."
+### Shot 2 · The checklist (0:12–0:22)
+**Say:** "We have a checklist. Laptop, badge, email. Then one line: Jira stuff, ask Ryan. And Ryan's gone."
 
 **Make Prop B:** a spreadsheet, `IT offboarding checklist v7 (Priya's copy).xlsx`, tab "Ryan L.":
 
@@ -68,15 +69,12 @@ filter he created are not editable anymore."* ([Atlassian Community, 2021](https
 Make "yes" cells green and the last two rows yellow.
 **Film:** screen capture. The cursor runs down the green cells, then stops on "ask Ryan what he owns" for 3 s.
 
-### Shot 3 · The guesswork (0:26–0:40)
-**Say:** "So we find out one broken thing at a time. Something breaks, someone files a request, we fix that one."
+### Shot 3 · The guesswork (0:22–0:28)
+**Say:** "So we find out, one broken thing at a time."
 
-**Make Prop C:** an email in a test mailbox, 6:00 AM, from "Automation alerts", subject **"Rule failed: Weekly payments
-report (owner: Ryan L.)"**, body "This rule has failed 3 times. The rule owner has been notified." (It reached Priya only because
-Ryan's mail is forwarded.) Last Day can't move automation flows itself; it lists them as a manual check, which shot 10 shows.
-**Make Prop D:** three sticky notes on a monitor: "RYAN = refunds page??", "who has payments dashboard", "ask Mitch".
-**Film:** the email as a screen capture (5 s), then a phone shot over your shoulder as you add the third note (5 s).
-**On-screen quote, last 4 s:** *"something breaks, team raises a request, we fix that one."* r/jira, 2026
+**Make Prop C:** three sticky notes on a monitor: "RYAN = refunds page??", "who has payments dashboard", "ask Mitch".
+**Film:** a phone shot over your shoulder as you add the third note (5 s).
+**On-screen quote:** *"something breaks, team raises a request, we fix that one."* r/jira, 2026
 ([source](https://www.reddit.com/r/jira/comments/1uio1u3/how_do_you_handle_jira_cleanup_when_someone/)).
 Then show the title card, [film-cards/title-card.png](film-cards/title-card.png), for one second.
 
@@ -89,22 +87,23 @@ Neue in most editors). Colours and rules are in [THEME.md](THEME.md).
 
 Nothing on screen may show the address bar, the account's picture or name, or Jira's left sidebar (see the checklist).
 
-### Shot 4 · The insight (0:40–0:52)
+### Shot 4 · The insight (0:28–0:36)
 **Do:** open the request (its key is printed by the prep command). Start at the top: summary **Ryan Lee**, then slowly scroll to
 **Last working day**. Hold 2 s.
-**Say:** "Let's rewind to before Ryan leaves. HR files the same request they always file. It has a name, and a date. So the
-request already knows the deadline."
+**Say:** "Rewind. Before Ryan leaves, HR files the request they always file. It has a name, and a date."
 
-### Shot 5 · The plan (0:52–1:14)
-**Do:** scroll to the **Ownership handover** panel. Hold 5 s on the map: *Ryan Lee, 14 things*, flowing to Cassi Owens (7), Kevin
-Campbell (3), Mitch Davis (1) and Manual checks (3). Scroll to the table and read the **Why** column. **This is the bonus shot:** stop 3 s
-on **Payments Platform (LVG2)**, Cassi: "Assigned 3 Payments Platform (LVG2) work items in the last 90 days (Teamwork Graph)". Then stop
-on **Payments runbooks (LVG)**, Kevin: "In the Payments on-call team, linked to the Payments runbooks (LVG) space (Teamwork Graph)".
-**Say:** "Last Day finds what Ryan owns that other people depend on. Fourteen things, in Jira and Confluence. Each one gets a new
-owner, and a reason. Cassi already works on Payments, so Cassi leads it now. Kevin's on the on-call team, so the runbooks go to Kevin. Last Day reads
-that from Atlassian's Teamwork Graph. It's not a guess."
+### Shot 5 · The plan (0:36–1:00)
+**Do:** scroll to the **Ownership handover** panel. Hold 4 s on the map: *Ryan Lee, 14 things*, flowing to Cassi Owens (7), Kevin
+Campbell (3), Mitch Davis (1) and Manual checks (3). Scroll to the table's **Why** column and zoom in. Stop 4 s on each of these two rows:
+- **Payments Platform (LVG2)** → Cassi: "Assigned 3 Payments Platform (LVG2) work items in the last 90 days (Teamwork Graph)";
+- **Payments runbooks (LVG)** → Kevin: "In the Payments on-call team, linked to the Payments runbooks (LVG) space (Teamwork Graph)".
 
-### Shot 6 · Is it safe? (1:14–1:26)
+**Caption, last 4 s:** *Live from the Teamwork Graph: 10 reads, all answered.* Check the number against the scan's own line in `forge logs`
+(`scan …: ready, 14 items, 10 Teamwork Graph reads (all answered)`) and use what it says that day.
+**Say:** "Last Day finds what Ryan owns: fourteen things. Then it asks Atlassian's Teamwork Graph who already works on them. Cassi does the
+work in Payments, so Cassi leads it. Kevin's team runs these runbooks, so Kevin gets them. The reason is on every row."
+
+### Shot 6 · Is it safe? (1:00–1:12)
 **Do:** click **Ask Rovo** at the top of Jira, choose the agent **Last Day**, and type exactly:
 > Is it safe to switch off Ryan Lee?
 
@@ -114,26 +113,26 @@ Wait for the answer (cut the wait). Hold 4 s on the "not yet" part of the answer
 The wording changes a little each time; the facts don't. The agent only reads. It changes nothing, so it has no confirmation step.
 The confirmation is a person's, in the next shot.
 
-### Shot 7 · A person decides (1:26–1:40)
+### Shot 7 · A person decides (1:12–1:26)
 **Do:** in the panel click **Schedule handover**. Hold 3 s on the dialog: the time in bold, each new owner with a count. Click
 **Schedule**. The panel says **Scheduled · Runs Wed 23 Dec at 5:30 pm New York time**. Then open the status menu at the top of the
 request and choose **Mark as done**. Jira refuses. Hold 2 s on the message.
 **Say:** "I check it, and I confirm it. Nothing moves until a person does. And if someone tries to close the request early, Jira
 says no."
 
-### Shot 8 · The twist (1:40–1:52)
+### Shot 8 · The twist (1:26–1:38)
 **Do:** in the request's details click **Last working day**, pick **Thursday 24 December** and save. Wait 15 s, reload, and hold 3 s on the
 panel: **Runs Thu 24 Dec at 5:30 pm**.
 **Say:** "Then HR moves Ryan's last day to Thursday. Nobody tells IT." *(pause one second)* "Nobody has to. The handover moved
 too."
 
-### Shot 9 · The handover (1:52–2:12)
+### Shot 9 · The handover (1:38–1:58)
 **Do:** click **Hand over now**, then **Hand over** in the dialog. Keep recording while it runs. Hold 4 s on **Handed over** and the green
 ticks on the map. Scroll the table: every row shows its new owner.
 **Say:** "End of the last day. It checks everything one more time, hands it over, and then checks again from the new owner's side."
 *(let the ticks land in silence)* "Eleven things. No gap."
 
-### Shot 10 · Close it, ask again (2:12–2:30)
+### Shot 10 · Close it, ask again (1:58–2:16)
 **Do:** open the **Manual checks** tab and tick all three (automation flows, two laptops). The panel says **Done · Everything has a new
 owner. The request can be closed.** Choose **Mark as done** again; this time it works. Cut to a terminal with Claude Code, text at
 20 pt or larger, and type exactly:
@@ -143,7 +142,7 @@ Hold 4 s on the tool call (`check-person`) and the answer: yes.
 **Say:** "Three things need hands, so a person ticks those. Now the request closes. And before an AI agent switches off the
 account, it can ask the same question, over MCP. This time: yes."
 
-### Shot 11 · The morning after (2:30–2:40)
+### Shot 11 · The morning after (2:16–2:26)
 **Do:** click **Create**. Project **Payments Platform (LVG2)**, any bug type, summary `Card capture retries fail after a timeout`, component
 **Card payments**, assignee left on **Automatic**. Create and open it. Hold 3 s on the assignee: **Cassi Owens**.
 **Say:** "Next morning, a payments bug comes in. It goes straight to Cassi. Nobody asks who owns this now."
@@ -152,7 +151,7 @@ account, it can ask the same question, over MCP. This time: yes."
 
 ## Part 3. Close (10 s)
 
-### Shot 12 (2:40–2:50)
+### Shot 12 (2:26–2:36)
 **Do:** nothing to record. In the edit, show [film-cards/architecture-card.png](film-cards/architecture-card.png) for 5 s, then the end card
 [film-cards/end-card.png](film-cards/end-card.png) for 5 s. Both are 1920×1080.
 **Say:** (over the diagram) "Ryan's last day ended at five-thirty." *(pause)* "Nothing else did." (over the card) "Last Day."
@@ -179,7 +178,7 @@ account, it can ask the same question, over MCP. This time: yes."
 - [ ] The admin account's name shows in the receipt comment, the **Activity** tab, the owner picker and Jira's AI summary. Stay off them, or blur.
 - [ ] Terminal: hide the user and machine name in the prompt.
 
-**Props to make first:** A (chat), B (spreadsheet), C (email), D (three sticky notes). The title, architecture and end cards are ready in [film-cards/](film-cards/).
+**Props to make first:** A (chat), B (spreadsheet), C (three sticky notes). The title, architecture and end cards are ready in [film-cards/](film-cards/).
 
 **When you finish (do not skip)**
 - [ ] Delete the bug from shot 11.
@@ -209,7 +208,7 @@ Built on Atlassian Forge for Codegeist 2026. Eligible for Runs on Atlassian.
 
 Code and install guide: https://github.com/thexplorers42/last-day
 
-About this video: the opening scenes (chat, spreadsheet, email, sticky notes) are re-enactments with invented names. The app is the real production build on a shared Codegeist demo site, limited to our own demo projects while filming. The people are Atlassian's demo personas, and the Payments project, its filters, dashboards and pages are sample data we made. The handover was started with "Hand over now" instead of waiting until 5:30 pm; the scheduled run does the same thing. Waiting time is cut or sped up.
+About this video: the opening scenes (chat, spreadsheet, sticky notes) are re-enactments with invented names. The app is the real production build on a shared Codegeist demo site, limited to our own demo projects while filming. The people are Atlassian's demo personas, and the Payments project, its filters, dashboards and pages are sample data we made. The handover was started with "Hand over now" instead of waiting until 5:30 pm; the scheduled run does the same thing. Waiting time is cut or sped up.
 
 Quote: r/jira, 2026: https://www.reddit.com/r/jira/comments/1uio1u3/how_do_you_handle_jira_cleanup_when_someone/
 ```

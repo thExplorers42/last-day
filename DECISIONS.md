@@ -171,3 +171,7 @@ Each entry: the decision, then why. Newest last.
 52. **2026-12-22 — The demo site has a linked team, "Payments on-call".** `scripts/demo_team.py` creates it and links it to LVG2 and the LVG space (approved by the coordinator; this replaces the second half of 42). Its members are Ryan, Kevin and Max; the admin account that created it is not in it. No other team was touched.
 
 53. **2026-12-22 — An unnamed page contributor is not a failed graph read.** The graph returns the list with one empty entry and an error beside it. The log counts the entry instead of calling the read failed, and a "temporarily unavailable" answer is retried once.
+
+54. **2026-12-22 — Last Day reads the Teamwork Graph and does not write to it.** We looked at `graph:connector`. Its terms say you must not store "human resources information system data", and a handover record says who is leaving and when. It is meant for data from tools outside Atlassian, and everything Last Day knows is already in Jira and Confluence. It would also need `write:object:jira`, an extra setup step for each admin, and a reinstall. The prize covers reading, so the effort went into making the graph's decision the first thing the film shows.
+
+55. **2026-12-22 — The film shows the graph choosing the new owners before 1:00.** The opening was cut from 40 s to 28 s (the failed-automation email went) to make room.
