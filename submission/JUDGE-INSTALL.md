@@ -8,7 +8,7 @@ The Codegeist demo sites have all three.
 
 **Installation link (production build, eligible for Runs on Atlassian):** [Install Last Day (production)](https://developer.atlassian.com/console/install/318cbe77-0726-4a08-bb1a-9c1f1d3f95e8?signature=AYABeEfLZDOw%2FoiY2YXVGYEq4isAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBLGVfiKe%2BFPl5pYgD2An%2BnQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDAdp%2BNc0tlDPRHKV3QIBEIA76PBCNdaUFfTfahwcaifK4%2BY7ZtNBcjQvYxZfKvPHvRZuH%2FW799mv6lH5exzrjER37yDuOnZIa6adPHoAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHTLf5IPpngHz64%2BCDsVVBiAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMe%2BArTHs4nXp7pW4AAgEQgDu94RUbD9MD%2FWm3rht%2Fq969eDa24rhp2MsatQ7%2F5Bh5zZ44pSWE%2F7JxmbTVaCfjcys4K1%2Fo3%2BZlIZWySgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAfxySNZQB7e0ouTspIQWZJ8AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy%2FaesQO6qAMyMx39ACARCAOyTRKCKJ5g858NwSd%2BuK60rxcYq0u%2BdQwqAfiXgDGe4FT8foFZkYhq3tyWFplEYULsrosc7yiieVG2XjAgAAAAAMAAAQAAAAAAAAAAAAAAAAABKm%2FlZl4ugtRenD4mshixP%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLMsNjWEv6LPXad%2BdPfSKDhTte3YgiT8BEb%2BtvSUCMyhymQWDEl70XSo6SEqu8zKsCK1Ej4cw16s8lmLODPuIrNC6U%3D&product=jira&product=confluence)
 
-Nothing on your site changes until you click **Schedule handover** or **Run now** on a request. Everything before that, and every agent question, only reads.
+Nothing on your site changes until you click **Schedule handover** or **Hand over now** on a request. Everything before that, and every agent question, only reads.
 
 ## 1. Install (2 minutes)
 1. Open the installation link and choose your site.
@@ -51,7 +51,7 @@ The time a handover runs is on the same page: 17:30 in the person's own time zon
 1. Click **Schedule handover**. The dialog shows the time and how much goes to each new owner, for example "Fri 9 Jan at 5:30 pm New York time". It runs then by itself. If the last working day has already passed, it runs within 5 minutes.
    - Change the request's last working day: the schedule follows, and the panel says why.
    - Cancel the request: the schedule is dropped.
-2. Or click **Run now**, for a sudden departure. Last Day checks the person again first, so anything new is included. Then it hands each thing over, verifies it from the new owner's side, and posts a receipt on the request as an internal note.
+2. Or click **Hand over now**, for a sudden departure. Last Day checks the person again first, so anything new is included. Then it hands each thing over, verifies it from the new owner's side, and posts a receipt on the request as an internal note.
 3. Tick the checks on the **Manual checks** tab. Last Day posts a short closing note, and **Mark as done** now works.
 
 ## 5. Ask the agent (Rovo)
@@ -80,6 +80,6 @@ The agent answers Jira admins only.
 - **No panel on the request:** Last Day only tracks request types turned on in step 2, and only requests raised after that. Raise a new one.
 - **"Who is leaving?"** No single active person matched the request. Choose the person in the panel.
 - **A row with "Needs a new owner":** nobody had evidence and there is no manager. Use **Change**. Scheduling waits until every thing has an owner.
-- **"More than 100 pages":** each run takes up to 100 pages, filters or dashboards of a kind. The request stays open, and **Run now** takes the next ones.
+- **"More than 100 pages":** each run takes up to 100 pages, filters or dashboards of a kind. The request stays open, and **Hand over now** takes the next ones.
 - **"Broken" in the Done check column:** a check left by an earlier install of Last Day. Click **Repair** (or **Remove**).
 - **"Only Jira admins…":** the actions and the agent need the Jira admin permission.

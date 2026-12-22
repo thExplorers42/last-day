@@ -5,7 +5,7 @@ import { cloudIdFrom } from './api.js';
 import { pushJob } from './jobs.js';
 import { startPlan, watches, scanJob, runJob, lastDayChanged, statusChanged, queueDue, writeProperty } from './flow.js';
 import { savePlan } from './store.js';
-import { STATE } from '../engine/model.js';
+import { STATE, plural } from '../engine/model.js';
 
 /** A request was raised. Only watched request types matter. */
 export async function onIssueCreated(event, context) {
@@ -72,9 +72,10 @@ export async function onTick(event, context) {
 function graphNote(plan) {
   const reads = (plan.stats && plan.stats.graphCalls) || 0;
   const errors = (plan.stats && plan.stats.graphErrors) || 0;
+  const hidden = (plan.stats && plan.stats.graphHidden) || 0;
   // Only evidence the graph itself gave counts: page history alone also makes a "contributor".
   const owners = (plan.items || []).filter((i) => i.successor && i.successor.graph).length;
-  return reads ? `${reads} Teamwork Graph read${reads === 1 ? '' : 's'}${errors ? ` (${errors} with errors)` : ''}, ${owners} new owner${owners === 1 ? '' : 's'} from its evidence, ` : '';
+  return reads ? `${reads} Teamwork Graph read${reads === 1 ? '' : 's'}${errors ? ` (${errors} failed)` : ' (all answered)'}${hidden ? `, ${plural(hidden, 'contributor')} the graph could not name` : ''}, ${owners} new owner${owners === 1 ? '' : 's'} from its evidence, ` : '';
 }
 
 /** Queue consumer for scans and runs. */

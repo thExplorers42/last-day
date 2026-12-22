@@ -11,4 +11,5 @@ M="$1"; P="$2"; B="${3:-}"
 case "$P" in https://*) URL="$P";; *) URL="https://$FORGE_TEST_SITE$P";; esac
 ARGS=(-sS -u "$FORGE_EMAIL:$FORGE_API_TOKEN" -X "$M" -H 'Accept: application/json' -w '\n__HTTP %{http_code}\n')
 if [ -n "$B" ]; then ARGS+=(-H 'Content-Type: application/json' --data "$B"); fi
+if [ -n "${SITE_HEADER:-}" ]; then ARGS+=(-H "$SITE_HEADER"); fi  # one extra header, for the GraphQL gateway
 curl "${ARGS[@]}" "$URL" | sed -e "s#$FORGE_TEST_SITE#<site>#g" -e "s#$FORGE_EMAIL#<me>#g"

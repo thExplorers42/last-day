@@ -8,7 +8,7 @@ stateDiagram-v2
     Ready --> Scheduled: Schedule handover
     Scheduled --> Ready: Cancel schedule
     Scheduled --> Scheduled: HR moves the last day
-    Scheduled --> HandingOver: 5:30 pm on the last day, or Run now
+    Scheduled --> HandingOver: 5:30 pm on the last day, or Hand over now
     HandingOver --> HandedOver: every change verified
     HandingOver --> NeedsAttention: a change failed
     NeedsAttention --> HandingOver: Try again now

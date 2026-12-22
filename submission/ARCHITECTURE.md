@@ -46,7 +46,7 @@ Nothing is sent outside Atlassian. There is no `external` egress in the manifest
 ## Safety
 
 - **Only Jira admins act.** Every resolver and action checks the caller with Jira's permission check on the server. The approver is checked again when the run starts.
-- **Nothing changes without a person.** A plan only reads. Changes start with **Schedule handover** or **Run now**.
+- **Nothing changes without a person.** A plan only reads. Changes start with **Schedule handover** or **Hand over now**.
 - **Changes run as the app.** They are verified, and the receipt keeps the previous owner of everything.
 - **Runs are idempotent.** Done items are skipped, failed items are retried, and a lock stops two runs of one request.
 - **Other agents can't see the titles.** People without Jira admin rights see the state and counts on the panel, not the titles of the person's filters, dashboards or pages.

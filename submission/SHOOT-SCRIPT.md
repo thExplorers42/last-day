@@ -1,7 +1,7 @@
 # Shoot script: Last Day (about 2:50)
 
 Record it top to bottom. **Say** is the voice-over, word for word. **Do** is exactly what to click. Every product shot is the
-production app. **Shots 9 to 11 have not been rehearsed on production yet**; the rest matches screens checked there. Times are targets for the edit, not for the recording.
+production app. Times are targets for the edit, not for the recording.
 
 **The story in one line:** an engineering manager leaves, and nobody has to find out later what Ryan owned.
 **Who:** Priya, the one Jira admin in IT (you play Priya). Ryan Lee leaves on Wednesday.
@@ -96,13 +96,13 @@ Nothing on screen may show the address bar, the account's picture or name, or Ji
 request already knows the deadline."
 
 ### Shot 5 · The plan (0:52–1:14)
-**Do:** scroll to the **Ownership handover** panel. Hold 5 s on the map: *Ryan Lee, 14 things*, flowing to Mitch Davis (6), Kevin
-Campbell (3), Cassi Owens (2) and Manual checks (3). Scroll to the table. Stop on **Refunds escalation** (Kevin: "Edited this page 2
-times (Teamwork Graph contributor)"). Open **page 2** and stop on **Card payments** (Cassi: "Resolved 3 of the 4 Card payments work
-items closed in the last 90 days").
+**Do:** scroll to the **Ownership handover** panel. Hold 5 s on the map: *Ryan Lee, 14 things*, flowing to Cassi Owens (7), Kevin
+Campbell (3), Mitch Davis (1) and Manual checks (3). Scroll to the table and read the **Why** column. **This is the bonus shot:** stop 3 s
+on **Payments Platform (LVG2)**, Cassi: "Assigned 3 Payments Platform (LVG2) work items in the last 90 days (Teamwork Graph)". Then stop
+on **Payments runbooks (LVG)**, Kevin: "In the Payments on-call team, linked to the Payments runbooks (LVG) space (Teamwork Graph)".
 **Say:** "Last Day finds what Ryan owns that other people depend on. Fourteen things, in Jira and Confluence. Each one gets a new
-owner, and a reason. Kevin already edits this page. Cassi already closes these bugs. That comes from the Teamwork Graph and Jira,
-not a guess."
+owner, and a reason. Cassi already works on Payments, so Cassi leads it now. Kevin's on the on-call team, so the runbooks go to Kevin. Last Day reads
+that from Atlassian's Teamwork Graph. It's not a guess."
 
 ### Shot 6 · Is it safe? (1:14–1:26)
 **Do:** click **Ask Rovo** at the top of Jira, choose the agent **Last Day**, and type exactly:
@@ -128,7 +128,7 @@ panel: **Runs Thu 24 Dec at 5:30 pm**.
 too."
 
 ### Shot 9 · The handover (1:52–2:12)
-**Do:** click **Run now**, then **Hand over** in the dialog. Keep recording while it runs. Hold 4 s on **Handed over** and the green
+**Do:** click **Hand over now**, then **Hand over** in the dialog. Keep recording while it runs. Hold 4 s on **Handed over** and the green
 ticks on the map. Scroll the table: every row shows its new owner.
 **Say:** "End of the last day. It checks everything one more time, hands it over, and then checks again from the new owner's side."
 *(let the ticks land in silence)* "Eleven things. No gap."
@@ -162,12 +162,12 @@ account, it can ask the same question, over MCP. This time: yes."
 ## Prep checklist
 
 **The demo site (15 minutes before)**
-- [ ] `scripts/film_mode.sh on` (about 1 minute). It limits production to our own projects. **Never click Run now or let a schedule reach its
+- [ ] `scripts/film_mode.sh on` (about 1 minute). It limits production to our own projects. **Never click Hand over now or let a schedule reach its
       time without it**: Ryan also approves another team's request (ITO-9618), and the run would change it.
 - [ ] `scripts/film_mode.sh check` says `LD_DEMO_SCOPE` is set and "Starting state."
 - [ ] `scripts/film_request.py 2026-12-23` raises Ryan's request and prints its key. The plan must say **14 things**. If it says 15, film
-      mode is off: stop.
-- [ ] Mitch, Kevin, Cassi and the Payments pages and filters already exist. Nothing else to create.
+      mode is off: stop. If it says 13, Jira's search is still catching up: wait a minute and click **Check again**.
+- [ ] Mitch, Kevin, Cassi, the Payments on-call team and the Payments pages and filters already exist. Nothing else to create.
 - [ ] MCP switch: `../tools/mcp-enable "Last Day"` (already on; a reinstall turns it off).
 - [ ] Claude Code: `claude mcp add --transport http last-day https://mcp.atlassian.com/forge/318cbe77-0726-4a08-bb1a-9c1f1d3f95e8`,
       then `/mcp` and sign in. Do this before recording: the sign-in shows an email address.
@@ -186,7 +186,7 @@ account, it can ask the same question, over MCP. This time: yes."
 - [ ] `scripts/film_mode.sh off`. It removes the limit, deletes Ryan's request and gives Ryan everything back. It must end with "Film mode
       is OFF." Judges' installs find almost nothing while the limit is on.
 
-**To redo a take after the run:** `python3 scripts/prod_reset.py`, then `scripts/film_request.py 2026-12-23` again.
+**To redo a take after the run:** `python3 scripts/prod_reset.py`, wait a minute, then `scripts/film_request.py 2026-12-23` again.
 
 ## Recording tips
 
@@ -209,7 +209,7 @@ Built on Atlassian Forge for Codegeist 2026. Eligible for Runs on Atlassian.
 
 Code and install guide: https://github.com/thexplorers42/last-day
 
-About this video: the opening scenes (chat, spreadsheet, email, sticky notes) are re-enactments with invented names. The app is the real production build on a shared Codegeist demo site, limited to our own demo projects while filming. The people are Atlassian's demo personas, and the Payments project, its filters, dashboards and pages are sample data we made. The handover was started with "Run now" instead of waiting until 5:30 pm; the scheduled run does the same thing. Waiting time is cut or sped up.
+About this video: the opening scenes (chat, spreadsheet, email, sticky notes) are re-enactments with invented names. The app is the real production build on a shared Codegeist demo site, limited to our own demo projects while filming. The people are Atlassian's demo personas, and the Payments project, its filters, dashboards and pages are sample data we made. The handover was started with "Hand over now" instead of waiting until 5:30 pm; the scheduled run does the same thing. Waiting time is cut or sped up.
 
 Quote: r/jira, 2026: https://www.reddit.com/r/jira/comments/1uio1u3/how_do_you_handle_jira_cleanup_when_someone/
 ```

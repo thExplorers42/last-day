@@ -151,11 +151,11 @@ Click **Schedule handover**. The dialog shows when it runs and how much goes to 
 
 Click **Schedule** in the dialog (16:39:35). The panel says **Scheduled**, "Runs Wed 23 Dec at 5:30 pm New York time, scheduled by you." and Activity gains "Scheduled by you for Wed 23 Dec at 5:30 pm New York time".
 
-![The panel on production after scheduling: Scheduled, with Run now, Cancel schedule and Check again](submission/usage/23-scheduled.png)
+![The panel on production after scheduling: Scheduled, with Hand over now, Cancel schedule and Check again](submission/usage/23-scheduled.png)
 
 The other buttons, each clicked on production between 16:39 and 16:41:
 
-- **Run now** opens **Hand over now** with the same list. We clicked **Cancel**.
+- **Hand over now** opens **Hand over now** with the same list. We clicked **Cancel**.
 - **Cancel schedule** puts it back to **Ready to schedule**. Activity: "Schedule canceled by you".
 - **Check again** scans again. Activity: "Checked again: nothing new". Anything new would be marked **New**.
 - We then scheduled it again (16:40:41).

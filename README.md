@@ -51,11 +51,11 @@ Finding and transferring what someone owns already exists in many tools. What is
    - requests waiting for their approval;
    - their laptops in Assets.
 
-   Each thing gets a new owner, with the evidence shown: "Edited this page 2 times (Teamwork Graph contributor)", "Resolved 3 of the 4 Card payments work items", "Ryan's manager (on the request)".
+   Each thing gets a new owner, with the evidence shown: "Assigned 3 Payments Platform (LVG2) work items in the last 90 days (Teamwork Graph)", "Edited this page 2 times (Teamwork Graph contributor)", "Resolved 3 of the 4 Card payments work items", "Ryan's manager (on the request)".
 3. **One click.** A Jira admin reviews the plan, changes any new owner, and clicks **Schedule handover**. It runs at 5:30 pm on the last working day, in the leaver's own time zone.
 4. **The request can't close early.** Last Day adds a Done check to the workflow. "Mark as done" fails with a message naming what still belongs to the person.
 5. **It follows HR.** If HR moves the last day, the schedule moves with it. If the request is canceled, the schedule is dropped.
-6. **The run.** At the time (or on **Run now** for a sudden departure), Last Day checks that the approver is still a Jira admin. Then it checks the person again: anything made during the notice period joins the plan by the same rules. It hands each thing over and verifies it from the new owner's side (read-back, Jira's and Confluence's own permission checks, the component's real assignee, the approval's approvers). Then it posts a receipt on the request as an internal note.
+6. **The run.** At the time (or on **Hand over now** for a sudden departure), Last Day checks that the approver is still a Jira admin. Then it checks the person again: anything made during the notice period joins the plan by the same rules. It hands each thing over and verifies it from the new owner's side (read-back, Jira's and Confluence's own permission checks, the component's real assignee, the approval's approvers). Then it posts a receipt on the request as an internal note.
 7. **Done.** Things an app cannot do are left to a person as ticks: automation flows (Jira's Transfer User screen) and laptops to return. The last tick posts a closing note, and the Done check lets the request close.
 8. **Agents.** In Rovo chat, or from any MCP client, a Jira admin can ask "Is it safe to switch off Ryan Lee?" or "What would break if Alana Grant left today?". The answers come from the same plans and a read-only check.
 
@@ -123,7 +123,7 @@ flowchart LR
     end
 
     agent -->|"is it safe to switch<br/>this person off?"| chat
-    admin -->|"Schedule handover,<br/>Run now, change an owner,<br/>tick checks"| panel
+    admin -->|"Schedule handover,<br/>Hand over now, change an owner,<br/>tick checks"| panel
     hr -->|raises| req
     chat --> acts
     panel --> jobs
@@ -163,7 +163,7 @@ flowchart LR
 
 | Thing | Found with | Handed over with | Verified with | Evidence for the new owner, in order |
 |---|---|---|---|---|
-| Project lead (default assignee) | project search with leads | `PUT /project/{key}` lead | read-back, and the assignable permission for the new lead | another admin of the project or a team linked to it (Teamwork Graph), then the manager |
+| Project lead (default assignee) | project search with leads | `PUT /project/{key}` lead | read-back, and the assignable permission for the new lead | another admin of the project, who is assigned the most work there or a team linked to it (both Teamwork Graph), then the manager |
 | Component lead (default assignee) | components of every project | `PUT /component/{id}` | the component's real assignee is the new lead | who resolved most of its work items in the last 90 days, then the project's new lead, then the manager |
 | Only project admin | bulk permission check, then role actors | add to the Administrators role | Jira's permission check for the new admin | the project's new lead, then the manager |
 | Shared filter (and its boards) | filter search by owner, boards by filter | `PUT /filter/{id}/owner` | owner read-back; the board still uses it | the new lead of the project it is shared with, then the manager |
@@ -189,7 +189,7 @@ stateDiagram-v2
     Ready --> Scheduled: Schedule handover
     Scheduled --> Ready: Cancel schedule
     Scheduled --> Scheduled: HR moves the last day
-    Scheduled --> HandingOver: 5:30 pm on the last day, or Run now
+    Scheduled --> HandingOver: 5:30 pm on the last day, or Hand over now
     HandingOver --> HandedOver: every change verified
     HandingOver --> NeedsAttention: a change failed
     NeedsAttention --> HandingOver: Try again
@@ -229,16 +229,27 @@ sequenceDiagram
 
 ### Rules it keeps
 
-- Nothing changes until a Jira admin clicks **Schedule handover** or **Run now**. The plan shows every change first, with the reason for each new owner, and any owner can be changed.
+- Nothing changes until a Jira admin clicks **Schedule handover** or **Hand over now**. The plan shows every change first, with the reason for each new owner, and any owner can be changed.
 - Only Jira admins can schedule, run, change owners, tick checks, or ask the agent what a person owns. This is checked on the server for every call, and the approver is checked again when the run starts.
 - Changes run as the app, not as a person. Every change is read back and verified. The receipt keeps the previous owner of everything.
 - Things created during the notice period are found by a check just before the run.
 - Nothing leaves Atlassian. The production manifest has no outside egress and no web trigger, so it is eligible for Runs on Atlassian.
 
-### Bonus prizes
+### Bonus: Teamwork Graph
+
+Last Day reads Atlassian's Teamwork Graph, through Forge's Teamwork Graph API, to decide who takes over. Every row on the panel shows the reason. In Ryan Lee's plan on production, the graph picks 4 of the 11 new owners directly, and 5 more follow those picks. Last Day only reads the graph; it adds nothing to it.
+
+| Question | Teamwork Graph query | What it decided for Ryan Lee |
+|---|---|---|
+| Who works in this project now? | `atlassianUserAssignedJiraWorkItems`, for the five people who resolved the most work there, counting the items updated in the last 90 days | Cassi Owens becomes project lead: "Assigned 3 Payments Platform (LVG2) work items in the last 90 days (Teamwork Graph)". The project's admin role, two filters and a dashboard go with it. |
+| Who else edits this page? | `confluencePageContributors` | Cassi gets the Card payments runbook, Kevin Campbell gets Refunds escalation: "Edited this page 2 times (Teamwork Graph contributor)". |
+| Which team is linked to this project or space? | `atlassianTeamsBySpace`, `atlassianTeamMembers` | Kevin becomes the admin of the runbooks space, and gets the on-call handbook too: "In the Payments on-call team, linked to the Payments runbooks (LVG) space (Teamwork Graph)". |
+
+Before the first query, the five project things went to Ryan's manager, for want of anything better. The graph answers for a person, so Last Day reads it as the Jira admin who turned it on, and that admin's permissions apply. When it has nothing, Last Day uses page history and Jira activity, then the manager, and says so. Each scan logs its reads: on production 2.17.0, 10 reads, all answered ([proof](submission/proof/teamwork-graph.md)).
+
+### Also works with
 
 - **MCP.** The three read-only tools, `check-person`, `list-handovers` and `get-handover`, are served from `https://mcp.atlassian.com/forge/318cbe77-0726-4a08-bb1a-9c1f1d3f95e8` to agents outside Atlassian. The job they are built for: an identity provider's deprovisioning step asks `check-person` before it switches an account off, and gets `safeToDeactivate: false` with the list of what still belongs to the person, or `true` once the handover is done. The skill [`offboarding-readiness`](app/skills/offboarding-readiness/SKILL.md) (MIT) tells any agent how to call them and how to answer. Called on the production build: [submission/proof/production-judge-path.md](submission/proof/production-judge-path.md) (earlier development-build calls: [mcp-tools.md](submission/proof/mcp-tools.md)).
-- **Teamwork Graph.** New owners come from the graph where it has evidence: `confluencePageContributors` (who co-edited a page), and the teams linked to a project or space with their members (`atlassianTeamsBySpace`, `atlassianTeamMembers`). `atlassianUserInTeams` shows which teams the person leaving is in. Each row says which source it used, for example "Edited this page 2 times (Teamwork Graph contributor)". When the graph has nothing, it falls back to Jira activity and then the manager, and says so. Every scan logs how many graph reads it made and how many new owners came from them ([proof](submission/proof/teamwork-graph.md)).
 - **Agents.** The Rovo agent **Last Day** uses the same three tools as actions to answer "Is it safe to switch off this person?", "What would break if this person left today?" and "Which handovers are due this week?" ([transcript](submission/proof/rovo-chat.md)).
 
 ## Develop
@@ -248,7 +259,7 @@ Requirements: Node 24 (`mise install` uses [mise.toml](mise.toml)), the Forge CL
 ```bash
 cd app
 npm ci
-npm test                      # 33 unit tests (plan, schedule, receipt, screens)
+npm test                      # 35 unit tests (plan, schedule, receipt, screens)
 forge register                # only if you fork it: gives the app your own id
 forge deploy -e development
 forge install -e development -p jira --site <your-site>.atlassian.net
@@ -295,7 +306,7 @@ The scripts call your site with an Atlassian API token. Put `FORGE_EMAIL`, `FORG
 - **Filter e-mail subscriptions** and **board administrators** have no public API. The filter's row tells the new owner to subscribe again.
 - **Open work items** are not reassigned. That is a team decision, not an ownership fix.
 - **Atlassian Home goals and projects** returned nothing from the Teamwork Graph on the demo site, so they are not covered.
-- **Very large owners:** each run takes up to 100 pages, filters or dashboards of a kind. The panel says so, the request stays open, and **Run now** takes the next ones.
+- **Very large owners:** each run takes up to 100 pages, filters or dashboards of a kind. The panel says so, the request stays open, and **Hand over now** takes the next ones.
 - **Departures nobody announced** are not detected yet. That would need deactivating real accounts on a shared site.
 
 ## Repository

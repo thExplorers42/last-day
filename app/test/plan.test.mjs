@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildPlan, mergeScan, counts, doneCheck, groupBySuccessor, stateAfterRun, chooseSuccessor, moreLine, rankActive, contentEdits } from '../src/engine/plan.js';
+import { buildPlan, mergeScan, counts, doneCheck, groupBySuccessor, stateAfterRun, chooseSuccessor, moreLine, graphErrors, rankActive, contentEdits } from '../src/engine/plan.js';
 import { STATUS, STATE } from '../src/engine/model.js';
 
 const RYAN = { accountId: 'ryan', name: 'Ryan Lee', timeZone: 'America/New_York', active: true };
@@ -194,4 +194,14 @@ test('changing only the owner of a page is not an edit', () => {
   const { edits, authors } = contentEdits([v('admin', 'two'), v('app', 'two'), v('kevin', 'two'), v('kevin', 'one'), v('ryan', '')]);
   assert.deepEqual([...edits], [['kevin', 2], ['ryan', 1]]);
   assert.ok(authors.has('admin') && !edits.has('admin'));
+});
+
+test('a contributor the graph cannot show is not a failed read; a temporary failure is retried', () => {
+  const hidden = { message: "The field at path '/confluencePageContributors/edges[3]/node' was declared as a non null type, but the code involved in retrieving data has wrongly returned a null value." };
+  const busy = { message: 'Permission checks are temporarily unavailable. Please retry after a short delay.' };
+  const broken = { message: 'An operation is not implemented' };
+  assert.deepEqual(graphErrors([]), { hidden: 0, failed: [], retry: false });
+  assert.deepEqual(graphErrors([hidden, hidden]), { hidden: 2, failed: [], retry: false });
+  assert.deepEqual(graphErrors([hidden, busy]), { hidden: 1, failed: [busy], retry: true });
+  assert.deepEqual(graphErrors([broken]), { hidden: 0, failed: [broken], retry: false });
 });

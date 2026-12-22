@@ -45,4 +45,4 @@ Last Day runs entirely on Forge, Atlassian's platform for apps, and sends nothin
 
 ## Category and bonus
 
-Category: Apps for Business Teams. Bonus prizes: Best app with Atlassian MCP, Best Teamwork Graph integration, Best Agents.
+Category: Apps for Business Teams. Bonus: **Best apps with Teamwork Graph integration.** Last Day reads the Teamwork Graph to pick new owners: who is assigned the project's work now, who else edits each page, and which team is linked to the space. The panel shows that reason on every row it decided. (Rovo and MCP work too; the form takes one bonus.)

@@ -141,7 +141,7 @@ def main():
             'Last Day adds a check to the workflow. “Mark as done” fails with Jira’s own message, naming what is left. Requests Last Day doesn’t track close as usual.',
             frame(sc / '04-done-refused.png', 1288, 470, (110, 1020, 770, 2012)), 'Jira’s message on the production build, 21 Dec 2026 (request LVG-18).', 810)),
         (dp / 'gallery-4-receipt.png', 1400, 810, side('The run', 'Every change is handed over, then checked from the new owner’s side',
-            'The receipt goes on the request as an internal comment and names the previous owner. Here an admin used Run now; scheduled runs start at 5:30 pm on the last working day.',
+            'The receipt goes on the request as an internal comment and names the previous owner. Here an admin used Hand over now; scheduled runs start at 5:30 pm on the last working day.',
             frame(sc / '06-receipt.png', 806, 704, (53, 44, 1256, 1362)), 'Development build on the demo site, 21 Dec 2026 (request LVG-13).')),
         (dp / 'gallery-5-agent.png', 1400, 1080, side('Rovo agent and MCP', '“Is it safe to deactivate Mitch Davis?” “Not yet.”',
             'The Last Day agent answers from the real plan. An identity tool can ask the same question over MCP and gets safeToDeactivate: false, with what is left.',

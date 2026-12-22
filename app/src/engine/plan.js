@@ -95,6 +95,17 @@ export function contentEdits(versions) {
   return { edits, authors };
 }
 
+/**
+ * Sorts the errors of one Teamwork Graph answer. A list entry the graph cannot show (its node is null) comes back
+ * as an error next to a complete answer: that entry is hidden, the rest is good. Anything else failed, and a
+ * temporary failure is worth one retry.
+ */
+export function graphErrors(errors) {
+  const isHidden = (e) => /\/edges\[\d+\]\/node' was declared as a non null type/.test((e && e.message) || '');
+  const failed = (errors || []).filter((e) => !isHidden(e));
+  return { hidden: (errors || []).length - failed.length, failed, retry: failed.some((e) => /temporarily unavailable|please retry/i.test(e.message || '')) };
+}
+
 /** People active in a project, from the Teamwork Graph, as candidates: at least 3 work items, most first, top 3. */
 export function rankActive(people, projectName) {
   return people

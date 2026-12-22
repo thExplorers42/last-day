@@ -24,7 +24,7 @@ flowchart TD
 4. **Done is blocked.** Trying "Mark as done" now fails with Last Day's message: "Ryan Lee's handover has not run yet: 11 things still belong to him…".
 5. **The date moves.** HR changes the last working day to Thu 24 Dec. The schedule follows, and the panel says why.
 6. **Notice-period changes.** Ryan creates a new shared dashboard.
-7. **The run.** At the scheduled time (or **Run now** in the film), Last Day checks that the approver is still a Jira admin. It re-scans Ryan, finds the new dashboard and gives it a new owner by the same rules. It hands over each item and verifies it (owner read-back, Jira and Confluence permission checks, the component's real assignee, the approval's approvers). Then it posts a receipt as an internal comment.
+7. **The run.** At the scheduled time (or **Hand over now** in the film), Last Day checks that the approver is still a Jira admin. It re-scans Ryan, finds the new dashboard and gives it a new owner by the same rules. It hands over each item and verifies it (owner read-back, Jira and Confluence permission checks, the component's real assignee, the approval's approvers). Then it posts a receipt as an internal comment.
 8. **Close.** The admin ticks the two manual checks (automation rules transferred, laptops returned). The Done check passes and the request is marked Done.
 9. **Agents.** Over MCP, an IT agent asks "Is it safe to deactivate Ryan Lee?" and gets yes, with the receipt. In Rovo chat, "What would break if Alana Grant left today?" is answered from real demo data, read-only.
 
@@ -44,7 +44,7 @@ flowchart TD
 ### Panel layout (admin view)
 1. Status lozenge plus one sentence with the date and time in the leaver's zone.
 2. One line of counts: "Ryan Lee owns 11 things other people depend on: 9 hand over automatically, 2 need a person."
-3. Primary action for the state (Schedule handover / Run now / nothing when done); secondary: Re-check, Cancel.
+3. Primary action for the state (Schedule handover / Hand over now / nothing when done); secondary: Re-check, Cancel.
 4. Groups by new owner ("Mitch Davis takes 5"), each row: the thing (link), why it matters, why this person, Change.
 5. "Needs a person": automation rules (link to Atlassian's Transfer user screen), hardware to return (Assets); each with a tick.
 6. After the run, the same list becomes the receipt: "Verified: Mitch Davis can edit it".
@@ -53,7 +53,7 @@ flowchart TD
 
 | Thing | Found with | Handed over with | Verified with | New owner evidence (in order) |
 |---|---|---|---|---|
-| Project lead (and default assignee) | project search `expand=lead` | `PUT /project/{key}` `leadAccountId` | read-back + permission check ASSIGNABLE_USER | other project admins → team linked to the project (Teamwork Graph) → manager |
+| Project lead (and default assignee) | project search `expand=lead` | `PUT /project/{key}` `leadAccountId` | read-back + permission check ASSIGNABLE_USER | other project admins → most assigned work in the project, 90 days (Teamwork Graph) → team linked to the project (Teamwork Graph) → manager |
 | Component lead (and default assignee) | components of all projects | `PUT /component/{id}` | `realAssignee` = new owner | most work resolved in the component (90 days) → the project's new lead → manager |
 | Only project admin | bulk permission check, then role actors | add to Administrators role | permission check ADMINISTER_PROJECTS | the project's new lead → manager |
 | Shared filter (+ boards, + subscriptions) | filter search by owner, boards by filter | `PUT /filter/{id}/owner` | owner read-back | the new lead of the project it serves → manager |
@@ -76,7 +76,7 @@ Private filters and dashboards that nothing else uses are counted ("left as is")
 - **Forge platform:** UI Kit, KVS, async queue (`consumer`) for scans and runs, a 5-minute scheduled trigger for due handovers.
 
 ## Rules the product keeps
-- Nothing changes without an admin's schedule or Run now. The plan shows every change first.
+- Nothing changes without an admin's schedule or Hand over now. The plan shows every change first.
 - Every new owner shows its evidence, can be changed, and the receipt keeps the previous owner.
 - A run is idempotent: re-running skips what is already done and retries only what failed.
 - Only Jira admins can schedule, run, change owners or use the agent tools that reveal what a person owns.

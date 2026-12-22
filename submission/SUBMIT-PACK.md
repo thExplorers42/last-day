@@ -28,10 +28,21 @@ Devpost's "elevator pitch" field takes up to 200 characters. Paste: `Their last 
 
 **Category: Apps for Business Teams** (HR and IT operations). The trigger is the standard "Offboard an employee" request from Jira Service Management's HR template, and the people helped are HR, IT and the leaver's team. This matches the README and JUDGING-PLAN, and the final review advised keeping it.
 
-**Opt in to:** Best app with Atlassian MCP (lead), Best Teamwork Graph integration, and Best Agents. A submission can win only one bonus prize, so the MCP write-up is the strongest.
+**Bonus (the form takes one): Best apps with Teamwork Graph integration.** MCP and the Rovo agent stay in the story as working extras.
 **Don't opt in to:** Marketplace (Last Day isn't listed).
 
-### Bonus write-up: Best app with Atlassian MCP (lead)
+### Bonus write-up: Best apps with Teamwork Graph integration (the form choice)
+
+Last Day reads the Teamwork Graph, through Forge's Teamwork Graph API, to decide who takes over. The panel shows the reason on each row:
+- `atlassianUserAssignedJiraWorkItems` finds who is assigned work in each project the leaver leads. In Ryan Lee's plan it makes Cassi Owens the project lead: *"Assigned 3 Payments Platform (LVG2) work items in the last 90 days (Teamwork Graph)"*. The project's admin role, two filters and a dashboard go with it. Without it, all five went to Ryan's manager.
+- `confluencePageContributors` finds who else edits each page the leaver owns: *"Edited this page 2 times (Teamwork Graph contributor)"*.
+- `atlassianTeamsBySpace` and `atlassianTeamMembers` find the team linked to a project or space: *"In the Payments on-call team, linked to the Payments runbooks (LVG) space (Teamwork Graph)"*. `atlassianUserInTeams` shows which teams the leaver is in.
+
+When the graph has nothing, Last Day falls back to page history and Jira activity, then the manager, and says so. The background jobs read the graph as the admin who turned Last Day on (the graph answers for a user, not an app), so its permission rules still apply.
+
+On production 2.17.0, Ryan Lee's plan logged: `scan 67157: ready, 14 items, 10 Teamwork Graph reads (all answered), 5 contributors the graph could not name, 4 new owners from its evidence`. The five are entries in the pages' contributor lists that the graph returns empty; Last Day skips them and uses the people it does name.
+
+### Working extra: Atlassian MCP
 
 Last Day's `rovo:mcp` module serves three read-only tools, `check-person`, `list-handovers` and `get-handover`, at `https://mcp.atlassian.com/forge/318cbe77-0726-4a08-bb1a-9c1f1d3f95e8`.
 
@@ -50,18 +61,7 @@ INFO 2026-12-21T11:43:39.427Z action get-handover: ok (1340 ms)
 
 **For judges (one line):** switch the tools on once in admin.atlassian.com › Apps › Sites › (your site) › Connected apps › **Last Day** › View app details › **Expose tools to MCP-compatible apps** › Enable, then connect any MCP client to the URL above. For example: `claude mcp add --transport http last-day https://mcp.atlassian.com/forge/318cbe77-0726-4a08-bb1a-9c1f1d3f95e8`.
 
-### Bonus write-up: Best Teamwork Graph integration
-
-The Teamwork Graph decides who takes over when it has evidence:
-- `confluencePageContributors` finds who co-edited each page the leaver owns;
-- `atlassianTeamsBySpace` and `atlassianTeamMembers` find the teams linked to a project or space, and their members;
-- `atlassianUserInTeams` shows which teams the leaver is in.
-
-Each row names its source, for example *"Why Cassi: Edited this page 2 times (Teamwork Graph contributor)"*. When the graph has nothing, Last Day falls back to Jira activity and then the manager, and says so. The background jobs read the graph as the admin who turned Last Day on (the graph answers for a user, not an app), so its permission rules still apply.
-
-On production, Ryan Lee's plan logged: `scan 66996: ready, 15 items, 6 Teamwork Graph reads (3 with errors), 2 new owners from its evidence`. The errors are the graph's own: one unresolvable contributor makes GraphQL drop a page's whole contributor list, and those pages fall back to page history. The linked-team path is covered by unit tests only, because no Atlassian team is linked to the demo projects.
-
-### Bonus write-up: Best Agents
+### Working extra: Agents
 
 The Rovo agent **Last Day** uses the same three tools as actions, plus a reusable `rovo:skill`, **offboarding-readiness**. Only Jira admins get answers. On production (21 Dec, 11:51 UTC) its first starter, "Is it safe to deactivate Mitch Davis?", answered *"Not yet: Mitch Davis's handover has not run yet, and 115 things still belong to him"*. It listed who takes them over and the checks a person must still tick (`action check-person: ok (1602 ms)`). One number was off: it said 101 pages where the plan has 100. The tool returns the list, and the model counted it.
 
@@ -135,10 +135,13 @@ A Forge app with no outside calls: UI Kit panel and admin page, triggers, a queu
 
 Detect departures nobody announced, and hand over automation flows once Atlassian lets apps read them.
 
-## Bonus prizes
+## Bonus prize: Teamwork Graph
+
+Last Day reads the Teamwork Graph to decide who takes over, and the panel shows its reason. For Ryan's project it finds who is assigned the work now: Cassi, "Assigned 3 Payments Platform (LVG2) work items in the last 90 days (Teamwork Graph)". She becomes project lead, and the admin role, two filters and a dashboard go with it. For each page it finds who else edits it. For a space, it finds the linked team: Kevin, "In the Payments on-call team", becomes the runbooks' admin.
+
+Also working:
 
 - **MCP:** an identity provider asks `check-person` before it switches an account off, and gets `safeToDeactivate` with what is left. To try it, switch the tools on once: admin.atlassian.com › Apps › Sites › your site › Connected apps › Last Day › View app details › **Expose tools to MCP-compatible apps** › Enable. Then connect an MCP client to `https://mcp.atlassian.com/forge/318cbe77-0726-4a08-bb1a-9c1f1d3f95e8`.
-- **Teamwork Graph:** page co-editors and linked teams pick the new owners, and each row says which source it used.
 - **Agents:** the Rovo agent Last Day and the reusable skill offboarding-readiness answer "Is it safe to deactivate Mitch Davis?" from the real plan.
 
 ![Rovo chat: Is it safe to deactivate Mitch Davis? Not yet, 115 things still belong to him](devpost/gallery-5-agent.png)
@@ -151,7 +154,7 @@ Detect departures nobody announced, and hand over automation flows once Atlassia
   1. In Jira settings › Apps › Last Day, turn on **Watch** for the offboarding request type and click **Add Done check**.
   2. Raise "Offboard an employee" for **Mitch Davis**, with Alana Grant as his manager.
 
-  Nothing on your site changes until you click **Schedule handover** or **Run now**. Before you uninstall, click **Remove** in the Done check column.
+  Nothing on your site changes until you click **Schedule handover** or **Hand over now**. Before you uninstall, click **Remove** in the Done check column.
 - **Code:** https://github.com/thexplorers42/last-day
 
 ## AI assistance
@@ -207,7 +210,7 @@ For when it exists (Unlisted, not Private):
 
   Code and install guide: https://github.com/thexplorers42/last-day
 
-  About this video: the opening scenes (chat, spreadsheet, email, sticky notes) are re-enactments with invented names. The app is the real production build on a shared Codegeist demo site, limited to our own demo projects while filming. The people are Atlassian's demo personas, and the Payments project, its filters, dashboards and pages are sample data we made. The handover was started with "Run now" instead of waiting until 5:30 pm; the scheduled run does the same thing. Waiting time is cut or sped up.
+  About this video: the opening scenes (chat, spreadsheet, email, sticky notes) are re-enactments with invented names. The app is the real production build on a shared Codegeist demo site, limited to our own demo projects while filming. The people are Atlassian's demo personas, and the Payments project, its filters, dashboards and pages are sample data we made. The handover was started with "Hand over now" instead of waiting until 5:30 pm; the scheduled run does the same thing. Waiting time is cut or sped up.
 
   Quote: r/jira, 2026: https://www.reddit.com/r/jira/comments/1uio1u3/how_do_you_handle_jira_cleanup_when_someone/
   ```

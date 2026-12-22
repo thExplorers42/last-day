@@ -4,7 +4,7 @@ import { jira, confluence, graph, nodes, mapLimit, qs, route } from './api.js';
 import { getUser, hardwareFor } from './people.js';
 import { demoScope, inScope } from './guard.js';
 import { itemId, plural } from '../engine/model.js';
-import { contentEdits, firstName, rankActive } from '../engine/plan.js';
+import { contentEdits, firstName, graphErrors, rankActive } from '../engine/plan.js';
 
 const LIMITS = { projects: 1000, activeProjects: 5, componentProjects: 300, filters: 100, dashboards: 100, pages: 100, pageEvidence: 40, spaces: 300, approvals: 50 };
 
@@ -52,11 +52,18 @@ function graphReader(ctx) {
   const run = async (query, variables) => {
     if (!ctx.graphAs || failed) return null;
     try {
-      const r = await graph(query, variables, { as: ctx.graphAs });
+      let r = await graph(query, variables, { as: ctx.graphAs });
+      let e = graphErrors(r.errors);
+      if (e.retry) {
+        await new Promise((done) => setTimeout(done, 1500));
+        r = await graph(query, variables, { as: ctx.graphAs });
+        e = graphErrors(r.errors);
+      }
       ctx.stats.graphCalls += 1;
-      if (r.errors && r.errors.length) {
+      ctx.stats.graphHidden = (ctx.stats.graphHidden || 0) + e.hidden;
+      if (e.failed.length) {
         ctx.stats.graphErrors = (ctx.stats.graphErrors || 0) + 1;
-        if (ctx.stats.graphErrors === 1) console.warn(`Teamwork Graph answered with errors: ${JSON.stringify(r.errors[0]).slice(0, 300)}`);
+        if (ctx.stats.graphErrors === 1) console.warn(`Teamwork Graph answered with errors: ${JSON.stringify(e.failed[0]).slice(0, 300)}`);
       }
       return r.data;
     } catch (e) {
@@ -67,7 +74,6 @@ function graphReader(ctx) {
   };
   return {
     async pageContributors(pageId) {
-      // An app or deleted account among the contributors adds a GraphQL error; the readable ones still come back.
       const d = await run(Q_PAGE_CONTRIBUTORS, { id: `ari:cloud:confluence:${ctx.cloudId}:page/${pageId}` });
       return nodes(d && d.confluencePageContributors).filter((n) => n.accountId);
     },
