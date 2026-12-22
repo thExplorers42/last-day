@@ -218,4 +218,4 @@ About this video: the opening scenes (chat, spreadsheet, sticky notes) are re-en
 Quote: r/jira, 2026: https://www.reddit.com/r/jira/comments/1uio1u3/how_do_you_handle_jira_cleanup_when_someone/
 ```
 Add if true: `The voice is AI-generated (<tool>).` and `Music: <track> by <artist>, <licence>.` Tick YouTube's "altered or synthetic content" box
-only if you use an AI voice. Upload as **Unlisted**, not Private.
+only if you use an AI voice. Upload as **Public**: the rules require it.
